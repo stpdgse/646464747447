@@ -1,0 +1,27 @@
+{
+  "name": "noten-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Notenrechner für das Gymnasium in Brandenburg (PWA, läuft auf Cloudflare Workers)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.2",
+    "idb-keyval": "^6.3.0"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}
