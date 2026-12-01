@@ -1,4 +1,4 @@
-From 9a34c618a86e6b3f7f26d95e3841d66b7548ab75 Mon Sep 17 00:00:00 2001
+From 11faf3241cd19e4e95755463b8f83b0e1bbd9a11 Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -7,14 +7,14 @@ Subject: [PATCH] Windows port
  CLAUDE.md              |  11 +
  README.md              |  53 +++-
  TASKS.md               |   2 +
- claude_pet.py          | 194 +++++++++++---
+ claude_pet.py          | 198 +++++++++++---
  clawd_hook.py          |  24 +-
  install.bat            |  15 ++
  install.py             | 101 +++++++
  tests/test_windows.py  | 341 ++++++++++++++++++++++++
  tools/install_hooks.py |  11 +-
  winsupport.py          | 587 +++++++++++++++++++++++++++++++++++++++++
- 10 files changed, 1290 insertions(+), 49 deletions(-)
+ 10 files changed, 1294 insertions(+), 49 deletions(-)
  create mode 100644 install.bat
  create mode 100644 install.py
  create mode 100644 tests/test_windows.py
@@ -155,7 +155,7 @@ index d7e9f5c..3dc49b6 100755
        dance, laptop, sparkler, cloud ride, kart race, peek from the edge
  - [x] Blink, look around, happy and sleeping faces in the official style
 diff --git a/claude_pet.py b/claude_pet.py
-index 4102134..b55215c 100755
+index 4102134..efe7f87 100755
 --- a/claude_pet.py
 +++ b/claude_pet.py
 @@ -25,7 +25,6 @@ import math
@@ -521,7 +521,7 @@ index 4102134..b55215c 100755
      def _schedule_slide(self):
          at = next_slide_change(self._walls, time.time())
          if at is not None:
-@@ -6367,6 +6469,16 @@ class ClawdPet(QWidget):
+@@ -6367,6 +6469,20 @@ class ClawdPet(QWidget):
          stop_kwin_feed()
          self.stop_watching_wallpaper()
          cmd = restart_command()
@@ -531,14 +531,18 @@ index 4102134..b55215c 100755
 +            server = getattr(self, "server", None)
 +            if server is not None:
 +                server.close()
-+            subprocess.Popen([ws.gui_python()] + cmd[1:], env=env_for_restart(), cwd=HERE,
-+                             creationflags=ws.detached_flags())
++            try:
++                subprocess.Popen([ws.gui_python()] + cmd[1:], env=env_for_restart(), cwd=HERE,
++                                 creationflags=ws.detached_flags())
++            except OSError:
++                self.listen()                    # couldn't start another: carry on as we are
++                return
 +            QApplication.quit()
 +            return
          os.execve(cmd[0], cmd, env_for_restart())
  
      # ── Drag and drop ─────────────────────────────────────────────
-@@ -6377,7 +6489,8 @@ class ClawdPet(QWidget):
+@@ -6377,7 +6493,8 @@ class ClawdPet(QWidget):
              return None
          for url in mime.urls():
              if url.isLocalFile():
@@ -548,7 +552,7 @@ index 4102134..b55215c 100755
                  return path if os.path.isdir(path) else os.path.dirname(path)
          return None
  
-@@ -6753,6 +6866,11 @@ def main():
+@@ -6753,6 +6870,11 @@ def main():
                "X display. Install XWayland (xorg-xwayland on Arch, xwayland on Debian, Ubuntu and Fedora) "
                "and log in again.", file=sys.stderr)
          sys.exit(1)
@@ -560,7 +564,7 @@ index 4102134..b55215c 100755
      if show_running():
          print("Clawd is already running: he's back in view.")
          return
-@@ -6780,7 +6898,9 @@ def main():
+@@ -6780,7 +6902,9 @@ def main():
      else:
          pet.polled_feed = start_polled_feed(pet, kind)
      pet._poll_cursor = not (kind == "kde" and feed is not None)   # a reported pointer beats it anyway
@@ -1119,7 +1123,7 @@ index d349814..b4303e6 100644
  
 diff --git a/winsupport.py b/winsupport.py
 new file mode 100644
-index 0000000..91c68f2
+index 0000000..353dadf
 --- /dev/null
 +++ b/winsupport.py
 @@ -0,0 +1,587 @@
@@ -1653,8 +1657,8 @@ index 0000000..91c68f2
 +
 +def detached_flags():
 +    """Popen's creationflags for a program that outlives us with no console."""
-+    return (getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-+            | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0))
++    # (not CREATE_BREAKAWAY_FROM_JOB: it's refused, with an error, inside a job that doesn't allow it)
++    return getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
 +
 +
 +# ── A terminal with Claude Code in it ───────────────────────────────

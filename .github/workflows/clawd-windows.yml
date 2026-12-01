@@ -4,6 +4,9 @@ on:
     paths: ["clawd-pet-windows/**", ".github/workflows/clawd-windows.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -24,7 +27,11 @@ jobs:
       - name: Unit tests (offscreen)
         working-directory: upstream
         continue-on-error: true
-        run: python -m pytest tests -q -x
+        shell: cmd
+        run: |
+          python -X faulthandler -m pytest tests/test_windows.py -q 2>&1
+          python -X faulthandler -m pytest tests -q -x -p no:cacheprovider 2>&1
+          echo pytest exit code %ERRORLEVEL%
       - name: Real run on the Windows desktop
         working-directory: upstream
         continue-on-error: true
@@ -33,9 +40,11 @@ jobs:
         working-directory: upstream
         continue-on-error: true
         run: python ../clawd-pet-windows/ci_install.py
-      - uses: actions/upload-artifact@v4
+      - name: Publish the screenshot
         if: always()
-        with:
-          name: shots
-          path: upstream/*.png
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          ls upstream/*.png || exit 0
+          git config user.name ci && git config user.email ci@example.com
+          git checkout --orphan ci-shots && git rm -rf . -q && cp upstream/shot.png . && git add shot.png
+          git commit -qm "screenshot" && git push -f origin ci-shots

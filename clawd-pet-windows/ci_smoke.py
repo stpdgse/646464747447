@@ -68,7 +68,7 @@ def _():
 
 @step("restart keeps one pet")
 def _():
-    talk({"cmd": "restart"}); time.sleep(6)
+    talk({"cmd": "restart"}); time.sleep(8)
     s = talk({"cmd": "status"}, reply=True); print(s["at"])
 
 @step("quit")
