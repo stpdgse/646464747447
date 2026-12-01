@@ -1,4 +1,4 @@
-From 1bc56844efe874ed37bbd6d89bdbace2ead9d25a Mon Sep 17 00:00:00 2001
+From cc8bb0ffbaee785bda915524ec50a518c0cff659 Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -7,16 +7,16 @@ Subject: [PATCH] Windows port
  CLAUDE.md              |  11 +
  README.md              |  53 +++-
  TASKS.md               |   2 +
- claude_pet.py          | 200 +++++++++++---
+ claude_pet.py          | 200 ++++++++++---
  clawd_hook.py          |  36 ++-
- install.bat            |  15 ++
+ install.bat            |  15 +
  install.py             | 101 +++++++
  tests/cfg.py           |  14 +
- tests/test_pet.py      |  21 +-
- tests/test_windows.py  | 354 ++++++++++++++++++++++++
+ tests/test_pet.py      |  23 +-
+ tests/test_windows.py  | 354 +++++++++++++++++++++++
  tools/install_hooks.py |  11 +-
- winsupport.py          | 600 +++++++++++++++++++++++++++++++++++++++++
- 12 files changed, 1362 insertions(+), 56 deletions(-)
+ winsupport.py          | 619 +++++++++++++++++++++++++++++++++++++++++
+ 12 files changed, 1383 insertions(+), 56 deletions(-)
  create mode 100644 install.bat
  create mode 100644 install.py
  create mode 100644 tests/cfg.py
@@ -158,7 +158,7 @@ index d7e9f5c..3dc49b6 100755
        dance, laptop, sparkler, cloud ride, kart race, peek from the edge
  - [x] Blink, look around, happy and sleeping faces in the official style
 diff --git a/claude_pet.py b/claude_pet.py
-index 4102134..e2aa4ff 100755
+index 4102134..af2b364 100755
 --- a/claude_pet.py
 +++ b/claude_pet.py
 @@ -25,7 +25,6 @@ import math
@@ -421,18 +421,17 @@ index 4102134..e2aa4ff 100755
      claude = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
      cmd = terminal_command([claude])
      if cmd is None:
-@@ -1584,8 +1653,10 @@ def stop_kwin_feed():
+@@ -1584,7 +1653,9 @@ def stop_kwin_feed():
  # name ("" if unknown), id], as the KWin script sends them.
  
  def desktop_kind(env=None):
 -    """"kde", "gnome", "hyprland", "sway", "wayland" (another compositor) or "x11"."""
 +    """"kde", "gnome", "hyprland", "sway", "wayland" (another compositor), "x11", or "windows"."""
-     env = os.environ if env is None else env
-+    if WINDOWS:
++    if WINDOWS and env is None:
 +        return "windows"
+     env = os.environ if env is None else env
      if not env.get("WAYLAND_DISPLAY"):
          return "x11"
-     current = env.get("XDG_CURRENT_DESKTOP", "").upper()
 @@ -1849,7 +1920,7 @@ class PolledFeed(QObject):
                  return
              self._waited = 0
@@ -800,7 +799,7 @@ index 0000000..230235d
 +    except ValueError:
 +        return path
 diff --git a/tests/test_pet.py b/tests/test_pet.py
-index 3176907..7adc743 100644
+index 3176907..9e3bc1d 100644
 --- a/tests/test_pet.py
 +++ b/tests/test_pet.py
 @@ -21,7 +21,9 @@ import time
@@ -822,7 +821,15 @@ index 3176907..7adc743 100644
  
  
  def run_ms(pet, ms, until=None):
-@@ -1310,11 +1313,13 @@ class Desktops(unittest.TestCase):
+@@ -1195,6 +1198,7 @@ class PlayWithAGoal(unittest.TestCase):
+ class InstallEntries(unittest.TestCase):
+     """What install.sh has the app write: a launcher entry, start at login, an icon."""
+ 
++    @POSIX_ONLY                      # (Windows: the Start Menu and registry; see ci_install.py)
+     def test_install_and_uninstall(self):
+         d = tempfile.mkdtemp()
+         paths = dict(launcher=os.path.join(d, "apps", "clawd-pet.desktop"),
+@@ -1310,11 +1314,13 @@ class Desktops(unittest.TestCase):
          threading.Thread(target=run, daemon=True).start()
          return path, got
  
@@ -836,7 +843,7 @@ index 3176907..7adc743 100644
      def test_sway_ipc(self):
          import struct
          body = json.dumps({"type": "root", "nodes": []}).encode()
-@@ -1358,7 +1363,7 @@ class Desktops(unittest.TestCase):
+@@ -1358,7 +1364,7 @@ class Desktops(unittest.TestCase):
          pet.set_box_left(900)
          pet.y = pet.ground_y()
          pet.start("idle")
@@ -845,7 +852,7 @@ index 3176907..7adc743 100644
          deadline = time.time() + 5
          while time.time() < deadline and pet.action != "startled":
              APP.processEvents()
-@@ -1391,6 +1396,11 @@ class Desktops(unittest.TestCase):
+@@ -1391,6 +1397,11 @@ class Desktops(unittest.TestCase):
          self.assertFalse(w("set: /desktop-icons/style"))
  
  
@@ -857,7 +864,7 @@ index 3176907..7adc743 100644
  class ClaudeHooks(unittest.TestCase):
      def setUp(self):
          random.seed(5)
-@@ -1565,8 +1575,7 @@ class ClaudeHooks(unittest.TestCase):
+@@ -1565,8 +1576,7 @@ class ClaudeHooks(unittest.TestCase):
          self.assertTrue(self.pet.listen(self.sock))
  
          def send(msg):
@@ -867,7 +874,7 @@ index 3176907..7adc743 100644
              s.sendall((json.dumps(msg) + "\n").encode())
              s.close()
          send({"cmd": "set", "pref": "claude", "value": False})
-@@ -1597,8 +1606,7 @@ class ClaudeHooks(unittest.TestCase):
+@@ -1597,8 +1607,7 @@ class ClaudeHooks(unittest.TestCase):
          real = cp.QApplication.quit
          cp.QApplication.quit = lambda: quits.append(1)
          try:
@@ -877,7 +884,7 @@ index 3176907..7adc743 100644
              s.sendall(b'{"cmd": "quit"}\n')
              s.close()
              self.assertTrue(self.pump(lambda: quits))
-@@ -1611,6 +1619,7 @@ class ClaudeHooks(unittest.TestCase):
+@@ -1611,6 +1620,7 @@ class ClaudeHooks(unittest.TestCase):
          self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
          self.assertLess(time.time() - t, 2)
  
@@ -885,6 +892,14 @@ index 3176907..7adc743 100644
      def test_play_and_status_over_the_socket(self):
          self.assertTrue(self.pet.listen(self.sock))
          c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+@@ -1948,6 +1958,7 @@ class Lifecycle(unittest.TestCase):
+         finally:
+             cp._FORCED_XCB = old
+ 
++    @POSIX_ONLY
+     def test_start_at_login_toggles_an_autostart_entry(self):
+         entry = os.path.join(self.tmp, "autostart", "clawd-pet.desktop")
+         launcher = os.path.join(self.tmp, "applications", "clawd-pet.desktop")
 diff --git a/tests/test_windows.py b/tests/test_windows.py
 new file mode 100644
 index 0000000..64390f2
@@ -1269,10 +1284,10 @@ index d349814..b4303e6 100644
  
 diff --git a/winsupport.py b/winsupport.py
 new file mode 100644
-index 0000000..90faaa7
+index 0000000..221824e
 --- /dev/null
 +++ b/winsupport.py
-@@ -0,0 +1,600 @@
+@@ -0,0 +1,619 @@
 +"""
 +Everything Clawd needs from Windows, kept out of claude_pet.py.
 +
@@ -1340,28 +1355,47 @@ index 0000000..90faaa7
 +
 +class PipeClient:
 +    """A just-enough client of Qt's QLocalServer on Windows, with the few socket
-+    methods Clawd's callers use. A pipe opens as a file, so no extension is needed."""
++    methods Clawd's callers use. A pipe opens as a file, so no extension is needed.
++    A write to a pipe whose reader is busy waits for it, so it's made on a thread
++    and given a second: a pet that is slow to answer never stalls the caller (a
++    hook, or the second Clawd), and the write still lands when he gets to it."""
++
++    WAIT = 1.0
 +
 +    def __init__(self, name):
 +        self.f = open(pipe_path(name), "r+b", buffering=0)
++        self._writer = None
 +
 +    def settimeout(self, _seconds):
-+        pass                                    # a pipe that is there answers at once
++        pass
 +
 +    def connect(self, *_a):
 +        pass
 +
 +    def sendall(self, data):
-+        self.f.write(data)
++        import threading
++        self._writer = threading.Thread(target=self.f.write, args=(data,), daemon=True)
++        self._writer.start()
++        self._writer.join(self.WAIT)
 +
 +    def recv(self, n):
 +        return self.f.read(n) or b""
 +
 +    def close(self):
-+        try:
-+            self.f.close()
-+        except OSError:
-+            pass
++        import threading
++        writer = self._writer
++
++        def close_when_written():
++            if writer is not None:
++                writer.join()
++            try:
++                self.f.close()
++            except OSError:
++                pass
++        if writer is not None and writer.is_alive():
++            threading.Thread(target=close_when_written, daemon=True).start()
++        else:
++            close_when_written()
 +
 +
 +def connect_pipe(name):
