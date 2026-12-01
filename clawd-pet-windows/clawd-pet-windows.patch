@@ -1,4 +1,4 @@
-From 66b59b9bb5b4821418af90884efe9eee796cd2b6 Mon Sep 17 00:00:00 2001
+From 199a596362aa3929adf18b485fe61d76612606f5 Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -7,8 +7,8 @@ Subject: [PATCH] Windows port
  CLAUDE.md              |  11 +
  README.md              |  53 +++-
  TASKS.md               |   2 +
- claude_pet.py          | 200 ++++++++++---
- clawd_hook.py          |  36 ++-
+ claude_pet.py          | 210 +++++++++++---
+ clawd_hook.py          |  42 ++-
  install.bat            |  15 +
  install.py             | 101 +++++++
  tests/cfg.py           |  14 +
@@ -16,7 +16,7 @@ Subject: [PATCH] Windows port
  tests/test_windows.py  | 354 +++++++++++++++++++++++
  tools/install_hooks.py |  11 +-
  winsupport.py          | 619 +++++++++++++++++++++++++++++++++++++++++
- 12 files changed, 1383 insertions(+), 56 deletions(-)
+ 12 files changed, 1396 insertions(+), 59 deletions(-)
  create mode 100644 install.bat
  create mode 100644 install.py
  create mode 100644 tests/cfg.py
@@ -158,7 +158,7 @@ index d7e9f5c..3dc49b6 100755
        dance, laptop, sparkler, cloud ride, kart race, peek from the edge
  - [x] Blink, look around, happy and sleeping faces in the official style
 diff --git a/claude_pet.py b/claude_pet.py
-index 4102134..af2b364 100755
+index 4102134..aa11653 100755
 --- a/claude_pet.py
 +++ b/claude_pet.py
 @@ -25,7 +25,6 @@ import math
@@ -180,6 +180,15 @@ index 4102134..af2b364 100755
  # A desktop pet is a window that moves itself, which Wayland doesn't allow,
  # so run through XWayland unless QT_QPA_PLATFORM is already set. Programs we
  # launch get the original environment back (see launch_env).
+@@ -46,7 +49,7 @@ if (sys.platform.startswith("linux") and os.environ.get("WAYLAND_DISPLAY")
+     os.environ["QT_QPA_PLATFORM"] = "xcb"
+     _FORCED_XCB = True
+ 
+-from PyQt6.QtCore import (QDate, QElapsedTimer, QFileSystemWatcher, QObject, QPoint, QRect, QSettings, Qt,
++from PyQt6.QtCore import (QDate, QDir, QElapsedTimer, QFileSystemWatcher, QObject, QPoint, QRect, QSettings, Qt,
+                           QTime, QTimer,
+                           pyqtClassInfo, pyqtSlot)
+ from PyQt6.QtGui import (QActionGroup, QBitmap, QCursor, QGuiApplication, QIcon, QImage, QPainter,
 @@ -57,6 +60,8 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialo
                               QSystemTrayIcon, QTimeEdit, QVBoxLayout, QWidget)
  
@@ -220,19 +229,26 @@ index 4102134..af2b364 100755
  # ── Sprites ─────────────────────────────────────────────────────────
  
  def grid_image(rows, palette):
-@@ -763,7 +787,10 @@ def turned_frames(rows, pivot, steps, size):
- def cursor_grip(path=os.path.expanduser("~/.config/kcminputrc")):
+@@ -760,10 +784,16 @@ def turned_frames(rows, pivot, steps, size):
+     return frames
+ 
+ 
+-def cursor_grip(path=os.path.expanduser("~/.config/kcminputrc")):
++KCMINPUT = os.path.expanduser("~/.config/kcminputrc")
++
++
++def cursor_grip(path=KCMINPUT):
      """Where on the pointer he holds on, from its tip: the tail of the arrow
      (measured on Breeze's arrow: tip at (4, 4), tail at about (11, 20) at
 -    size 24), scaled to the configured cursor size."""
 +    size 24), scaled to the configured cursor size. (Windows: the same for its
 +    own arrow, from Settings > Mouse pointer size.)"""
-+    if WINDOWS:
++    if WINDOWS and path == KCMINPUT:
 +        return ws.cursor_grip(ws.cursor_base_size(), QGuiApplication.primaryScreen().devicePixelRatio())
      size = 24
      try:
          with open(path) as f:
-@@ -1175,10 +1202,20 @@ def launch_env(env=None):
+@@ -1175,10 +1205,20 @@ def launch_env(env=None):
      return env
  
  
@@ -257,7 +273,7 @@ index 4102134..af2b364 100755
  
  
  def open_url_command(url, platform=None, which=shutil.which):
-@@ -1192,6 +1229,8 @@ def open_url_command(url, platform=None, which=shutil.which):
+@@ -1192,6 +1232,8 @@ def open_url_command(url, platform=None, which=shutil.which):
  
  def claude_app_installed():
      """Is something registered for claude:// links (the Claude desktop app)?"""
@@ -266,7 +282,7 @@ index 4102134..af2b364 100755
      if not sys.platform.startswith("linux"):
          return True
      if not shutil.which("xdg-mime"):
-@@ -1206,10 +1245,8 @@ def claude_app_installed():
+@@ -1206,10 +1248,8 @@ def claude_app_installed():
  
  def open_in_terminal():
      """Claude Code in a terminal. Returns False if no terminal was found."""
@@ -279,7 +295,7 @@ index 4102134..af2b364 100755
      if sys.platform == "darwin":
          subprocess.Popen(["osascript", "-e", 'tell application "Terminal" to do script "claude"',
                            "-e", 'tell application "Terminal" to activate'])
-@@ -1222,14 +1259,23 @@ def open_in_terminal():
+@@ -1222,14 +1262,23 @@ def open_in_terminal():
      return True
  
  
@@ -308,7 +324,7 @@ index 4102134..af2b364 100755
          return True
      return open_in_terminal()
  
-@@ -1239,7 +1285,7 @@ def open_claude_code(kind="continue"):
+@@ -1239,7 +1288,7 @@ def open_claude_code(kind="continue"):
  SCRIPT = os.path.join(HERE, "claude_pet.py")
  AUTOSTART = os.path.expanduser("~/.config/autostart/clawd-pet.desktop")
  LAUNCHER = os.path.expanduser("~/.local/share/applications/clawd-pet.desktop")
@@ -317,7 +333,7 @@ index 4102134..af2b364 100755
  
  
  def restart_command():
-@@ -1270,9 +1316,7 @@ def show_running(path=None):
+@@ -1270,9 +1319,7 @@ def show_running(path=None):
      """Bring the Clawd that's already running into view (on a desktop without
      a tray, starting him again is how you get him back). False if none is."""
      try:
@@ -328,7 +344,7 @@ index 4102134..af2b364 100755
          s.sendall(b'{"cmd": "show"}\n')
          s.close()
          return True
-@@ -1290,10 +1334,7 @@ def xwayland_missing(env=None, forced=None):
+@@ -1290,10 +1337,7 @@ def xwayland_missing(env=None, forced=None):
  def already_running(path=None):
      """Is another Clawd listening on the socket? (A stale socket file doesn't count.)"""
      try:
@@ -340,7 +356,7 @@ index 4102134..af2b364 100755
          return True
      except (OSError, AttributeError):
          return False
-@@ -1329,6 +1370,8 @@ def write_icon(folder):
+@@ -1329,6 +1373,8 @@ def write_icon(folder):
      p.drawImage(QRect((256 - w) // 2, (256 - h) // 2, w, h), idle)
      p.end()
      img.save(path)
@@ -349,7 +365,7 @@ index 4102134..af2b364 100755
      return path
  
  
-@@ -1365,6 +1408,12 @@ def run_hook_installer(remove=False):
+@@ -1365,6 +1411,12 @@ def run_hook_installer(remove=False):
  
  def install_entries(autostart=False, launcher=LAUNCHER, entry=AUTOSTART, icon_dir=DATA_DIR):
      """For install.sh: Clawd in the app launcher, and at login if asked."""
@@ -362,7 +378,7 @@ index 4102134..af2b364 100755
      icon = write_icon(icon_dir)
      for path, auto in [(launcher, False)] + ([(entry, True)] if autostart else []):
          os.makedirs(os.path.dirname(path), exist_ok=True)
-@@ -1374,19 +1423,41 @@ def install_entries(autostart=False, launcher=LAUNCHER, entry=AUTOSTART, icon_di
+@@ -1374,19 +1426,41 @@ def install_entries(autostart=False, launcher=LAUNCHER, entry=AUTOSTART, icon_di
  
  def uninstall_entries(launcher=LAUNCHER, entry=AUTOSTART, icon_dir=DATA_DIR):
      """For install.sh --uninstall: the launcher and login entries and the icon."""
@@ -405,7 +421,7 @@ index 4102134..af2b364 100755
      if not on:
          if os.path.exists(entry):
              os.remove(entry)
-@@ -1405,12 +1476,10 @@ def claude_link_for_folder(folder):
+@@ -1405,12 +1479,10 @@ def claude_link_for_folder(folder):
  def open_claude_code_in(folder):
      """A new Claude Code session in `folder`: the app's Code tab, or a terminal there."""
      if claude_app_installed():
@@ -421,7 +437,7 @@ index 4102134..af2b364 100755
      claude = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
      cmd = terminal_command([claude])
      if cmd is None:
-@@ -1584,7 +1653,9 @@ def stop_kwin_feed():
+@@ -1584,7 +1656,9 @@ def stop_kwin_feed():
  # name ("" if unknown), id], as the KWin script sends them.
  
  def desktop_kind(env=None):
@@ -432,7 +448,7 @@ index 4102134..af2b364 100755
      env = os.environ if env is None else env
      if not env.get("WAYLAND_DISPLAY"):
          return "x11"
-@@ -1849,7 +1920,7 @@ class PolledFeed(QObject):
+@@ -1849,7 +1923,7 @@ class PolledFeed(QObject):
                  return
              self._waited = 0
              rows = self._windows()
@@ -441,7 +457,7 @@ index 4102134..af2b364 100755
              return
          if rows != self._rows:
              self._rows = rows
-@@ -1872,6 +1943,8 @@ def start_polled_feed(pet, kind=None):
+@@ -1872,6 +1946,8 @@ def start_polled_feed(pet, kind=None):
          return PolledFeed(pet, lambda: sway_rows(sway_request(path, SWAY_GET_TREE)))
      if kind == "x11" and x11() is not None:
          return PolledFeed(pet, lambda: x11().windows())
@@ -450,7 +466,7 @@ index 4102134..af2b364 100755
      return None
  
  
-@@ -2012,6 +2085,9 @@ PLASMA_CONFIG = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appl
+@@ -2012,6 +2088,9 @@ PLASMA_CONFIG = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appl
  
  
  def desktop_dir():
@@ -460,7 +476,7 @@ index 4102134..af2b364 100755
      try:
          out = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=2).stdout.strip()
          if out:
-@@ -2099,10 +2175,22 @@ def desktop_icons():
+@@ -2099,10 +2178,22 @@ def desktop_icons():
      now = time.monotonic()
      if now - _icons_cache["at"] > 30:
          _icons_cache["at"] = now
@@ -484,7 +500,7 @@ index 4102134..af2b364 100755
  # ── Props ───────────────────────────────────────────────────────────
  
  class Prop(QWidget):
-@@ -2114,7 +2202,7 @@ class Prop(QWidget):
+@@ -2114,7 +2205,7 @@ class Prop(QWidget):
                           | Qt.WindowType.WindowStaysOnTopHint
                           | Qt.WindowType.Tool
                           | Qt.WindowType.WindowDoesNotAcceptFocus
@@ -493,7 +509,7 @@ index 4102134..af2b364 100755
                           | Qt.WindowType.WindowTransparentForInput)
          self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
          self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-@@ -2203,7 +2291,7 @@ class ClawdPet(QWidget):
+@@ -2203,7 +2294,7 @@ class ClawdPet(QWidget):
                              # Unmanaged, like a tooltip. KWin otherwise keeps X11 windows
                              # inside X11's single work area, which on a taller second
                              # monitor pinned him hundreds of pixels above its floor.
@@ -502,7 +518,7 @@ index 4102134..af2b364 100755
          self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
          self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
          self.setMouseTracking(True)            # hovering over him counts as the pointer being near
-@@ -2910,6 +2998,8 @@ class ClawdPet(QWidget):
+@@ -2910,6 +3001,8 @@ class ClawdPet(QWidget):
      def listen(self, path=None):
          """Accept messages from clawd_hook.py (and play/status commands)."""
          path = path or socket_path()
@@ -511,7 +527,7 @@ index 4102134..af2b364 100755
          QLocalServer.removeServer(path)
          self.server = QLocalServer(self)
          self.server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
-@@ -4242,6 +4332,20 @@ class ClawdPet(QWidget):
+@@ -4242,6 +4335,20 @@ class ClawdPet(QWidget):
          self._wall_watch.fileChanged.connect(lambda _p: QTimer.singleShot(500, self._wall_config_changed))
          self._schedule_slide()
  
@@ -532,7 +548,7 @@ index 4102134..af2b364 100755
      def _schedule_slide(self):
          at = next_slide_change(self._walls, time.time())
          if at is not None:
-@@ -6367,6 +6471,20 @@ class ClawdPet(QWidget):
+@@ -6367,6 +6474,20 @@ class ClawdPet(QWidget):
          stop_kwin_feed()
          self.stop_watching_wallpaper()
          cmd = restart_command()
@@ -553,17 +569,20 @@ index 4102134..af2b364 100755
          os.execve(cmd[0], cmd, env_for_restart())
  
      # ── Drag and drop ─────────────────────────────────────────────
-@@ -6377,7 +6495,8 @@ class ClawdPet(QWidget):
+@@ -6377,8 +6498,10 @@ class ClawdPet(QWidget):
              return None
          for url in mime.urls():
              if url.isLocalFile():
 -                path = url.toLocalFile().rstrip("/") or "/"
+-                return path if os.path.isdir(path) else os.path.dirname(path)
 +                path = url.toLocalFile()
 +                path = path if ws.is_folder_root(path) else path.rstrip("/") or "/"
-                 return path if os.path.isdir(path) else os.path.dirname(path)
++                path = path if os.path.isdir(path) else os.path.dirname(path)
++                return QDir.toNativeSeparators(path)      # Qt says C:/x; cmd and Terminal want C:\\x
          return None
  
-@@ -6753,6 +6872,11 @@ def main():
+     @staticmethod
+@@ -6753,6 +6876,11 @@ def main():
                "X display. Install XWayland (xorg-xwayland on Arch, xwayland on Debian, Ubuntu and Fedora) "
                "and log in again.", file=sys.stderr)
          sys.exit(1)
@@ -575,7 +594,7 @@ index 4102134..af2b364 100755
      if show_running():
          print("Clawd is already running: he's back in view.")
          return
-@@ -6780,7 +6904,9 @@ def main():
+@@ -6780,7 +6908,9 @@ def main():
      else:
          pet.polled_feed = start_polled_feed(pet, kind)
      pet._poll_cursor = not (kind == "kde" and feed is not None)   # a reported pointer beats it anyway
@@ -587,7 +606,7 @@ index 4102134..af2b364 100755
      elif wallpaper_monitor_command() is not None:
          pet.watch_wallpaper_command(wallpaper_monitor_command())
 diff --git a/clawd_hook.py b/clawd_hook.py
-index bbfa627..d0e27c4 100644
+index bbfa627..588a641 100644
 --- a/clawd_hook.py
 +++ b/clawd_hook.py
 @@ -4,7 +4,7 @@ Claude Code hook: tells the running Clawd pet what Claude Code is doing.
@@ -627,7 +646,7 @@ index bbfa627..d0e27c4 100644
      base = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
      return os.path.join(base, "clawd-pet.sock")
  
-@@ -42,11 +58,17 @@ def main():
+@@ -42,11 +58,23 @@ def main():
          payload = json.loads(sys.stdin.read() or "{}")
          if not isinstance(payload, dict):
              return
@@ -639,8 +658,14 @@ index bbfa627..d0e27c4 100644
 +        data = (json.dumps(message(payload)) + "\n").encode()
 +        if sys.platform == "win32":
 +            path = "\\\\.\\pipe\\" + safe_pipe_name(socket_path())
-+            with open(path, "r+b", buffering=0) as pipe:       # a named pipe opens like a file
-+                pipe.write(data)
++            # A named pipe opens like a file. Its write waits for a pet that's busy, so it goes on
++            # a thread, and we leave (with os._exit, which doesn't wait for it) after half a second.
++            import threading
++            pipe = open(path, "r+b", buffering=0)
++            writer = threading.Thread(target=pipe.write, args=(data,), daemon=True)
++            writer.start()
++            writer.join(0.5)
++            os._exit(0)
 +        else:
 +            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 +            s.settimeout(0.3)
