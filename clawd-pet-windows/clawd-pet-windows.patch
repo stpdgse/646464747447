@@ -1,4 +1,4 @@
-From 11faf3241cd19e4e95755463b8f83b0e1bbd9a11 Mon Sep 17 00:00:00 2001
+From 2be22b0e481644b809e42791ffd9ca1704caffe9 Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -11,12 +11,15 @@ Subject: [PATCH] Windows port
  clawd_hook.py          |  24 +-
  install.bat            |  15 ++
  install.py             | 101 +++++++
- tests/test_windows.py  | 341 ++++++++++++++++++++++++
+ tests/cfg.py           |  14 +
+ tests/test_pet.py      |   4 +-
+ tests/test_windows.py  | 344 ++++++++++++++++++++++++
  tools/install_hooks.py |  11 +-
  winsupport.py          | 587 +++++++++++++++++++++++++++++++++++++++++
- 10 files changed, 1294 insertions(+), 49 deletions(-)
+ 12 files changed, 1314 insertions(+), 50 deletions(-)
  create mode 100644 install.bat
  create mode 100644 install.py
+ create mode 100644 tests/cfg.py
  create mode 100644 tests/test_windows.py
  create mode 100644 winsupport.py
 
@@ -752,12 +755,47 @@ index 0000000..e8b16c5
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
+diff --git a/tests/cfg.py b/tests/cfg.py
+new file mode 100644
+index 0000000..230235d
+--- /dev/null
++++ b/tests/cfg.py
+@@ -0,0 +1,14 @@
++"""Shared by the tests: where Qt's offscreen platform finds the fake two-screen layout."""
++import os
++
++
++def screens_config(root):
++    """The path of tests/screens.json for QT_QPA_PLATFORM="offscreen:configfile=...". Qt splits
++    that string at colons, so on Windows ("C:\\...") the path has to be relative, with slashes."""
++    path = os.path.join(root, "tests", "screens.json")
++    if os.name != "nt":
++        return path
++    try:
++        return os.path.relpath(path).replace("\\", "/")
++    except ValueError:
++        return path
+diff --git a/tests/test_pet.py b/tests/test_pet.py
+index 3176907..5ecf7c1 100644
+--- a/tests/test_pet.py
++++ b/tests/test_pet.py
+@@ -21,7 +21,9 @@ import time
+ import unittest
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=" + os.path.join(ROOT, "tests", "screens.json")
++sys.path.insert(0, os.path.join(ROOT, "tests"))
++import cfg  # noqa: E402
++os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=" + cfg.screens_config(ROOT)
+ os.environ["CLAWD_NO_DESKTOP_ICONS"] = "1"      # never read the real desktop's icons in tests
+ sys.path.insert(0, ROOT)
+ 
 diff --git a/tests/test_windows.py b/tests/test_windows.py
 new file mode 100644
-index 0000000..40bfc66
+index 0000000..1fbc345
 --- /dev/null
 +++ b/tests/test_windows.py
-@@ -0,0 +1,341 @@
+@@ -0,0 +1,344 @@
 +"""
 +Tests for the Windows port (winsupport.py and its hooks into claude_pet.py).
 +
@@ -773,7 +811,9 @@ index 0000000..40bfc66
 +import unittest
 +
 +ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen:configfile=" + os.path.join(ROOT, "tests", "screens.json"))
++sys.path.insert(0, os.path.join(ROOT, "tests"))
++import cfg  # noqa: E402
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen:configfile=" + cfg.screens_config(ROOT))
 +os.environ["CLAWD_NO_DESKTOP_ICONS"] = "1"
 +sys.path.insert(0, ROOT)
 +sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -1004,6 +1044,7 @@ index 0000000..40bfc66
 +        icons = win.icons_from_listview([("a", (300, 150, 96, 96))], [], MIXED)
 +        self.assertEqual(icons[0][1], (200, 100, 64, 64))
 +
++    @unittest.skipIf(win.WINDOWS, "on Windows it reads the real desktop")
 +    def test_unreadable_desktop_is_empty(self):
 +        self.assertEqual(win.read_desktop_icons(), [])          # not Windows
 +
