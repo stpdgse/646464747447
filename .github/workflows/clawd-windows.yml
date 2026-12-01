@@ -23,14 +23,15 @@ jobs:
           git apply --whitespace=nowarn ../clawd-pet-windows/clawd-pet-windows.patch
           git status --short
       - name: Install PyQt6 and pytest
-        run: python -m pip install PyQt6 pytest
+        run: python -m pip install PyQt6 pytest pytest-timeout
       - name: Unit tests (offscreen)
+        timeout-minutes: 25
         working-directory: upstream
         continue-on-error: true
         shell: cmd
         run: |
           python -X faulthandler -m pytest tests/test_windows.py -q -p no:cacheprovider 2>&1
-          python -X faulthandler -m pytest tests/test_pet.py -q --tb=line -p no:cacheprovider 2>&1
+          python -X faulthandler -m pytest tests/test_pet.py -q --tb=line --timeout=90 --timeout-method=thread -p no:cacheprovider 2>&1
           echo pytest exit code %ERRORLEVEL%
       - name: Real run on the Windows desktop
         working-directory: upstream
