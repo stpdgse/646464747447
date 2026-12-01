@@ -1,0 +1,1715 @@
+From 9a34c618a86e6b3f7f26d95e3841d66b7548ab75 Mon Sep 17 00:00:00 2001
+From: Tom Pearl <noreply@example.com>
+Date: Tue, 1 Dec 2026 12:29:35 +0000
+Subject: [PATCH] Windows port
+
+---
+ CLAUDE.md              |  11 +
+ README.md              |  53 +++-
+ TASKS.md               |   2 +
+ claude_pet.py          | 194 +++++++++++---
+ clawd_hook.py          |  24 +-
+ install.bat            |  15 ++
+ install.py             | 101 +++++++
+ tests/test_windows.py  | 341 ++++++++++++++++++++++++
+ tools/install_hooks.py |  11 +-
+ winsupport.py          | 587 +++++++++++++++++++++++++++++++++++++++++
+ 10 files changed, 1290 insertions(+), 49 deletions(-)
+ create mode 100644 install.bat
+ create mode 100644 install.py
+ create mode 100644 tests/test_windows.py
+ create mode 100644 winsupport.py
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index d1f13e1..cb22056 100755
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -29,6 +29,17 @@ Budgie and XFCE.
+   re-execs himself in place (same process), so it also picks up code changes
+ - Only one Clawd runs at a time: a second copy sees the socket in use and exits
+ 
++**Windows** (`WINDOWS`, `desktop_kind()` = "windows"): all Windows-only code is in
++`winsupport.py` (imports everywhere; ctypes/winreg calls are made lazily, and the logic around
++them is tested on Linux in `tests/test_windows.py`). Windows come from `EnumWindows` + DWM frame
++bounds as the usual rows (`PolledFeed`), converted from Win32 pixels to Qt's per screen
++(`native_to_logical`); the hook talks over the named pipe `clawd-pet-<user>` (`connect_pet()`);
++start at login is the Run key; restart spawns a new process (no exec) that waits for the pipe;
++desktop icons come from Explorer's SysListView32 (`read_desktop_icons`); wallpaper changes from
++`wallpaper_signature()` polled by `watch_wallpaper_windows`. Written on Linux: the ctypes layers
++(`list_windows`, `read_desktop_icons`, shortcut creation) have only been checked by reading,
++not run on a real Windows.
++
+ ## Hooks (Claude Code integration)
+ ```bash
+ python tools/install_hooks.py            # adds async hooks to ~/.claude/settings.json
+diff --git a/README.md b/README.md
+index d36d19c..1605597 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ # Clawd
+ 
+-**Clawd, the Claude Code mascot, as a desktop pet for Linux.**
++**Clawd, the Claude Code mascot, as a desktop pet for Linux and Windows.**
+ 
+ He lives on your taskbar, climbs your windows, follows what Claude Code is doing,<br>
+ and reminds you to drink some water.
+@@ -18,7 +18,7 @@ birthday cake) is drawn on the same pixel grid, in the same palette.
+ > Unofficial fan project. Clawd and his artwork belong to Anthropic; this project isn't
+ > affiliated with or endorsed by Anthropic.
+ 
+-- [Install](#install)
++- [Install](#install) (or [on Windows](#windows))
+ - [What he does](#what-he-does): [on his own](#on-his-own) ·
+   [with Claude Code](#with-claude-code) · [around your desktop](#around-your-desktop) ·
+   [with you](#with-you) · [time and seasons](#time-and-seasons) · [reminders](#reminders)
+@@ -53,6 +53,48 @@ Tick **Start at login** in his right-click menu to have him come back each time.
+ Clawd runs at a time: starting him again brings the running one back into view (handy on
+ desktops without a system tray).
+ 
++### Windows
++
++Windows 10 and 11 work with the same file. You need [Python 3](https://www.python.org/downloads/)
++(3.9 or newer, 64-bit) and PyQt6:
++
++```bat
++git clone https://github.com/ItzSkyeYT/clawd-pet
++cd clawd-pet
++install.bat
++```
++
++`install.bat` runs [`install.py`](install.py): it installs PyQt6 with pip (asking first),
++adds **Clawd** to the Start Menu, and asks about starting at login and the Claude Code
++hooks. `install.bat --yes` answers yes to everything and `install.bat --uninstall` takes it
++all out again. By hand, `py -3 -m pip install PyQt6` and then `pythonw claude_pet.py`
++(or `python claude_pet.py` to see his messages in the console).
++
++What carries over and what's different:
++
++| | Linux | Windows |
++|---|---|---|
++| The pointer | the desktop's feed, or Qt | Qt |
++| Windows to climb | KWin, GNOME, Hyprland, Sway, EWMH | `EnumWindows` (real frame bounds from DWM; minimised, tool, cloaked and other-desktop windows are skipped) |
++| Fullscreen ducking | ✓ | ✓ (a window covering a whole monitor) |
++| Mixed-DPI monitors | n/a | ✓ (Win32 pixels are converted to Qt's, screen by screen) |
++| Desktop icons | Plasma's layout | read from Explorer's desktop list view |
++| Wallpaper frights | Plasma config, gsettings, xfconf | the wallpaper's files, checked every few seconds |
++| Hook transport | Unix socket | named pipe `\\.\pipe\clawd-pet-<user>` |
++| Start at login | XDG autostart | `HKCU\...\Run` |
++| Claude Code in a terminal | konsole, gnome-terminal, ... | Windows Terminal, else a console window |
++| Restart | re-execs in place | starts a new process once the old one lets go of the pipe |
++
++The hooks run through Claude Code's shell (Git Bash on Windows), so
++`tools/install_hooks.py` writes them as `"C:/path/to/python.exe" -S "C:/path/to/clawd_hook.py"`.
++The pet and the hook both need to be on Windows: Claude Code inside WSL can't reach the
++pipe. To test by hand without `nc`, from PowerShell:
++
++```powershell
++$p = New-Object IO.Pipes.NamedPipeClientStream('.', "clawd-pet-$env:USERNAME", 'Out')
++$p.Connect(); $w = New-Object IO.StreamWriter($p); $w.WriteLine('{"cmd": "play", "action": "dance"}'); $w.Flush(); $p.Close()
++```
++
+ ### Desktops
+ 
+ He runs on any Linux desktop with X11, or Wayland with XWayland: on Wayland he runs
+@@ -291,7 +333,7 @@ python3 tools/install_hooks.py --remove   # takes them out again
+ 
+ The hooks are asynchronous, so they can't slow Claude Code down, and `clawd_hook.py`
+ sends only event, tool and session names (never your prompts, files or commands) over a
+-local socket at `$XDG_RUNTIME_DIR/clawd-pet.sock`. The settings dialog can install them
++local socket at `$XDG_RUNTIME_DIR/clawd-pet.sock` (on Windows, a named pipe). The settings dialog can install them
+ too.
+ 
+ The socket also takes commands, handy for scripts and testing:
+@@ -306,7 +348,8 @@ echo '{"cmd": "play", "action": "dance"}' | socat - "UNIX-CONNECT:$XDG_RUNTIME_D
+ 
+ ## How it works
+ 
+-- One Python file, [`claude_pet.py`](claude_pet.py), and PyQt6. His window is shaped to
++- One Python file, [`claude_pet.py`](claude_pet.py), and PyQt6; everything Windows-specific is
++  in [`winsupport.py`](winsupport.py), which also imports (and is tested) on Linux. His window is shaped to
+   his pixels, so clicks go through everywhere else.
+ - Sprites are text: [`sprites/clawd.json`](sprites/clawd.json) holds the traced official
+   frames as rows of palette keys, and [`sprites/extras.py`](sprites/extras.py) and
+@@ -322,7 +365,7 @@ echo '{"cmd": "play", "action": "dance"}' | socat - "UNIX-CONNECT:$XDG_RUNTIME_D
+ ## Development
+ 
+ ```bash
+-python3 -m unittest discover -s tests -v   # offscreen, nothing appears on screen
++python3 -m unittest discover -s tests -v   # offscreen, nothing appears on screen (incl. the Windows logic)
+ node gnome/test.mjs                        # the GNOME extension, against a fake GNOME Shell
+ python3 tools/make_media.py                # redraws every GIF in this README
+ ```
+diff --git a/TASKS.md b/TASKS.md
+index d7e9f5c..3dc49b6 100755
+--- a/TASKS.md
++++ b/TASKS.md
+@@ -1,6 +1,8 @@
+ # Clawd Pet: Tasks
+ 
+ ## Done
++- [x] Windows port: named pipe for the hooks, EnumWindows window feed with DPI conversion,
++      Run-key autostart, Windows Terminal, desktop icons from Explorer, wallpaper watch, install.bat
+ - [x] Official animations traced from Anthropic's GIFs: walk, wave, jump, happy jump,
+       dance, laptop, sparkler, cloud ride, kart race, peek from the edge
+ - [x] Blink, look around, happy and sleeping faces in the official style
+diff --git a/claude_pet.py b/claude_pet.py
+index 4102134..b55215c 100755
+--- a/claude_pet.py
++++ b/claude_pet.py
+@@ -25,7 +25,6 @@ import math
+ import os
+ import random
+ import re
+-import shlex
+ import shutil
+ import signal
+ import socket
+@@ -37,6 +36,10 @@ import time
+ import urllib.parse
+ import webbrowser
+ 
++import winsupport as ws
++
++WINDOWS = ws.WINDOWS
++
+ # A desktop pet is a window that moves itself, which Wayland doesn't allow,
+ # so run through XWayland unless QT_QPA_PLATFORM is already set. Programs we
+ # launch get the original environment back (see launch_env).
+@@ -57,6 +60,8 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialo
+                              QSystemTrayIcon, QTimeEdit, QVBoxLayout, QWidget)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
++# An X11 window the window manager leaves alone. Windows has no such thing (and needs none).
++NO_WM_HINT = Qt.WindowType(0) if WINDOWS else Qt.WindowType.X11BypassWindowManagerHint
+ SPRITES = os.path.join(HERE, "sprites", "clawd.json")
+ 
+ SCALES = {"Small": 3, "Medium": 4, "Large": 6, "Huge": 8}   # screen px per sprite pixel
+@@ -384,10 +389,29 @@ def runtime_dir():
+ 
+ 
+ def socket_path():
+-    """Where the pet listens for clawd_hook.py. Keep in sync with the hook."""
++    """Where the pet listens for clawd_hook.py. Keep in sync with the hook.
++    On Windows that's a named pipe (ws.pipe_name), not a file."""
++    if WINDOWS:
++        return ws.pipe_name()
+     return os.environ.get("CLAWD_PET_SOCKET") or os.path.join(runtime_dir(), "clawd-pet.sock")
+ 
+ 
++def connect_pet(path=None, timeout=1):
++    """A connected, blocking client of the running pet (send with .sendall, read
++    with .recv, then .close). OSError if no Clawd is listening."""
++    path = path or socket_path()
++    if WINDOWS:
++        return ws.connect_pipe(path)
++    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++    s.settimeout(timeout)
++    try:
++        s.connect(path)
++    except OSError:
++        s.close()
++        raise
++    return s
++
++
+ # ── Sprites ─────────────────────────────────────────────────────────
+ 
+ def grid_image(rows, palette):
+@@ -763,7 +787,10 @@ def turned_frames(rows, pivot, steps, size):
+ def cursor_grip(path=os.path.expanduser("~/.config/kcminputrc")):
+     """Where on the pointer he holds on, from its tip: the tail of the arrow
+     (measured on Breeze's arrow: tip at (4, 4), tail at about (11, 20) at
+-    size 24), scaled to the configured cursor size."""
++    size 24), scaled to the configured cursor size. (Windows: the same for its
++    own arrow, from Settings > Mouse pointer size.)"""
++    if WINDOWS:
++        return ws.cursor_grip(ws.cursor_base_size(), QGuiApplication.primaryScreen().devicePixelRatio())
+     size = 24
+     try:
+         with open(path) as f:
+@@ -1175,10 +1202,20 @@ def launch_env(env=None):
+     return env
+ 
+ 
+-def spawn(cmd):
+-    subprocess.Popen(cmd, cwd=os.path.expanduser("~"), env=launch_env(),
+-                     start_new_session=True, stdin=subprocess.DEVNULL,
+-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++def spawn(cmd, cwd=None):
++    """Start a program that carries on without us (and without our terminal)."""
++    kwargs = {"creationflags": ws.detached_flags()} if WINDOWS else {"start_new_session": True}
++    subprocess.Popen(cmd, cwd=cwd or os.path.expanduser("~"), env=launch_env(),
++                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kwargs)
++
++
++def open_url(url):
++    """Open a link in whatever is registered for it (a claude:// link: the Claude app).
++    On Windows through the shell itself, so an & in the link isn't read as a command."""
++    if WINDOWS:
++        os.startfile(url)
++    else:
++        spawn(open_url_command(url))
+ 
+ 
+ def open_url_command(url, platform=None, which=shutil.which):
+@@ -1192,6 +1229,8 @@ def open_url_command(url, platform=None, which=shutil.which):
+ 
+ def claude_app_installed():
+     """Is something registered for claude:// links (the Claude desktop app)?"""
++    if WINDOWS:
++        return ws.claude_app_installed()
+     if not sys.platform.startswith("linux"):
+         return True
+     if not shutil.which("xdg-mime"):
+@@ -1206,10 +1245,8 @@ def claude_app_installed():
+ 
+ def open_in_terminal():
+     """Claude Code in a terminal. Returns False if no terminal was found."""
+-    if sys.platform == "win32":
+-        subprocess.Popen(["cmd", "/c", "start", "cmd", "/k", "claude"],
+-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+-        return True
++    if WINDOWS:
++        return open_terminal_in(None)
+     if sys.platform == "darwin":
+         subprocess.Popen(["osascript", "-e", 'tell application "Terminal" to do script "claude"',
+                           "-e", 'tell application "Terminal" to activate'])
+@@ -1222,14 +1259,23 @@ def open_in_terminal():
+     return True
+ 
+ 
++def open_terminal_in(folder):
++    """Windows: Claude Code in a new Windows Terminal (or console) window, in `folder`
++    or your home folder."""
++    argv, cwd = ws.terminal_commands(folder)
++    try:
++        subprocess.Popen(argv, cwd=cwd or os.path.expanduser("~"), env=launch_env(),
++                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
++                         if argv[0] == "cmd" else 0)
++    except OSError:
++        return False
++    return True
++
++
+ def open_claude_code(kind="continue"):
+     """The Code tab of the Claude app, falling back to a terminal without the app."""
+     if claude_app_installed():
+-        cmd = open_url_command(CLAUDE_LINKS[kind])
+-        if sys.platform == "win32":
+-            subprocess.Popen(cmd, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+-        else:
+-            spawn(cmd)
++        open_url(CLAUDE_LINKS[kind])
+         return True
+     return open_in_terminal()
+ 
+@@ -1239,7 +1285,7 @@ def open_claude_code(kind="continue"):
+ SCRIPT = os.path.join(HERE, "claude_pet.py")
+ AUTOSTART = os.path.expanduser("~/.config/autostart/clawd-pet.desktop")
+ LAUNCHER = os.path.expanduser("~/.local/share/applications/clawd-pet.desktop")
+-DATA_DIR = os.path.expanduser("~/.local/share/clawd-pet")
++DATA_DIR = ws.data_dir() if WINDOWS else os.path.expanduser("~/.local/share/clawd-pet")
+ 
+ 
+ def restart_command():
+@@ -1270,9 +1316,7 @@ def show_running(path=None):
+     """Bring the Clawd that's already running into view (on a desktop without
+     a tray, starting him again is how you get him back). False if none is."""
+     try:
+-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+-        s.settimeout(1)
+-        s.connect(path or socket_path())
++        s = connect_pet(path)
+         s.sendall(b'{"cmd": "show"}\n')
+         s.close()
+         return True
+@@ -1290,10 +1334,7 @@ def xwayland_missing(env=None, forced=None):
+ def already_running(path=None):
+     """Is another Clawd listening on the socket? (A stale socket file doesn't count.)"""
+     try:
+-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+-        s.settimeout(1)
+-        s.connect(path or socket_path())
+-        s.close()
++        connect_pet(path).close()
+         return True
+     except (OSError, AttributeError):
+         return False
+@@ -1329,6 +1370,8 @@ def write_icon(folder):
+     p.drawImage(QRect((256 - w) // 2, (256 - h) // 2, w, h), idle)
+     p.end()
+     img.save(path)
++    if WINDOWS:
++        img.save(os.path.join(folder, "clawd.ico"))      # shortcuts want an .ico
+     return path
+ 
+ 
+@@ -1365,6 +1408,12 @@ def run_hook_installer(remove=False):
+ 
+ def install_entries(autostart=False, launcher=LAUNCHER, entry=AUTOSTART, icon_dir=DATA_DIR):
+     """For install.sh: Clawd in the app launcher, and at login if asked."""
++    if WINDOWS:
++        icon = write_icon(icon_dir)
++        make_start_menu_entry(icon_dir)
++        if autostart:
++            ws.set_autostart(True, SCRIPT)
++        return
+     icon = write_icon(icon_dir)
+     for path, auto in [(launcher, False)] + ([(entry, True)] if autostart else []):
+         os.makedirs(os.path.dirname(path), exist_ok=True)
+@@ -1374,19 +1423,41 @@ def install_entries(autostart=False, launcher=LAUNCHER, entry=AUTOSTART, icon_di
+ 
+ def uninstall_entries(launcher=LAUNCHER, entry=AUTOSTART, icon_dir=DATA_DIR):
+     """For install.sh --uninstall: the launcher and login entries and the icon."""
++    if WINDOWS:
++        ws.set_autostart(False, SCRIPT)
++        for path in (ws.start_menu_shortcut(), os.path.join(icon_dir, "clawd.png"),
++                     os.path.join(icon_dir, "clawd.ico")):
++            if os.path.exists(path):
++                os.remove(path)
++        return
+     for path in (launcher, entry, os.path.join(icon_dir, "clawd.png")):
+         if os.path.exists(path):
+             os.remove(path)
+ 
+ 
+ def autostart_enabled(entry=AUTOSTART):
++    if WINDOWS:
++        return ws.autostart_enabled()
+     return os.path.exists(entry)
+ 
+ 
++def make_start_menu_entry(icon_dir=DATA_DIR):
++    """Windows: Clawd in the Start Menu (a shortcut that runs him without a console)."""
++    icon = os.path.join(icon_dir, "clawd.ico")
++    return ws.make_shortcut(ws.start_menu_shortcut(), ws.gui_python(), '"%s"' % SCRIPT, icon, HERE)
++
++
+ def set_autostart(on, entry=AUTOSTART, launcher=LAUNCHER, icon_dir=DATA_DIR):
+     """Start at login (an XDG autostart entry, which Plasma and GNOME both read).
+     Turning it on also puts Clawd in the app launcher, which stays when it's
+-    turned off so he can still be started by hand."""
++    turned off so he can still be started by hand. (On Windows: a value in the
++    Run key of the registry, and a Start Menu shortcut.)"""
++    if WINDOWS:
++        ws.set_autostart(on, SCRIPT)
++        if on:
++            write_icon(icon_dir)
++            make_start_menu_entry(icon_dir)
++        return
+     if not on:
+         if os.path.exists(entry):
+             os.remove(entry)
+@@ -1405,12 +1476,10 @@ def claude_link_for_folder(folder):
+ def open_claude_code_in(folder):
+     """A new Claude Code session in `folder`: the app's Code tab, or a terminal there."""
+     if claude_app_installed():
+-        cmd = open_url_command(claude_link_for_folder(folder))
+-        if sys.platform == "win32":
+-            subprocess.Popen(cmd, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+-        else:
+-            spawn(cmd)
++        open_url(claude_link_for_folder(folder))
+         return True
++    if WINDOWS:
++        return open_terminal_in(folder)
+     claude = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
+     cmd = terminal_command([claude])
+     if cmd is None:
+@@ -1584,8 +1653,10 @@ def stop_kwin_feed():
+ # name ("" if unknown), id], as the KWin script sends them.
+ 
+ def desktop_kind(env=None):
+-    """"kde", "gnome", "hyprland", "sway", "wayland" (another compositor) or "x11"."""
++    """"kde", "gnome", "hyprland", "sway", "wayland" (another compositor), "x11", or "windows"."""
+     env = os.environ if env is None else env
++    if WINDOWS:
++        return "windows"
+     if not env.get("WAYLAND_DISPLAY"):
+         return "x11"
+     current = env.get("XDG_CURRENT_DESKTOP", "").upper()
+@@ -1849,7 +1920,7 @@ class PolledFeed(QObject):
+                 return
+             self._waited = 0
+             rows = self._windows()
+-        except (OSError, ValueError, KeyError, TypeError):
++        except (OSError, ValueError, KeyError, TypeError, AttributeError, ctypes.ArgumentError):
+             return
+         if rows != self._rows:
+             self._rows = rows
+@@ -1872,6 +1943,8 @@ def start_polled_feed(pet, kind=None):
+         return PolledFeed(pet, lambda: sway_rows(sway_request(path, SWAY_GET_TREE)))
+     if kind == "x11" and x11() is not None:
+         return PolledFeed(pet, lambda: x11().windows())
++    if kind == "windows":
++        return PolledFeed(pet, ws.windows_feed(lambda: ws.screens_native(QApplication.screens())))
+     return None
+ 
+ 
+@@ -2012,6 +2085,9 @@ PLASMA_CONFIG = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appl
+ 
+ 
+ def desktop_dir():
++    if WINDOWS:
++        from PyQt6.QtCore import QStandardPaths
++        return QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation)
+     try:
+         out = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=2).stdout.strip()
+         if out:
+@@ -2099,10 +2175,22 @@ def desktop_icons():
+     now = time.monotonic()
+     if now - _icons_cache["at"] > 30:
+         _icons_cache["at"] = now
+-        _icons_cache["icons"] = plasma_desktop_icons()
++        _icons_cache["icons"] = windows_desktop_icons() if WINDOWS else plasma_desktop_icons()
+     return _icons_cache["icons"]
+ 
+ 
++def windows_desktop_icons():
++    """[(file name, QRect of the icon image, is a folder)] from Explorer's desktop list view
++    (read from its process: see winsupport.read_desktop_icons); [] if that can't be done."""
++    try:
++        folders = [desktop_dir(), os.path.join(os.environ.get("PUBLIC", "C:\\Users\\Public"), "Desktop")]
++        items = ws.read_desktop_icons()
++        return [(name, QRect(*rect), is_dir) for name, rect, is_dir
++                in ws.icons_from_listview(items, folders, ws.screens_native(QApplication.screens()))]
++    except (OSError, ValueError, AttributeError):
++        return []
++
++
+ # ── Props ───────────────────────────────────────────────────────────
+ 
+ class Prop(QWidget):
+@@ -2114,7 +2202,7 @@ class Prop(QWidget):
+                          | Qt.WindowType.WindowStaysOnTopHint
+                          | Qt.WindowType.Tool
+                          | Qt.WindowType.WindowDoesNotAcceptFocus
+-                         | Qt.WindowType.X11BypassWindowManagerHint
++                         | NO_WM_HINT
+                          | Qt.WindowType.WindowTransparentForInput)
+         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+@@ -2203,7 +2291,7 @@ class ClawdPet(QWidget):
+                             # Unmanaged, like a tooltip. KWin otherwise keeps X11 windows
+                             # inside X11's single work area, which on a taller second
+                             # monitor pinned him hundreds of pixels above its floor.
+-                            | Qt.WindowType.X11BypassWindowManagerHint)
++                            | NO_WM_HINT)
+         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+         self.setMouseTracking(True)            # hovering over him counts as the pointer being near
+@@ -4242,6 +4330,20 @@ class ClawdPet(QWidget):
+         self._wall_watch.fileChanged.connect(lambda _p: QTimer.singleShot(500, self._wall_config_changed))
+         self._schedule_slide()
+ 
++    def watch_wallpaper_windows(self, interval=4000):
++        """Windows: every few seconds, has the wallpaper (or the copy Windows keeps of it,
++        which a slideshow rewrites) changed?"""
++        self._wall_sig = ws.wallpaper_signature()
++        self._wall_poll = QTimer(self)
++        self._wall_poll.timeout.connect(self._wallpaper_polled)
++        self._wall_poll.start(interval)
++
++    def _wallpaper_polled(self):
++        sig = ws.wallpaper_signature()
++        changed, self._wall_sig = sig != self._wall_sig, sig
++        if changed:
++            self.wallpaper_changed()
++
+     def _schedule_slide(self):
+         at = next_slide_change(self._walls, time.time())
+         if at is not None:
+@@ -6367,6 +6469,16 @@ class ClawdPet(QWidget):
+         stop_kwin_feed()
+         self.stop_watching_wallpaper()
+         cmd = restart_command()
++        if WINDOWS:
++            # Windows can't replace a process in place: let go of the pipe, start the
++            # new one (which waits for the pipe, see main()), and go.
++            server = getattr(self, "server", None)
++            if server is not None:
++                server.close()
++            subprocess.Popen([ws.gui_python()] + cmd[1:], env=env_for_restart(), cwd=HERE,
++                             creationflags=ws.detached_flags())
++            QApplication.quit()
++            return
+         os.execve(cmd[0], cmd, env_for_restart())
+ 
+     # ── Drag and drop ─────────────────────────────────────────────
+@@ -6377,7 +6489,8 @@ class ClawdPet(QWidget):
+             return None
+         for url in mime.urls():
+             if url.isLocalFile():
+-                path = url.toLocalFile().rstrip("/") or "/"
++                path = url.toLocalFile()
++                path = path if ws.is_folder_root(path) else path.rstrip("/") or "/"
+                 return path if os.path.isdir(path) else os.path.dirname(path)
+         return None
+ 
+@@ -6753,6 +6866,11 @@ def main():
+               "X display. Install XWayland (xorg-xwayland on Arch, xwayland on Debian, Ubuntu and Fedora) "
+               "and log in again.", file=sys.stderr)
+         sys.exit(1)
++    if WINDOWS and RESTARTED in os.environ:      # his old self is letting go of the pipe
++        for _ in range(60):
++            if not already_running():
++                break
++            time.sleep(0.1)
+     if show_running():
+         print("Clawd is already running: he's back in view.")
+         return
+@@ -6780,7 +6898,9 @@ def main():
+     else:
+         pet.polled_feed = start_polled_feed(pet, kind)
+     pet._poll_cursor = not (kind == "kde" and feed is not None)   # a reported pointer beats it anyway
+-    if "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper() and os.path.exists(PLASMA_DESKTOP_RC):
++    if WINDOWS:
++        pet.watch_wallpaper_windows()
++    elif "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper() and os.path.exists(PLASMA_DESKTOP_RC):
+         pet.watch_wallpaper()                    # Plasma, Wayland or X11
+     elif wallpaper_monitor_command() is not None:
+         pet.watch_wallpaper_command(wallpaper_monitor_command())
+diff --git a/clawd_hook.py b/clawd_hook.py
+index bbfa627..3200508 100644
+--- a/clawd_hook.py
++++ b/clawd_hook.py
+@@ -4,7 +4,7 @@ Claude Code hook: tells the running Clawd pet what Claude Code is doing.
+ Installed by tools/install_hooks.py as an async hook on the session, prompt,
+ tool, permission and stop events. It forwards only the event name, the tool
+ name and the session id (never tool inputs, which can hold file contents or
+-commands) over a Unix socket, and always exits 0 without printing anything,
++commands) over a Unix socket (a named pipe on Windows), and always exits 0 without printing anything,
+ so it can never block, slow or change what Claude Code does.
+ 
+ Stdlib only; run with `python3 -S` for a fast start.
+@@ -21,6 +21,10 @@ def socket_path():
+     """Where the pet listens. Keep in sync with claude_pet.socket_path()."""
+     if os.environ.get("CLAWD_PET_SOCKET"):
+         return os.environ["CLAWD_PET_SOCKET"]
++    if sys.platform == "win32":
++        # a named pipe per Windows user: keep in sync with winsupport.pipe_name()
++        user = "".join(c for c in os.environ.get("USERNAME", "") if c.isalnum() or c in "-_.") or "user"
++        return "\\\\.\\pipe\\clawd-pet-" + user
+     base = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
+     return os.path.join(base, "clawd-pet.sock")
+ 
+@@ -42,11 +46,19 @@ def main():
+         payload = json.loads(sys.stdin.read() or "{}")
+         if not isinstance(payload, dict):
+             return
+-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+-        s.settimeout(0.3)
+-        s.connect(socket_path())
+-        s.sendall((json.dumps(message(payload)) + "\n").encode())
+-        s.close()
++        data = (json.dumps(message(payload)) + "\n").encode()
++        if sys.platform == "win32":
++            path = socket_path()
++            if not path.startswith("\\\\"):
++                path = "\\\\.\\pipe\\" + path
++            with open(path, "r+b", buffering=0) as pipe:       # a named pipe opens like a file
++                pipe.write(data)
++        else:
++            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++            s.settimeout(0.3)
++            s.connect(socket_path())
++            s.sendall(data)
++            s.close()
+     except Exception:
+         pass                        # no pet running, or anything else: stay silent
+ 
+diff --git a/install.bat b/install.bat
+new file mode 100644
+index 0000000..95ddb9c
+--- /dev/null
++++ b/install.bat
+@@ -0,0 +1,15 @@
++@echo off
++rem Double-click installer for Windows: runs install.py with whichever Python is installed.
++rem Pass --yes to skip the questions, or --uninstall to remove everything again.
++where py >nul 2>nul
++if %errorlevel%==0 (
++    py -3 "%~dp0install.py" %*
++) else (
++    where python >nul 2>nul
++    if %errorlevel%==0 (
++        python "%~dp0install.py" %*
++    ) else (
++        echo Python 3 isn't installed. Get it from https://www.python.org/downloads/ and run this again.
++    )
++)
++pause
+diff --git a/install.py b/install.py
+new file mode 100644
+index 0000000..e8b16c5
+--- /dev/null
++++ b/install.py
+@@ -0,0 +1,101 @@
++#!/usr/bin/env python3
++"""
++Installer for Windows (the counterpart of install.sh): checks for PyQt6 (and installs
++it with pip, asking first), puts Clawd in the Start Menu, and offers to start him at
++login and to install the Claude Code hooks.
++
++    py -3 install.py                # asks about each step
++    py -3 install.py --yes          # says yes to all of them (incl. start at login)
++    py -3 install.py --uninstall    # takes it all out again (PyQt6 stays)
++
++Nothing is copied: he runs from this folder, so `git pull` updates him.
++"""
++
++import os
++import subprocess
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++PET = os.path.join(HERE, "claude_pet.py")
++HOOKS = os.path.join(HERE, "tools", "install_hooks.py")
++
++
++def ask(question, yes):
++    if yes:
++        print(f"{question} yes")
++        return True
++    try:
++        answer = input(f"{question} [Y/n] ").strip().lower()
++    except EOFError:
++        return False
++    return answer in ("", "y", "yes")
++
++
++def run(*cmd):
++    return subprocess.run(list(cmd)).returncode == 0
++
++
++def have_pyqt():
++    return subprocess.run([sys.executable, "-c", "import PyQt6.QtWidgets"],
++                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
++
++
++def gui_python():
++    w = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
++    return w if os.path.exists(w) else sys.executable
++
++
++def stop_running():
++    """Ask a running Clawd to quit, so a reinstall doesn't leave two."""
++    sys.path.insert(0, HERE)
++    import winsupport
++    try:
++        pipe = winsupport.connect_pipe(winsupport.pipe_name())
++        pipe.sendall(b'{"cmd": "quit"}\n')
++        pipe.close()
++    except OSError:
++        pass
++
++
++def install(yes):
++    if not have_pyqt():
++        if not ask("Clawd needs PyQt6, which isn't installed. Install it with pip?", yes):
++            print("Without PyQt6 he can't run: pip install PyQt6")
++            return 1
++        if not run(sys.executable, "-m", "pip", "install", "PyQt6"):
++            print("pip couldn't install PyQt6; see its message above.")
++            return 1
++    login = ask("Start Clawd at login?", yes)
++    stop_running()
++    if not run(sys.executable, PET, "--install", *(["--autostart"] if login else [])):
++        print("Couldn't set up the Start Menu entry.")
++        return 1
++    if ask("Install the Claude Code hooks (so he follows what Claude Code is doing)?", yes):
++        run(sys.executable, HOOKS)
++    if ask("Start him now?", yes):
++        subprocess.Popen([gui_python(), PET], cwd=HERE,
++                         creationflags=getattr(subprocess, "DETACHED_PROCESS", 0)
++                         | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
++    print("Done. He's in the Start Menu as Clawd; right-click him for his menu.")
++    return 0
++
++
++def uninstall():
++    stop_running()
++    run(sys.executable, HOOKS, "--remove")
++    run(sys.executable, PET, "--uninstall")
++    print("Clawd's Start Menu entry, login entry and hooks are gone. (PyQt6 and this folder stay.)")
++    return 0
++
++
++def main():
++    if sys.platform != "win32":
++        print("This installer is for Windows; on Linux and macOS use ./install.sh")
++        return 1
++    if "--uninstall" in sys.argv:
++        return uninstall()
++    return install("--yes" in sys.argv or "-y" in sys.argv)
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/test_windows.py b/tests/test_windows.py
+new file mode 100644
+index 0000000..40bfc66
+--- /dev/null
++++ b/tests/test_windows.py
+@@ -0,0 +1,341 @@
++"""
++Tests for the Windows port (winsupport.py and its hooks into claude_pet.py).
++
++They run anywhere: the pieces that need Windows itself (EnumWindows, the registry,
++Explorer's list view) are given stand-ins, so what's checked here is the logic around
++them: the rows built from a window list, the DPI maths, the commands, the names. Run
++from the project root:  python -m unittest discover -s tests -v
++"""
++
++import os
++import sys
++import tempfile
++import unittest
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen:configfile=" + os.path.join(ROOT, "tests", "screens.json"))
++os.environ["CLAWD_NO_DESKTOP_ICONS"] = "1"
++sys.path.insert(0, ROOT)
++sys.path.insert(0, os.path.join(ROOT, "tools"))
++
++import winsupport as win  # noqa: E402
++import install_hooks  # noqa: E402
++
++ONE = [(0, 0, 1920, 1080, 1.0)]
++# a laptop at 150% (2880x1800 native, 1920x1200 logical) left of a 1080p monitor
++MIXED = [(0, 0, 1920, 1200, 1.5), (2880, 0, 1920, 1080, 1.0)]
++
++
++def window(hwnd=1, rect=(100, 100, 800, 600), **kw):
++    w = {"hwnd": hwnd, "rect": rect, "visible": True, "iconic": False, "cloaked": False, "pid": 4242,
++         "class": "Notepad", "exstyle": 0}
++    w.update(kw)
++    return w
++
++
++class Pipe(unittest.TestCase):
++    def test_name_is_per_user(self):
++        self.assertEqual(win.pipe_name({"USERNAME": "Tom Pearl"}), "clawd-pet-TomPearl")
++        self.assertEqual(win.pipe_name({}), "clawd-pet-user")
++
++    def test_override_wins(self):
++        self.assertEqual(win.pipe_name({"CLAWD_PET_SOCKET": "mine", "USERNAME": "x"}), "mine")
++
++    def test_path(self):
++        self.assertEqual(win.pipe_path("clawd-pet-x"), "\\\\.\\pipe\\clawd-pet-x")
++        self.assertEqual(win.pipe_path("\\\\.\\pipe\\a"), "\\\\.\\pipe\\a")
++
++    def test_hook_and_pet_agree(self):
++        import clawd_hook
++        saved = (sys.platform, dict(os.environ))
++        try:
++            sys.platform = "win32"
++            os.environ.pop("CLAWD_PET_SOCKET", None)
++            os.environ["USERNAME"] = "Tom.Pearl"
++            self.assertEqual(clawd_hook.socket_path(), win.pipe_path(win.pipe_name()))
++        finally:
++            sys.platform = saved[0]
++            os.environ.clear()
++            os.environ.update(saved[1])
++
++
++class Dpi(unittest.TestCase):
++    def test_one_screen_is_unchanged(self):
++        self.assertEqual(win.native_to_logical(10, 20, 300, 200, ONE), (10, 20, 300, 200))
++
++    def test_scaled_screen_divides(self):
++        # 150%: 600x300 native at (300, 150) is 400x200 logical at (200, 100)
++        self.assertEqual(win.native_to_logical(300, 150, 600, 300, MIXED), (200, 100, 400, 200))
++
++    def test_second_screen_keeps_its_origin(self):
++        self.assertEqual(win.native_to_logical(2900, 40, 800, 600, MIXED), (2900, 40, 800, 600))
++
++    def test_screen_is_chosen_by_the_centre(self):
++        # mostly on the 100% monitor, hanging a little over the laptop's edge
++        x, y, w, h = win.native_to_logical(2780, 0, 700, 400, MIXED)
++        self.assertEqual((w, h), (700, 400))
++
++    def test_no_screens(self):
++        self.assertEqual(win.native_to_logical(1, 2, 3, 4, []), (1, 2, 3, 4))
++
++    def test_covers_screen(self):
++        self.assertTrue(win.covers_screen(0, 0, 1920, 1080, ONE))
++        self.assertTrue(win.covers_screen(-8, -8, 1936, 1096, ONE))
++        self.assertFalse(win.covers_screen(0, 0, 1920, 1040, ONE))         # the taskbar's still there
++        self.assertTrue(win.covers_screen(0, 0, 2880, 1800, MIXED))        # native, on the 150% one
++
++
++class Rows(unittest.TestCase):
++    def rows(self, raw, screens=ONE, front=0, pid=1):
++        return win.window_rows(raw, screens, pid, front)
++
++    def test_a_normal_window(self):
++        self.assertEqual(self.rows([window(7)], front=7), [[100, 100, 800, 600, 0, 0, 1, "", "7"]])
++
++    def test_bottom_to_top(self):
++        # EnumWindows lists the top window first; the pet wants the bottom first
++        rows = self.rows([window(3), window(2), window(1)])
++        self.assertEqual([r[8] for r in rows], ["1", "2", "3"])
++        self.assertEqual([r[4] for r in rows], [0, 1, 2])
++
++    def test_stacking_counts_the_skipped_ones_too(self):
++        rows = self.rows([window(3), window(2, visible=False), window(1)])
++        self.assertEqual([r[4] for r in rows], [0, 2])
++
++    def test_skipped(self):
++        for kw in ({"visible": False}, {"iconic": True}, {"cloaked": True}, {"pid": 1},
++                   {"exstyle": win.WS_EX_TOOLWINDOW}, {"exstyle": win.WS_EX_TRANSPARENT},
++                   {"exstyle": win.WS_EX_NOACTIVATE}, {"class": "Progman"}, {"class": "Shell_TrayWnd"},
++                   {"rect": (0, 0, 10, 500)}):
++            self.assertEqual(self.rows([window(**kw)]), [], kw)
++
++    def test_a_tool_window_that_wants_the_taskbar_stays(self):
++        kw = {"exstyle": win.WS_EX_TOOLWINDOW | win.WS_EX_APPWINDOW}
++        self.assertEqual(len(self.rows([window(**kw)])), 1)
++
++    def test_fullscreen(self):
++        row = self.rows([window(rect=(0, 0, 1920, 1080))])[0]
++        self.assertEqual(row[5], 1)
++
++    def test_scaled_rows_are_logical(self):
++        row = self.rows([window(rect=(300, 150, 600, 300))], MIXED)[0]
++        self.assertEqual(row[:4], [200, 100, 400, 200])
++
++    def test_active_is_the_foreground_window(self):
++        rows = self.rows([window(2), window(1)], front=1)
++        self.assertEqual([r[6] for r in rows], [1, 0])
++
++
++class FakeReg:
++    """Just the winreg the module uses, over a dict."""
++    HKEY_CURRENT_USER, HKEY_CLASSES_ROOT, REG_SZ = "HKCU", "HKCR", 1
++
++    def __init__(self, values=None):
++        self.values = values or {}
++
++    class _Key:
++        def __init__(self, reg, path):
++            self.reg, self.path = reg, path
++
++        def __enter__(self):
++            return self
++
++        def __exit__(self, *_):
++            return False
++
++    def OpenKey(self, root, path):                       # noqa: N802
++        if not any(k[0] == (root, path) for k in self.values) and not self._exists(root, path):
++            raise FileNotFoundError(path)
++        return self._Key(self, (root, path))
++
++    def CreateKey(self, root, path):                     # noqa: N802
++        return self._Key(self, (root, path))
++
++    def _exists(self, root, path):
++        return any(k[0] == (root, path) for k in self.values)
++
++    def QueryValueEx(self, key, name):                   # noqa: N802
++        try:
++            return self.values[(key.path, name)], 1
++        except KeyError:
++            raise FileNotFoundError(name)
++
++    def SetValueEx(self, key, name, _r, _t, value):      # noqa: N802
++        self.values[(key.path, name)] = value
++
++    def DeleteValue(self, key, name):                    # noqa: N802
++        try:
++            del self.values[(key.path, name)]
++        except KeyError:
++            raise FileNotFoundError(name)
++
++
++class Login(unittest.TestCase):
++    def test_round_trip(self):
++        reg = FakeReg()
++        self.assertFalse(win.autostart_enabled(reg))
++        win.set_autostart(True, "C:\\clawd\\claude_pet.py", reg, "C:\\Py\\python.exe")
++        self.assertTrue(win.autostart_enabled(reg))
++        win.set_autostart(False, "C:\\clawd\\claude_pet.py", reg)
++        self.assertFalse(win.autostart_enabled(reg))
++        win.set_autostart(False, "C:\\clawd\\claude_pet.py", reg)           # off twice is fine
++
++    def test_command_is_quoted_and_windowless(self):
++        with tempfile.TemporaryDirectory() as d:
++            exe = os.path.join(d, "python.exe")
++            open(exe, "w").close()
++            self.assertEqual(win.run_command("C:\\a b\\claude_pet.py", exe), '"%s" "C:\\a b\\claude_pet.py"' % exe)
++            w = os.path.join(d, "pythonw.exe")
++            open(w, "w").close()
++            self.assertEqual(win.run_command("x.py", exe), '"%s" "x.py"' % w)
++
++    def test_protocol_registered(self):
++        self.assertFalse(win.claude_app_installed(FakeReg()))
++        reg = FakeReg({(("HKCR", "claude"), "URL Protocol"): ""})
++        self.assertTrue(win.claude_app_installed(reg))
++
++    def test_shortcut_script_escapes_quotes(self):
++        ps = win.shortcut_script("C:\\Users\\O'Neil\\Clawd.lnk", "C:\\Py\\pythonw.exe", '"C:\\c.py"', "i.ico", "C:\\c")
++        self.assertIn("'C:\\Users\\O''Neil\\Clawd.lnk'", ps)
++        self.assertIn("CreateShortcut", ps)
++
++
++class Terminal(unittest.TestCase):
++    def which(self, *have):
++        return lambda name: "C:\\bin\\" + name + ".exe" if name in have else None
++
++    def test_windows_terminal_with_folder(self):
++        argv, cwd = win.terminal_commands("C:\\proj", self.which("wt", "claude"), {})
++        self.assertEqual(argv, ["C:\\bin\\wt.exe", "-d", "C:\\proj", "cmd", "/k", "claude"])
++        self.assertEqual(cwd, "C:\\proj")
++
++    def test_windows_terminal_without_folder(self):
++        argv, cwd = win.terminal_commands(None, self.which("wt", "claude"), {})
++        self.assertEqual(argv, ["C:\\bin\\wt.exe", "cmd", "/k", "claude"])
++        self.assertIsNone(cwd)
++
++    def test_console_fallback(self):
++        argv, _ = win.terminal_commands("C:\\proj", self.which("claude"), {})
++        self.assertEqual(argv, ["cmd", "/c", "start", "Claude Code", "/D", "C:\\proj", "cmd", "/k", "claude"])
++
++    def test_claude_from_the_native_installer(self):
++        with tempfile.TemporaryDirectory() as home:
++            exe = os.path.join(home, ".local", "bin", "claude.exe")
++            os.makedirs(os.path.dirname(exe))
++            open(exe, "w").close()
++            self.assertEqual(win.claude_program(self.which(), {"USERPROFILE": home}), exe)
++            self.assertEqual(win.claude_program(self.which("claude"), {"USERPROFILE": home}), "claude")
++        self.assertEqual(win.claude_program(self.which(), {"USERPROFILE": "C:\\nowhere"}), "claude")
++
++
++class Icons(unittest.TestCase):
++    def test_labels_become_files(self):
++        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as pub:
++            open(os.path.join(d, "notes.txt"), "w").close()
++            os.makedirs(os.path.join(pub, "Projects"))
++            items = [("notes", (10, 10, 48, 48)), ("Projects", (10, 120, 48, 48)),
++                     ("Recycle Bin", (10, 230, 48, 48)), ("tiny", (0, 0, 2, 2))]
++            icons = win.icons_from_listview(items, [d, pub], ONE)
++            self.assertEqual(icons, [("notes.txt", (10, 10, 48, 48), False),
++                                     ("Projects", (10, 120, 48, 48), True),
++                                     ("Recycle Bin", (10, 230, 48, 48), False)])
++
++    def test_rects_are_made_logical(self):
++        icons = win.icons_from_listview([("a", (300, 150, 96, 96))], [], MIXED)
++        self.assertEqual(icons[0][1], (200, 100, 64, 64))
++
++    def test_unreadable_desktop_is_empty(self):
++        self.assertEqual(win.read_desktop_icons(), [])          # not Windows
++
++
++class Pointer(unittest.TestCase):
++    def test_grip_scales_with_size_and_screen(self):
++        self.assertEqual(win.cursor_grip(32), (6, 16))
++        self.assertEqual(win.cursor_grip(48), (9, 24))
++        self.assertEqual(win.cursor_grip(48, 1.5), (6, 16))
++
++    def test_base_size(self):
++        reg = FakeReg({(("HKCU", "Control Panel\\Cursors"), "CursorBaseSize"): 48})
++        self.assertEqual(win.cursor_base_size(reg), 48)
++        self.assertEqual(win.cursor_base_size(FakeReg()), 32)
++
++
++class Paths(unittest.TestCase):
++    def test_roots(self):
++        for p in ("C:/", "C:", "C:\\", "/"):
++            self.assertTrue(win.is_folder_root(p), p)
++        for p in ("C:/Users", "/home/x", "D:/a/b"):
++            self.assertFalse(win.is_folder_root(p), p)
++
++
++class Wallpaper(unittest.TestCase):
++    def test_signature_changes_with_the_file(self):
++        with tempfile.TemporaryDirectory() as d:
++            f = os.path.join(d, "w.jpg")
++            before = win.wallpaper_signature([f])
++            open(f, "w").write("a")
++            made = win.wallpaper_signature([f])
++            os.utime(f, ns=(1, 2_000_000_000))
++            touched = win.wallpaper_signature([f])
++            self.assertEqual(len({before, made, touched}), 3)
++            self.assertEqual(win.wallpaper_signature([f]), touched)
++
++
++class Hooks(unittest.TestCase):
++    def test_posix_command_is_as_before(self):
++        self.assertEqual(install_hooks.command("/x/clawd_hook.py", platform="linux"),
++                         "python3 -S /x/clawd_hook.py")
++
++    def test_windows_command_uses_forward_slashes_and_python_exe(self):
++        cmd = install_hooks.command("C:\\Users\\Tom\\clawd-pet\\clawd_hook.py", platform="win32",
++                                    python="C:\\Python312\\pythonw.exe")
++        self.assertEqual(cmd, '"C:/Python312/python.exe" -S "C:/Users/Tom/clawd-pet/clawd_hook.py"')
++        self.assertIn(install_hooks.MARK, cmd)
++
++    def test_windows_hook_is_found_and_removed_again(self):
++        cmd = install_hooks.command("C:\\a\\clawd_hook.py", platform="win32", python="C:\\P\\python.exe")
++        settings = {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": cmd}]}]}}
++        self.assertEqual(install_hooks.strip(settings), {})
++
++
++class PetSide(unittest.TestCase):
++    """claude_pet's Windows branches, run here with the platform switched."""
++
++    @classmethod
++    def setUpClass(cls):
++        from PyQt6.QtWidgets import QApplication
++        cls.app = QApplication.instance() or QApplication([])
++        import claude_pet
++        cls.cp = claude_pet
++
++    def setUp(self):
++        self.was = self.cp.WINDOWS
++        self.cp.WINDOWS = True
++
++    def tearDown(self):
++        self.cp.WINDOWS = self.was
++
++    def test_kind(self):
++        self.assertEqual(self.cp.desktop_kind({}), "windows")
++
++    def test_socket_path_is_the_pipe(self):
++        old = os.environ.pop("CLAWD_PET_SOCKET", None)
++        try:
++            self.assertEqual(self.cp.socket_path(), win.pipe_name())
++        finally:
++            if old is not None:
++                os.environ["CLAWD_PET_SOCKET"] = old
++
++    def test_nothing_to_connect_to(self):
++        self.assertFalse(self.cp.already_running("nobody-home"))
++
++    def test_polled_feed_is_ours(self):
++        class Pet:
++            standing_on = None
++        feed = self.cp.start_polled_feed(Pet(), "windows")
++        self.assertIsNotNone(feed)
++        feed.timer.stop()
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/install_hooks.py b/tools/install_hooks.py
+index d349814..b4303e6 100644
+--- a/tools/install_hooks.py
++++ b/tools/install_hooks.py
+@@ -45,7 +45,16 @@ EVENTS = {
+ }
+ 
+ 
+-def command(hook=HOOK):
++def command(hook=HOOK, platform=None, python=None):
++    """The hook's command line. Claude Code runs it through a POSIX shell (on Windows,
++    Git Bash), so Windows paths go in with forward slashes, in double quotes, and the
++    interpreter is the full path to the python.exe that ran this (there's no python3)."""
++    if (platform or sys.platform) == "win32":
++        import ntpath
++        exe = python or sys.executable
++        if ntpath.basename(exe).lower() == "pythonw.exe":      # the hook reads stdin: it needs a console one
++            exe = ntpath.join(ntpath.dirname(exe), "python.exe")
++        return '"%s" -S "%s"' % (exe.replace("\\", "/"), hook.replace("\\", "/"))
+     return "python3 -S " + shlex.quote(hook)
+ 
+ 
+diff --git a/winsupport.py b/winsupport.py
+new file mode 100644
+index 0000000..91c68f2
+--- /dev/null
++++ b/winsupport.py
+@@ -0,0 +1,587 @@
++"""
++Everything Clawd needs from Windows, kept out of claude_pet.py.
++
++This module imports on every platform (the Windows calls are made lazily, inside
++functions), so the logic that can be checked without Windows (the rows built from
++a window list, the DPI maths, the commands for a terminal, the pipe names) is
++tested on Linux too. Only the thin ctypes layers that talk to user32, dwmapi and
++the registry need a real Windows.
++
++What stands in for what on Linux:
++
++    Unix socket in $XDG_RUNTIME_DIR   a named pipe, \\\\.\\pipe\\clawd-pet-<user>
++    KWin / EWMH window list           EnumWindows + DWM frame bounds, as the same rows
++    XDG autostart entry               HKCU\\...\\Run
++    .desktop launcher                 a Start Menu shortcut
++    Plasma desktop icon positions     the desktop's SysListView32, read from Explorer
++    wallpaper watchers                a poll of the wallpaper path and its timestamps
++    xdg-open / konsole etc.           os.startfile and Windows Terminal (or cmd)
++"""
++
++import ctypes
++import ctypes.wintypes as wt
++import os
++import shutil
++import struct
++import subprocess
++import sys
++import time
++
++WINDOWS = sys.platform == "win32"
++
++# ── The pipe the hook talks to ──────────────────────────────────────
++
++PIPE_ROOT = "\\\\.\\pipe\\"
++
++
++def pipe_name(env=None):
++    """The pipe's name: one per Windows user, so a second login on the same
++    machine (fast user switching, RDP) gets a Clawd of their own. Keep in sync
++    with clawd_hook.socket_path()."""
++    env = os.environ if env is None else env
++    if env.get("CLAWD_PET_SOCKET"):
++        return env["CLAWD_PET_SOCKET"]
++    user = "".join(c for c in env.get("USERNAME", "") if c.isalnum() or c in "-_.") or "user"
++    return "clawd-pet-" + user
++
++
++def pipe_path(name):
++    """The file name a plain open() takes for a pipe called `name`."""
++    return name if name.startswith(PIPE_ROOT) else PIPE_ROOT + name
++
++
++class PipeClient:
++    """A just-enough client of Qt's QLocalServer on Windows, with the few socket
++    methods Clawd's callers use. A pipe opens as a file, so no extension is needed."""
++
++    def __init__(self, name):
++        self.f = open(pipe_path(name), "r+b", buffering=0)
++
++    def settimeout(self, _seconds):
++        pass                                    # a pipe that is there answers at once
++
++    def connect(self, *_a):
++        pass
++
++    def sendall(self, data):
++        self.f.write(data)
++
++    def recv(self, n):
++        return self.f.read(n) or b""
++
++    def close(self):
++        try:
++            self.f.close()
++        except OSError:
++            pass
++
++
++def connect_pipe(name):
++    """A PipeClient for the running pet. OSError if no Clawd is listening."""
++    for _ in range(4):
++        try:
++            return PipeClient(name)
++        except FileNotFoundError:
++            raise
++        except OSError as e:
++            if getattr(e, "winerror", None) != 231:     # ERROR_PIPE_BUSY: every instance is taken: retry
++                raise
++            time.sleep(0.05)
++    raise OSError("the pet's pipe stayed busy")
++
++
++# ── DPI: Win32 speaks pixels, Qt speaks device independent ones ─────
++# Qt keeps each screen's top left where Windows has it and divides the sizes
++# and offsets inside the screen by that screen's scale (QHighDpi). So a native
++# point maps to Qt's by the screen that holds it. `screens` below are
++# (x, y, logical width, logical height, scale) per monitor.
++
++def screen_native_rect(screen):
++    x, y, w, h, scale = screen
++    return x, y, round(w * scale), round(h * scale)
++
++
++def screen_at_native(x, y, screens):
++    """The screen holding the native point (x, y), else the nearest."""
++    best, best_d = None, None
++    for s in screens:
++        sx, sy, sw, sh = screen_native_rect(s)
++        dx = max(sx - x, 0, x - (sx + sw - 1))
++        dy = max(sy - y, 0, y - (sy + sh - 1))
++        d = dx * dx + dy * dy
++        if best_d is None or d < best_d:
++            best, best_d = s, d
++    return best
++
++
++def native_to_logical(x, y, w, h, screens):
++    """A native rectangle as Qt's logical one. Which screen scales it is the
++    one under its centre (a window half on a 150% screen is that screen's)."""
++    s = screen_at_native(x + w // 2, y + h // 2, screens) if screens else None
++    if s is None:
++        return x, y, w, h
++    ox, oy = s[0], s[1]
++    k = s[4] or 1.0
++    return (round(ox + (x - ox) / k), round(oy + (y - oy) / k), round(w / k), round(h / k))
++
++
++def covers_screen(x, y, w, h, screens):
++    """Does a native rectangle cover a whole monitor? (A fullscreen window, as
++    a video or a game makes: the taskbar is hidden behind it.)"""
++    for s in screens:
++        sx, sy, sw, sh = screen_native_rect(s)
++        if x <= sx and y <= sy and x + w >= sx + sw and y + h >= sy + sh:
++            return True
++    return False
++
++
++# ── Windows he can stand on ─────────────────────────────────────────
++
++WS_EX_TOOLWINDOW, WS_EX_APPWINDOW = 0x80, 0x40000
++WS_EX_TRANSPARENT, WS_EX_NOACTIVATE = 0x20, 0x08000000
++SHELL_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Button",
++                 "NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland",
++                 "XamlExplorerHostIslandWindow", "Windows.UI.Core.CoreWindow"}
++MIN_SIZE = 40                  # smaller than this isn't a window he can stand on
++
++
++def window_row(w, screens, own_pid, foreground):
++    """One top-level window (the dict `list_windows` makes) as the row the pet
++    takes ([x, y, w, h, stacking, fullscreen, active, screen name, id]), or
++    None if he can't stand on it: hidden, minimised, on another virtual desktop
++    (cloaked), a tool window, the desktop or the taskbar, or one of his own."""
++    if not w["visible"] or w["iconic"] or w["cloaked"] or w["pid"] == own_pid:
++        return None
++    ex = w["exstyle"]
++    if ex & WS_EX_TRANSPARENT:                                   # click-through overlays
++        return None
++    if (ex & WS_EX_TOOLWINDOW or ex & WS_EX_NOACTIVATE) and not ex & WS_EX_APPWINDOW:
++        return None
++    if w["class"] in SHELL_CLASSES:
++        return None
++    x, y, wd, ht = w["rect"]
++    if wd < MIN_SIZE or ht < MIN_SIZE:
++        return None
++    full = covers_screen(x, y, wd, ht, screens)
++    lx, ly, lw, lh = native_to_logical(x, y, wd, ht, screens)
++    return [lx, ly, lw, lh, w["stack"], 1 if full else 0, 1 if w["hwnd"] == foreground else 0, "",
++            str(w["hwnd"])]
++
++
++def window_rows(raw, screens, own_pid, foreground):
++    """Rows for the windows `raw` lists (as EnumWindows gives them: top first),
++    bottom to top, as the pet wants them."""
++    rows = []
++    for stack, w in enumerate(reversed(raw)):
++        row = window_row({**w, "stack": stack}, screens, own_pid, foreground)
++        if row is not None:
++            rows.append(row)
++    return rows
++
++
++class RECT(ctypes.Structure):
++    _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long), ("right", ctypes.c_long),
++                ("bottom", ctypes.c_long)]
++
++
++_apis = {}
++
++
++def _api():
++    """user32, dwmapi and kernel32 with their signatures set, once."""
++    if not _apis:
++        user = ctypes.WinDLL("user32", use_last_error=True)
++        dwm = ctypes.WinDLL("dwmapi", use_last_error=True)
++        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
++        H, I, U, L, B, P = wt.HWND, ctypes.c_int, wt.UINT, wt.LPARAM, wt.BOOL, ctypes.c_void_p
++        enum = ctypes.WINFUNCTYPE(B, H, L)
++        user.EnumWindows.argtypes, user.EnumWindows.restype = [enum, L], B
++        user.IsWindowVisible.argtypes, user.IsWindowVisible.restype = [H], B
++        user.IsIconic.argtypes, user.IsIconic.restype = [H], B
++        user.GetWindowRect.argtypes, user.GetWindowRect.restype = [H, ctypes.POINTER(RECT)], B
++        user.GetWindowLongW.argtypes, user.GetWindowLongW.restype = [H, I], ctypes.c_long
++        user.GetWindowThreadProcessId.argtypes = [H, ctypes.POINTER(wt.DWORD)]
++        user.GetWindowThreadProcessId.restype = wt.DWORD
++        user.GetClassNameW.argtypes, user.GetClassNameW.restype = [H, wt.LPWSTR, I], I
++        user.GetForegroundWindow.restype = H
++        user.FindWindowW.argtypes, user.FindWindowW.restype = [wt.LPCWSTR, wt.LPCWSTR], H
++        user.FindWindowExW.argtypes = [H, H, wt.LPCWSTR, wt.LPCWSTR]
++        user.FindWindowExW.restype = H
++        user.SendMessageTimeoutW.argtypes = [H, U, wt.WPARAM, L, U, U, ctypes.POINTER(ctypes.c_size_t)]
++        user.SendMessageTimeoutW.restype = ctypes.c_size_t
++        user.ClientToScreen.argtypes, user.ClientToScreen.restype = [H, ctypes.POINTER(wt.POINT)], B
++        dwm.DwmGetWindowAttribute.argtypes = [H, wt.DWORD, P, wt.DWORD]
++        dwm.DwmGetWindowAttribute.restype = ctypes.c_long
++        _apis.update(user=user, dwm=dwm, k32=k32, enum=enum)
++    return _apis
++
++
++DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS = 14, 9
++GWL_EXSTYLE = -20
++
++
++def _frame_rect(a, hwnd):
++    """Where a window really is: without the invisible resize border and
++    shadow Windows 10 and 11 add to its rectangle."""
++    r = RECT()
++    if a["dwm"].DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, ctypes.byref(r), ctypes.sizeof(r)) != 0:
++        if not a["user"].GetWindowRect(hwnd, ctypes.byref(r)):
++            return None
++    return r.left, r.top, r.right - r.left, r.bottom - r.top
++
++
++def list_windows():
++    """Every top-level window, top of the stack first: [dict] and the foreground
++    window's handle. (The handles are plain ints.)"""
++    a = _api()
++    user, found = a["user"], []
++
++    def visit(hwnd, _lparam):
++        if not user.IsWindowVisible(hwnd):
++            return True
++        rect = _frame_rect(a, hwnd)
++        if rect is None:
++            return True
++        cloaked = wt.DWORD(0)
++        a["dwm"].DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, ctypes.byref(cloaked), ctypes.sizeof(cloaked))
++        pid = wt.DWORD(0)
++        user.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
++        cls = ctypes.create_unicode_buffer(256)
++        user.GetClassNameW(hwnd, cls, 256)
++        found.append({"hwnd": int(hwnd or 0), "rect": rect, "visible": True,
++                      "iconic": bool(user.IsIconic(hwnd)), "cloaked": bool(cloaked.value),
++                      "pid": pid.value, "class": cls.value,
++                      "exstyle": user.GetWindowLongW(hwnd, GWL_EXSTYLE) & 0xFFFFFFFF})
++        return True
++
++    user.EnumWindows(a["enum"](visit), 0)
++    return found, int(user.GetForegroundWindow() or 0)
++
++
++def screens_native(qt_screens):
++    """(x, y, logical width, logical height, scale) per Qt screen."""
++    out = []
++    for sc in qt_screens:
++        g = sc.geometry()
++        out.append((g.x(), g.y(), g.width(), g.height(), sc.devicePixelRatio()))
++    return out
++
++
++def windows_feed(get_screens):
++    """A function giving the current rows; `get_screens` returns screens_native()."""
++    own = os.getpid()
++
++    def rows():
++        raw, front = list_windows()
++        return window_rows(raw, get_screens(), own, front)
++    return rows
++
++
++# ── Desktop icons: Explorer's list view, read across processes ──────
++# The desktop's icons live in a SysListView32 inside Explorer, under Progman or
++# (when the wallpaper slideshow runs) a WorkerW. Asking it where an icon is
++# takes memory in Explorer's process for the answer, since a list view fills in
++# a pointer the sender hands it. Only attempted when our bitness matches
++# Explorer's, since the structures differ otherwise.
++
++LVM_GETITEMCOUNT, LVM_GETITEMRECT, LVM_GETITEMTEXTW = 0x1004, 0x100E, 0x1073
++LVIR_ICON = 1
++MEM_COMMIT, MEM_RESERVE, MEM_RELEASE, PAGE_READWRITE = 0x1000, 0x2000, 0x8000, 0x04
++PROCESS_VM = 0x0008 | 0x0010 | 0x0020 | 0x0400      # operation, read, write, query
++
++
++class LVITEMW(ctypes.Structure):
++    _fields_ = [("mask", wt.UINT), ("iItem", ctypes.c_int), ("iSubItem", ctypes.c_int),
++                ("state", wt.UINT), ("stateMask", wt.UINT), ("pszText", ctypes.c_void_p),
++                ("cchTextMax", ctypes.c_int), ("iImage", ctypes.c_int), ("lParam", ctypes.c_void_p)]
++
++
++def send(user, hwnd, msg, wparam=0, lparam=0, timeout_ms=250):
++    """SendMessage that gives up on a window that doesn't answer (a hung Explorer
++    would otherwise hang him), 0 then. Returns the message's result."""
++    out = ctypes.c_size_t(0)
++    SMTO_ABORTIFHUNG = 0x2
++    ok = user.SendMessageTimeoutW(hwnd, msg, wparam, lparam, SMTO_ABORTIFHUNG, timeout_ms, ctypes.byref(out))
++    return int(out.value) if ok else 0
++
++
++def desktop_listview():
++    """The desktop's SysListView32 handle, or 0."""
++    a = _api()
++    user = a["user"]
++    prog = user.FindWindowW("Progman", None)
++    view = user.FindWindowExW(prog, None, "SHELLDLL_DefView", None) if prog else 0
++    if not view:                                    # the slideshow moves it under a WorkerW
++        worker = 0
++        while True:
++            worker = user.FindWindowExW(None, worker, "WorkerW", None)
++            if not worker:
++                break
++            view = user.FindWindowExW(worker, None, "SHELLDLL_DefView", None)
++            if view:
++                break
++    return user.FindWindowExW(view, None, "SysListView32", None) if view else 0
++
++
++def read_desktop_icons():
++    """[(label, (x, y, w, h) native screen rect of the icon image)] from Explorer,
++    or [] when it can't be read (a different bitness, no permission, no desktop)."""
++    if not WINDOWS or struct.calcsize("P") != 8:
++        return []
++    a = _api()
++    user, k32 = a["user"], a["k32"]
++    view = desktop_listview()
++    if not view:
++        return []
++    pid = wt.DWORD(0)
++    user.GetWindowThreadProcessId(view, ctypes.byref(pid))
++    k32.OpenProcess.restype = wt.HANDLE
++    k32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
++    proc = k32.OpenProcess(PROCESS_VM, False, pid.value)
++    if not proc:
++        return []
++    k32.VirtualAllocEx.restype = ctypes.c_void_p
++    k32.VirtualAllocEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, wt.DWORD]
++    k32.VirtualFreeEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD]
++    k32.ReadProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
++                                      ctypes.POINTER(ctypes.c_size_t)]
++    k32.WriteProcessMemory.argtypes = k32.ReadProcessMemory.argtypes
++    k32.CloseHandle.argtypes = [wt.HANDLE]
++    page = 4096
++    remote = k32.VirtualAllocEx(proc, None, page, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)
++    if not remote:
++        k32.CloseHandle(proc)
++        return []
++    text_at = remote + 512                          # [0, 512): the item or rect; the text after it
++    out, done = [], ctypes.c_size_t(0)
++    try:
++        origin = wt.POINT(0, 0)
++        user.ClientToScreen(view, ctypes.byref(origin))
++        count = send(user, view, LVM_GETITEMCOUNT)
++        for i in range(min(count, 400)):
++            rect = RECT(LVIR_ICON, 0, 0, 0)         # the rectangle's left says which part we want
++            k32.WriteProcessMemory(proc, remote, ctypes.byref(rect), ctypes.sizeof(rect), ctypes.byref(done))
++            if not send(user, view, LVM_GETITEMRECT, i, remote):
++                continue
++            k32.ReadProcessMemory(proc, remote, ctypes.byref(rect), ctypes.sizeof(rect), ctypes.byref(done))
++            item = LVITEMW(mask=0x1, iSubItem=0, pszText=text_at, cchTextMax=256)   # LVIF_TEXT
++            k32.WriteProcessMemory(proc, remote, ctypes.byref(item), ctypes.sizeof(item), ctypes.byref(done))
++            n = send(user, view, LVM_GETITEMTEXTW, i, remote)
++            buf = ctypes.create_string_buffer(512)
++            k32.ReadProcessMemory(proc, text_at, buf, 512, ctypes.byref(done))
++            label = buf.raw[:max(n, 0) * 2].decode("utf-16-le", "replace")
++            out.append((label, (origin.x + rect.left, origin.y + rect.top,
++                                rect.right - rect.left, rect.bottom - rect.top)))
++    finally:
++        k32.VirtualFreeEx(proc, remote, 0, MEM_RELEASE)
++        k32.CloseHandle(proc)
++    return out
++
++
++def desktop_names(folders):
++    """{shown label: (file name, is a folder)} for what's on the desktop: each
++    folder's entries, labelled the way Explorer does (without a known extension,
++    which it hides, as well as with it)."""
++    names = {}
++    for folder in folders:
++        try:
++            entries = os.listdir(folder)
++        except OSError:
++            continue
++        for entry in entries:
++            is_dir = os.path.isdir(os.path.join(folder, entry))
++            names.setdefault(entry, (entry, is_dir))
++            stem = os.path.splitext(entry)[0]
++            names.setdefault(stem, (entry, is_dir))
++    return names
++
++
++def icons_from_listview(items, folders, screens):
++    """[(file name, (x, y, w, h) logical, is a folder)] from the list view's
++    (label, native rect) items. Icons with no file behind them (This PC, the
++    Recycle Bin) are kept, as a file that isn't a folder."""
++    names = desktop_names(folders)
++    out = []
++    for label, (x, y, w, h) in items:
++        if w < 8 or h < 8:
++            continue
++        name, is_dir = names.get(label, (label, False))
++        lx, ly, lw, lh = native_to_logical(x, y, w, h, screens)
++        out.append((name, (lx, ly, lw, lh), is_dir))
++    return out
++
++
++# ── Wallpaper ───────────────────────────────────────────────────────
++
++SPI_GETDESKWALLPAPER = 0x0073
++
++
++def wallpaper_files():
++    """The files whose timestamps change when the wallpaper does: the one in
++    use, and Windows' own copy of it (what a slideshow rewrites)."""
++    files = []
++    if WINDOWS:
++        buf = ctypes.create_unicode_buffer(520)
++        ctypes.WinDLL("user32").SystemParametersInfoW(SPI_GETDESKWALLPAPER, 520, buf, 0)
++        if buf.value:
++            files.append(buf.value)
++    files.append(os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Themes",
++                              "TranscodedWallpaper"))
++    return files
++
++
++def wallpaper_signature(files=None):
++    """What identifies the wallpaper now: its files' names, sizes and times."""
++    sig = []
++    for f in wallpaper_files() if files is None else files:
++        try:
++            st = os.stat(f)
++            sig.append((f, st.st_size, st.st_mtime_ns))
++        except OSError:
++            sig.append((f, None, None))
++    return tuple(sig)
++
++
++# ── Starting things, at login ───────────────────────────────────────
++
++RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
++RUN_NAME = "Clawd"
++
++
++def gui_python(exe=None):
++    """pythonw.exe beside the running interpreter (no console window), else it."""
++    exe = exe or sys.executable
++    w = os.path.join(os.path.dirname(exe), "pythonw.exe")
++    return w if os.path.exists(w) else exe
++
++
++def run_command(script, exe=None):
++    """What goes in the Run key: a quoted interpreter and script."""
++    return '"%s" "%s"' % (gui_python(exe), script)
++
++
++def autostart_enabled(winreg=None):
++    try:
++        winreg = winreg or __import__("winreg")
++        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
++            winreg.QueryValueEx(k, RUN_NAME)
++        return True
++    except (OSError, ImportError):
++        return False
++
++
++def set_autostart(on, script, winreg=None, exe=None):
++    winreg = winreg or __import__("winreg")
++    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
++        if on:
++            winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, run_command(script, exe))
++        else:
++            try:
++                winreg.DeleteValue(k, RUN_NAME)
++            except FileNotFoundError:
++                pass
++
++
++def data_dir():
++    return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "clawd-pet")
++
++
++def start_menu_shortcut():
++    return os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Microsoft", "Windows",
++                        "Start Menu", "Programs", "Clawd.lnk")
++
++
++def shortcut_script(link, target, args, icon, workdir):
++    """PowerShell that makes a .lnk (the only thing Windows has for a Start Menu entry)."""
++    def q(s):
++        return "'" + s.replace("'", "''") + "'"
++    return ("$s = (New-Object -ComObject WScript.Shell).CreateShortcut(%s); $s.TargetPath = %s; "
++            "$s.Arguments = %s; $s.WorkingDirectory = %s; $s.IconLocation = %s; "
++            "$s.Description = 'Clawd, the Claude Code mascot'; $s.Save()"
++            % (q(link), q(target), q(args), q(workdir), q(icon)))
++
++
++def make_shortcut(link, target, args, icon, workdir):
++    os.makedirs(os.path.dirname(link), exist_ok=True)
++    ps = shutil.which("powershell") or shutil.which("pwsh")
++    if not ps:
++        return False
++    try:
++        return subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command",
++                               shortcut_script(link, target, args, icon, workdir)],
++                              capture_output=True, timeout=20,
++                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode == 0
++    except (OSError, subprocess.SubprocessError):
++        return False
++
++
++def claude_app_installed(winreg=None):
++    """Is something registered for claude:// links (the Claude desktop app)?"""
++    try:
++        winreg = winreg or __import__("winreg")
++        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "claude") as k:
++            winreg.QueryValueEx(k, "URL Protocol")
++        return True
++    except (OSError, ImportError):
++        return False
++
++
++def detached_flags():
++    """Popen's creationflags for a program that outlives us with no console."""
++    return (getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
++            | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0))
++
++
++# ── A terminal with Claude Code in it ───────────────────────────────
++
++def claude_program(which=shutil.which, env=None):
++    """How to start Claude Code from a prompt: 'claude' if it's on PATH, else the
++    native installer's usual place."""
++    env = os.environ if env is None else env
++    if which("claude"):
++        return "claude"
++    home = os.path.join(env.get("USERPROFILE") or os.path.expanduser("~"), ".local", "bin", "claude.exe")
++    return home if os.path.exists(home) else "claude"
++
++
++def terminal_commands(folder=None, which=shutil.which, env=None):
++    """(argv, working directory) that opens Claude Code in a new window: Windows
++    Terminal if it's installed, else a console from `start`. `cmd /k` keeps the
++    window open after claude exits, so you can read what it said."""
++    program = claude_program(which, env)
++    folder = folder or None
++    wt_exe = which("wt")
++    if wt_exe:
++        argv = [wt_exe]
++        if folder:
++            argv += ["-d", folder]
++        return argv + ["cmd", "/k", program], folder
++    argv = ["cmd", "/c", "start", "Claude Code"]
++    if folder:
++        argv += ["/D", folder]
++    return argv + ["cmd", "/k", program], folder
++
++
++# ── The pointer ─────────────────────────────────────────────────────
++
++def cursor_base_size(winreg=None):
++    """Windows' pointer size in pixels (Settings > Accessibility > Mouse pointer
++    size): 32 at the default, 48 and up for larger pointers."""
++    try:
++        winreg = winreg or __import__("winreg")
++        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Cursors") as k:
++            return int(winreg.QueryValueEx(k, "CursorBaseSize")[0])
++    except (OSError, ValueError, ImportError):
++        return 32
++
++
++def cursor_grip(size, scale=1.0):
++    """Where on the arrow he holds on, from its tip, in logical pixels: the
++    tail of the arrow, at (6, 16) of the default 32 pixel pointer."""
++    return round(size * 6 / 32 / scale), round(size * 16 / 32 / scale)
++
++
++def is_folder_root(path):
++    """'C:/' and 'C:' and '/': the paths whose trailing slash is their name."""
++    p = path.replace("\\", "/")
++    return p == "/" or (len(p) <= 3 and len(p) >= 2 and p[1] == ":")
+-- 
+2.43.0
+
