@@ -1,4 +1,4 @@
-From 199a596362aa3929adf18b485fe61d76612606f5 Mon Sep 17 00:00:00 2001
+From 853b4a6be57dec2a8fbe70a0602e20521a6879a5 Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -12,11 +12,11 @@ Subject: [PATCH] Windows port
  install.bat            |  15 +
  install.py             | 101 +++++++
  tests/cfg.py           |  14 +
- tests/test_pet.py      |  23 +-
+ tests/test_pet.py      |  37 ++-
  tests/test_windows.py  | 354 +++++++++++++++++++++++
  tools/install_hooks.py |  11 +-
  winsupport.py          | 619 +++++++++++++++++++++++++++++++++++++++++
- 12 files changed, 1396 insertions(+), 59 deletions(-)
+ 12 files changed, 1408 insertions(+), 61 deletions(-)
  create mode 100644 install.bat
  create mode 100644 install.py
  create mode 100644 tests/cfg.py
@@ -606,7 +606,7 @@ index 4102134..aa11653 100755
      elif wallpaper_monitor_command() is not None:
          pet.watch_wallpaper_command(wallpaper_monitor_command())
 diff --git a/clawd_hook.py b/clawd_hook.py
-index bbfa627..588a641 100644
+index bbfa627..6e93a20 100644
 --- a/clawd_hook.py
 +++ b/clawd_hook.py
 @@ -4,7 +4,7 @@ Claude Code hook: tells the running Clawd pet what Claude Code is doing.
@@ -659,12 +659,12 @@ index bbfa627..588a641 100644
 +        if sys.platform == "win32":
 +            path = "\\\\.\\pipe\\" + safe_pipe_name(socket_path())
 +            # A named pipe opens like a file. Its write waits for a pet that's busy, so it goes on
-+            # a thread, and we leave (with os._exit, which doesn't wait for it) after half a second.
++            # a thread, and we leave (with os._exit, which doesn't wait for it) after two seconds.
 +            import threading
 +            pipe = open(path, "r+b", buffering=0)
 +            writer = threading.Thread(target=pipe.write, args=(data,), daemon=True)
 +            writer.start()
-+            writer.join(0.5)
++            writer.join(2.0)
 +            os._exit(0)
 +        else:
 +            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -824,7 +824,7 @@ index 0000000..230235d
 +    except ValueError:
 +        return path
 diff --git a/tests/test_pet.py b/tests/test_pet.py
-index 3176907..9e3bc1d 100644
+index 3176907..4fcd71f 100644
 --- a/tests/test_pet.py
 +++ b/tests/test_pet.py
 @@ -21,7 +21,9 @@ import time
@@ -889,7 +889,28 @@ index 3176907..9e3bc1d 100644
  class ClaudeHooks(unittest.TestCase):
      def setUp(self):
          random.seed(5)
-@@ -1565,8 +1576,7 @@ class ClaudeHooks(unittest.TestCase):
+@@ -1404,8 +1415,18 @@ class ClaudeHooks(unittest.TestCase):
+ 
+     def hook(self, payload, sock=None):
+         env = dict(os.environ, CLAWD_PET_SOCKET=sock or self.sock)
+-        return subprocess.run([sys.executable, "-S", HOOK], input=json.dumps(payload),
+-                              capture_output=True, text=True, env=env, timeout=10)
++        proc = subprocess.Popen([sys.executable, "-S", HOOK], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                stderr=subprocess.PIPE, text=True, env=env)
++        proc.stdin.write(json.dumps(payload))
++        proc.stdin.close()
++        end = time.time() + 10
++        while proc.poll() is None and time.time() < end:
++            APP.processEvents()            # the pet is in this process: he has to be listening meanwhile
++            time.sleep(0.005)
++        if proc.poll() is None:
++            proc.kill()
++            raise subprocess.TimeoutExpired(proc.args, 10)
++        return subprocess.CompletedProcess(proc.args, proc.returncode, proc.stdout.read(), proc.stderr.read())
+ 
+     def pump(self, until, seconds=3):
+         end = time.time() + seconds
+@@ -1565,8 +1586,7 @@ class ClaudeHooks(unittest.TestCase):
          self.assertTrue(self.pet.listen(self.sock))
  
          def send(msg):
@@ -899,7 +920,7 @@ index 3176907..9e3bc1d 100644
              s.sendall((json.dumps(msg) + "\n").encode())
              s.close()
          send({"cmd": "set", "pref": "claude", "value": False})
-@@ -1597,8 +1607,7 @@ class ClaudeHooks(unittest.TestCase):
+@@ -1597,8 +1617,7 @@ class ClaudeHooks(unittest.TestCase):
          real = cp.QApplication.quit
          cp.QApplication.quit = lambda: quits.append(1)
          try:
@@ -909,7 +930,7 @@ index 3176907..9e3bc1d 100644
              s.sendall(b'{"cmd": "quit"}\n')
              s.close()
              self.assertTrue(self.pump(lambda: quits))
-@@ -1611,6 +1620,7 @@ class ClaudeHooks(unittest.TestCase):
+@@ -1611,6 +1630,7 @@ class ClaudeHooks(unittest.TestCase):
          self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
          self.assertLess(time.time() - t, 2)
  
@@ -917,7 +938,7 @@ index 3176907..9e3bc1d 100644
      def test_play_and_status_over_the_socket(self):
          self.assertTrue(self.pet.listen(self.sock))
          c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-@@ -1948,6 +1958,7 @@ class Lifecycle(unittest.TestCase):
+@@ -1948,6 +1968,7 @@ class Lifecycle(unittest.TestCase):
          finally:
              cp._FORCED_XCB = old
  
