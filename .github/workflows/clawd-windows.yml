@@ -31,7 +31,7 @@ jobs:
         shell: cmd
         run: |
           python -X faulthandler -m pytest tests/test_windows.py -q -p no:cacheprovider 2>&1
-          python -X faulthandler -m pytest tests/test_pet.py -q --tb=line --timeout=90 --timeout-method=thread -p no:cacheprovider 2>&1
+          python -X faulthandler -m pytest tests/test_pet.py -v --tb=short --timeout=60 --timeout-method=thread -p no:cacheprovider 2>&1
           echo pytest exit code %ERRORLEVEL%
       - name: Real run on the Windows desktop
         working-directory: upstream

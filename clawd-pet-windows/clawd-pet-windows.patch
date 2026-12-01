@@ -1,4 +1,4 @@
-From 2be22b0e481644b809e42791ffd9ca1704caffe9 Mon Sep 17 00:00:00 2001
+From 1bc56844efe874ed37bbd6d89bdbace2ead9d25a Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -7,16 +7,16 @@ Subject: [PATCH] Windows port
  CLAUDE.md              |  11 +
  README.md              |  53 +++-
  TASKS.md               |   2 +
- claude_pet.py          | 198 +++++++++++---
- clawd_hook.py          |  24 +-
+ claude_pet.py          | 200 +++++++++++---
+ clawd_hook.py          |  36 ++-
  install.bat            |  15 ++
  install.py             | 101 +++++++
  tests/cfg.py           |  14 +
- tests/test_pet.py      |   4 +-
- tests/test_windows.py  | 344 ++++++++++++++++++++++++
+ tests/test_pet.py      |  21 +-
+ tests/test_windows.py  | 354 ++++++++++++++++++++++++
  tools/install_hooks.py |  11 +-
- winsupport.py          | 587 +++++++++++++++++++++++++++++++++++++++++
- 12 files changed, 1314 insertions(+), 50 deletions(-)
+ winsupport.py          | 600 +++++++++++++++++++++++++++++++++++++++++
+ 12 files changed, 1362 insertions(+), 56 deletions(-)
  create mode 100644 install.bat
  create mode 100644 install.py
  create mode 100644 tests/cfg.py
@@ -158,7 +158,7 @@ index d7e9f5c..3dc49b6 100755
        dance, laptop, sparkler, cloud ride, kart race, peek from the edge
  - [x] Blink, look around, happy and sleeping faces in the official style
 diff --git a/claude_pet.py b/claude_pet.py
-index 4102134..efe7f87 100755
+index 4102134..e2aa4ff 100755
 --- a/claude_pet.py
 +++ b/claude_pet.py
 @@ -25,7 +25,6 @@ import math
@@ -503,7 +503,16 @@ index 4102134..efe7f87 100755
          self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
          self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
          self.setMouseTracking(True)            # hovering over him counts as the pointer being near
-@@ -4242,6 +4330,20 @@ class ClawdPet(QWidget):
+@@ -2910,6 +2998,8 @@ class ClawdPet(QWidget):
+     def listen(self, path=None):
+         """Accept messages from clawd_hook.py (and play/status commands)."""
+         path = path or socket_path()
++        if WINDOWS:
++            path = ws.safe_pipe_name(path)       # a pipe has a name, not a path
+         QLocalServer.removeServer(path)
+         self.server = QLocalServer(self)
+         self.server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+@@ -4242,6 +4332,20 @@ class ClawdPet(QWidget):
          self._wall_watch.fileChanged.connect(lambda _p: QTimer.singleShot(500, self._wall_config_changed))
          self._schedule_slide()
  
@@ -524,7 +533,7 @@ index 4102134..efe7f87 100755
      def _schedule_slide(self):
          at = next_slide_change(self._walls, time.time())
          if at is not None:
-@@ -6367,6 +6469,20 @@ class ClawdPet(QWidget):
+@@ -6367,6 +6471,20 @@ class ClawdPet(QWidget):
          stop_kwin_feed()
          self.stop_watching_wallpaper()
          cmd = restart_command()
@@ -545,7 +554,7 @@ index 4102134..efe7f87 100755
          os.execve(cmd[0], cmd, env_for_restart())
  
      # ── Drag and drop ─────────────────────────────────────────────
-@@ -6377,7 +6493,8 @@ class ClawdPet(QWidget):
+@@ -6377,7 +6495,8 @@ class ClawdPet(QWidget):
              return None
          for url in mime.urls():
              if url.isLocalFile():
@@ -555,7 +564,7 @@ index 4102134..efe7f87 100755
                  return path if os.path.isdir(path) else os.path.dirname(path)
          return None
  
-@@ -6753,6 +6870,11 @@ def main():
+@@ -6753,6 +6872,11 @@ def main():
                "X display. Install XWayland (xorg-xwayland on Arch, xwayland on Debian, Ubuntu and Fedora) "
                "and log in again.", file=sys.stderr)
          sys.exit(1)
@@ -567,7 +576,7 @@ index 4102134..efe7f87 100755
      if show_running():
          print("Clawd is already running: he's back in view.")
          return
-@@ -6780,7 +6902,9 @@ def main():
+@@ -6780,7 +6904,9 @@ def main():
      else:
          pet.polled_feed = start_polled_feed(pet, kind)
      pet._poll_cursor = not (kind == "kde" and feed is not None)   # a reported pointer beats it anyway
@@ -579,7 +588,7 @@ index 4102134..efe7f87 100755
      elif wallpaper_monitor_command() is not None:
          pet.watch_wallpaper_command(wallpaper_monitor_command())
 diff --git a/clawd_hook.py b/clawd_hook.py
-index bbfa627..3200508 100644
+index bbfa627..d0e27c4 100644
 --- a/clawd_hook.py
 +++ b/clawd_hook.py
 @@ -4,7 +4,7 @@ Claude Code hook: tells the running Clawd pet what Claude Code is doing.
@@ -591,10 +600,27 @@ index bbfa627..3200508 100644
  so it can never block, slow or change what Claude Code does.
  
  Stdlib only; run with `python3 -S` for a fast start.
-@@ -21,6 +21,10 @@ def socket_path():
+@@ -17,10 +17,26 @@ import sys
+ import tempfile
+ 
+ 
++def safe_pipe_name(name):
++    """Keep in sync with winsupport.safe_pipe_name(): a pipe name can't hold a path."""
++    root = "\\\\.\\pipe\\"
++    if name.lower().startswith(root.lower()):
++        name = name[len(root):]
++    if name and all(c.isalnum() or c in "-_." for c in name):
++        return name
++    import hashlib
++    return "clawd-pet-" + hashlib.sha1(name.encode("utf-8", "replace")).hexdigest()[:16]
++
++
+ def socket_path():
      """Where the pet listens. Keep in sync with claude_pet.socket_path()."""
      if os.environ.get("CLAWD_PET_SOCKET"):
-         return os.environ["CLAWD_PET_SOCKET"]
+-        return os.environ["CLAWD_PET_SOCKET"]
++        return safe_pipe_name(os.environ["CLAWD_PET_SOCKET"]) if sys.platform == "win32" \
++            else os.environ["CLAWD_PET_SOCKET"]
 +    if sys.platform == "win32":
 +        # a named pipe per Windows user: keep in sync with winsupport.pipe_name()
 +        user = "".join(c for c in os.environ.get("USERNAME", "") if c.isalnum() or c in "-_.") or "user"
@@ -602,7 +628,7 @@ index bbfa627..3200508 100644
      base = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
      return os.path.join(base, "clawd-pet.sock")
  
-@@ -42,11 +46,19 @@ def main():
+@@ -42,11 +58,17 @@ def main():
          payload = json.loads(sys.stdin.read() or "{}")
          if not isinstance(payload, dict):
              return
@@ -613,9 +639,7 @@ index bbfa627..3200508 100644
 -        s.close()
 +        data = (json.dumps(message(payload)) + "\n").encode()
 +        if sys.platform == "win32":
-+            path = socket_path()
-+            if not path.startswith("\\\\"):
-+                path = "\\\\.\\pipe\\" + path
++            path = "\\\\.\\pipe\\" + safe_pipe_name(socket_path())
 +            with open(path, "r+b", buffering=0) as pipe:       # a named pipe opens like a file
 +                pipe.write(data)
 +        else:
@@ -776,7 +800,7 @@ index 0000000..230235d
 +    except ValueError:
 +        return path
 diff --git a/tests/test_pet.py b/tests/test_pet.py
-index 3176907..5ecf7c1 100644
+index 3176907..7adc743 100644
 --- a/tests/test_pet.py
 +++ b/tests/test_pet.py
 @@ -21,7 +21,9 @@ import time
@@ -790,12 +814,83 @@ index 3176907..5ecf7c1 100644
  os.environ["CLAWD_NO_DESKTOP_ICONS"] = "1"      # never read the real desktop's icons in tests
  sys.path.insert(0, ROOT)
  
+@@ -39,6 +41,7 @@ AFTERNOON = datetime.datetime(2026, 9, 15, 14, 0)
+ cp.wall_clock = lambda: AFTERNOON
+ 
+ HOOK = os.path.join(ROOT, "clawd_hook.py")
++POSIX_ONLY = unittest.skipIf(sys.platform == "win32", "Unix sockets and shells")
+ 
+ 
+ def run_ms(pet, ms, until=None):
+@@ -1310,11 +1313,13 @@ class Desktops(unittest.TestCase):
+         threading.Thread(target=run, daemon=True).start()
+         return path, got
+ 
++    @POSIX_ONLY
+     def test_hyprland_ipc(self):
+         path, got = self.serve(lambda req: json.dumps({"x": 812, "y": 407}).encode())
+         self.assertEqual(cp.hypr_request(path, "j/cursorpos"), {"x": 812, "y": 407})
+         self.assertEqual(got[0], b"j/cursorpos")
+ 
++    @POSIX_ONLY
+     def test_sway_ipc(self):
+         import struct
+         body = json.dumps({"type": "root", "nodes": []}).encode()
+@@ -1358,7 +1363,7 @@ class Desktops(unittest.TestCase):
+         pet.set_box_left(900)
+         pet.y = pet.ground_y()
+         pet.start("idle")
+-        pet.watch_wallpaper_command(["sh", "-c", "sleep 0.3; echo \"picture-uri: 'file:///x.jpg'\"; sleep 5"])
++        pet.watch_wallpaper_command([sys.executable, "-c", "import time; time.sleep(0.3); print(\"picture-uri: 'file:///x.jpg'\", flush=True); time.sleep(5)"])
+         deadline = time.time() + 5
+         while time.time() < deadline and pet.action != "startled":
+             APP.processEvents()
+@@ -1391,6 +1396,11 @@ class Desktops(unittest.TestCase):
+         self.assertFalse(w("set: /desktop-icons/style"))
+ 
+ 
++def pet_client(path):
++    """A connected client of a pet's socket (a named pipe on Windows)."""
++    return cp.connect_pet(path)
++
++
+ class ClaudeHooks(unittest.TestCase):
+     def setUp(self):
+         random.seed(5)
+@@ -1565,8 +1575,7 @@ class ClaudeHooks(unittest.TestCase):
+         self.assertTrue(self.pet.listen(self.sock))
+ 
+         def send(msg):
+-            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+-            s.connect(self.sock)
++            s = pet_client(self.sock)
+             s.sendall((json.dumps(msg) + "\n").encode())
+             s.close()
+         send({"cmd": "set", "pref": "claude", "value": False})
+@@ -1597,8 +1606,7 @@ class ClaudeHooks(unittest.TestCase):
+         real = cp.QApplication.quit
+         cp.QApplication.quit = lambda: quits.append(1)
+         try:
+-            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+-            s.connect(self.sock)
++            s = pet_client(self.sock)
+             s.sendall(b'{"cmd": "quit"}\n')
+             s.close()
+             self.assertTrue(self.pump(lambda: quits))
+@@ -1611,6 +1619,7 @@ class ClaudeHooks(unittest.TestCase):
+         self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
+         self.assertLess(time.time() - t, 2)
+ 
++    @POSIX_ONLY
+     def test_play_and_status_over_the_socket(self):
+         self.assertTrue(self.pet.listen(self.sock))
+         c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 diff --git a/tests/test_windows.py b/tests/test_windows.py
 new file mode 100644
-index 0000000..1fbc345
+index 0000000..64390f2
 --- /dev/null
 +++ b/tests/test_windows.py
-@@ -0,0 +1,344 @@
+@@ -0,0 +1,354 @@
 +"""
 +Tests for the Windows port (winsupport.py and its hooks into claude_pet.py).
 +
@@ -840,6 +935,16 @@ index 0000000..1fbc345
 +
 +    def test_override_wins(self):
 +        self.assertEqual(win.pipe_name({"CLAWD_PET_SOCKET": "mine", "USERNAME": "x"}), "mine")
++
++    def test_a_file_path_becomes_a_short_name(self):
++        import clawd_hook
++        for raw in ("C:\\Temp\\x\\pet.sock", "/tmp/a/pet.sock", "has space", ""):
++            name = win.safe_pipe_name(raw)
++            self.assertTrue(name.replace("-", "").replace("_", "").replace(".", "").isalnum(), name)
++            self.assertEqual(name, clawd_hook.safe_pipe_name(raw))      # the hook agrees
++        self.assertEqual(win.safe_pipe_name("C:\\a\\b"), win.safe_pipe_name("C:\\a\\b"))
++        self.assertNotEqual(win.safe_pipe_name("/a"), win.safe_pipe_name("/b"))
++        self.assertEqual(win.safe_pipe_name("\\\\.\\pipe\\mine"), "mine")
 +
 +    def test_path(self):
 +        self.assertEqual(win.pipe_path("clawd-pet-x"), "\\\\.\\pipe\\clawd-pet-x")
@@ -1164,10 +1269,10 @@ index d349814..b4303e6 100644
  
 diff --git a/winsupport.py b/winsupport.py
 new file mode 100644
-index 0000000..353dadf
+index 0000000..90faaa7
 --- /dev/null
 +++ b/winsupport.py
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,600 @@
 +"""
 +Everything Clawd needs from Windows, kept out of claude_pet.py.
 +
@@ -1204,20 +1309,33 @@ index 0000000..353dadf
 +PIPE_ROOT = "\\\\.\\pipe\\"
 +
 +
++def safe_pipe_name(name):
++    """A pipe name from anything: a plain name stays, a full pipe path loses its prefix, and
++    anything that looks like a file path (the Linux way of choosing a socket: the tests do)
++    becomes a short hash of it, since a pipe name can't hold a path. Keep in sync with
++    clawd_hook.safe_pipe_name()."""
++    if name.lower().startswith(PIPE_ROOT.lower()):
++        name = name[len(PIPE_ROOT):]
++    if name and all(c.isalnum() or c in "-_." for c in name):
++        return name
++    import hashlib
++    return "clawd-pet-" + hashlib.sha1(name.encode("utf-8", "replace")).hexdigest()[:16]
++
++
 +def pipe_name(env=None):
 +    """The pipe's name: one per Windows user, so a second login on the same
 +    machine (fast user switching, RDP) gets a Clawd of their own. Keep in sync
 +    with clawd_hook.socket_path()."""
 +    env = os.environ if env is None else env
 +    if env.get("CLAWD_PET_SOCKET"):
-+        return env["CLAWD_PET_SOCKET"]
++        return safe_pipe_name(env["CLAWD_PET_SOCKET"])
 +    user = "".join(c for c in env.get("USERNAME", "") if c.isalnum() or c in "-_.") or "user"
 +    return "clawd-pet-" + user
 +
 +
 +def pipe_path(name):
 +    """The file name a plain open() takes for a pipe called `name`."""
-+    return name if name.startswith(PIPE_ROOT) else PIPE_ROOT + name
++    return PIPE_ROOT + safe_pipe_name(name)
 +
 +
 +class PipeClient:
