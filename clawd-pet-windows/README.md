@@ -15,6 +15,9 @@ Patched against upstream commit `27f1fa9`. New files: `winsupport.py` (all Windo
 `install.py` + `install.bat`, `tests/test_windows.py`. Changed: `claude_pet.py`,
 `clawd_hook.py`, `tools/install_hooks.py`, README/CLAUDE/TASKS docs.
 
-Checked: Linux behaviour unchanged (the 287 upstream tests pass) and 40 new tests of the
-Windows logic pass on Linux. **Not run on a real Windows**: the ctypes layers that call
-user32/dwmapi, read Explorer's desktop icons and create the Start Menu shortcut.
+Checked on a real Windows runner (GitHub Actions `windows-latest`, see
+`.github/workflows/clawd-windows.yml`): upstream's test suite (282 passed; 5 Unix-socket/shell
+tests skipped), the 40 Windows-logic tests, and a live run that starts the pet, sends hooks
+over the pipe, plays animations, restarts and quits him, lists real windows and desktop icons,
+and runs `install.py` / `--uninstall` (Start Menu shortcut, Run key, hooks). Not checked: a
+physical multi-monitor, mixed-DPI desktop, and the Claude desktop app's `claude://` link.
