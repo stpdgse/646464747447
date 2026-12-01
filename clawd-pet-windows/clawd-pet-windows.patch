@@ -1,4 +1,4 @@
-From cc8bb0ffbaee785bda915524ec50a518c0cff659 Mon Sep 17 00:00:00 2001
+From 66b59b9bb5b4821418af90884efe9eee796cd2b6 Mon Sep 17 00:00:00 2001
 From: Tom Pearl <noreply@example.com>
 Date: Tue, 1 Dec 2026 12:29:35 +0000
 Subject: [PATCH] Windows port
@@ -902,7 +902,7 @@ index 3176907..9e3bc1d 100644
          launcher = os.path.join(self.tmp, "applications", "clawd-pet.desktop")
 diff --git a/tests/test_windows.py b/tests/test_windows.py
 new file mode 100644
-index 0000000..64390f2
+index 0000000..abcea28
 --- /dev/null
 +++ b/tests/test_windows.py
 @@ -0,0 +1,354 @@
@@ -1237,7 +1237,7 @@ index 0000000..64390f2
 +        self.cp.WINDOWS = self.was
 +
 +    def test_kind(self):
-+        self.assertEqual(self.cp.desktop_kind({}), "windows")
++        self.assertEqual(self.cp.desktop_kind(), "windows")
 +
 +    def test_socket_path_is_the_pipe(self):
 +        old = os.environ.pop("CLAWD_PET_SOCKET", None)
