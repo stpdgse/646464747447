@@ -429,6 +429,11 @@ public final class JdkShims {
         return null;
     }
 
+    /** Browser storage has no volumes to ask about; callers treat the IOException as "unknown". */
+    public static java.nio.file.FileStore getFileStore(java.nio.file.Path path) throws java.io.IOException {
+        throw new java.io.IOException("file stores are not available in the browser");
+    }
+
     // java.util.Base64 (MIME flavour: the callers only need valid Base64, not line wrapping) ---------
 
     public static java.util.Base64.Encoder getMimeEncoder() {

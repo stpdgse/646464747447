@@ -25,7 +25,7 @@ const srv = http.createServer((q, r) => {
     if (st.key) await p.keyboard.press(st.key);
     if (st.type) await p.keyboard.type(st.type, { delay: 40 });
     if (st.hold) { await p.keyboard.down(st.hold[0]); await p.waitForTimeout(st.hold[1]); await p.keyboard.up(st.hold[0]); }
-    if (st.shot) await p.screenshot({ path: st.shot });
+    if (st.shot) await p.screenshot({ path: st.shot, timeout: 180000 });
   }
   if (process.argv[4]) await p.screenshot({ path: process.argv[4] });
   await b.close(); srv.close();
