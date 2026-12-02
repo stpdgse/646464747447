@@ -37,6 +37,12 @@ public final class McWebMain {
             System.out.println("[mcweb] no resource archive supplied by the page");
         }
         McWebResources.ensureDirectory(java.nio.file.Paths.get("/game"));
+        java.nio.file.Path options = java.nio.file.Paths.get("/game/options.txt");
+        if (!java.nio.file.Files.exists(options)) {
+            // conservative first-run defaults for a single-threaded browser build; the settings screen changes them
+            java.nio.file.Files.write(options, "renderDistance:4\nsimulationDistance:5\nmaxFps:60\nonboardAccessibility:false\n"
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
         String[] launch = {
             "--version", "26.3",
             "--username", "Player",
