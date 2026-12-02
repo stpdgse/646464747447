@@ -52,6 +52,22 @@ public final class TExecutors {
         return new TScheduledThreadPoolExecutor(1, f);
     }
 
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static TCallable callable(final Runnable task, final Object result) {
+        return () -> {
+            task.run();
+            return (org.teavm.classlib.java.lang.TObject) result;
+        };
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static TCallable callable(final Runnable task) {
+        return () -> {
+            task.run();
+            return null;
+        };
+    }
+
     public static TThreadFactory defaultThreadFactory() {
         return Thread::new;
     }

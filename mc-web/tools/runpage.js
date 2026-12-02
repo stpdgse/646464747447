@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage', '--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'].concat(process.env.JSFLAGS ? ['--js-flags=' + process.env.JSFLAGS] : []) });
   const p = await b.newPage();
   p.on('console', m => console.log('[console]', m.text()));
-  p.on('pageerror', e => console.log('[pageerror]', e.message));
+  p.on('pageerror', e => console.log('[pageerror]', e.message, (e.stack||'').split('\n').slice(0,14).join('\n')));
   p.on('crash', () => console.log('[PAGE CRASHED]'));
   await p.goto('http://127.0.0.1:' + srv.address().port + '/' + (process.env.QUERY || ''));
   await p.waitForTimeout(secs * 1000);

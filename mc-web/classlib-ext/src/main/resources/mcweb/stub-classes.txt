@@ -572,3 +572,5 @@ noop net.minecraft.util.Util startTimerHackThread
 noop com.mojang.blaze3d.platform.DebugMemoryUntracker <clinit>
 noop com.mojang.blaze3d.platform.DebugMemoryUntracker untrack
 redirect net.minecraft.client.renderer.item.properties.select.LocalTime create net.minecraft.client.renderer.item.properties.select.McShims#localTimeUnsupported
+redirect net.minecraft.util.Crypt generateKeyPair noKeyPair
+noop io.netty.util.ResourceLeakDetector addExclusions

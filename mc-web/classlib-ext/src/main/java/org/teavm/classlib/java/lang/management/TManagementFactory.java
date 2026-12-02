@@ -9,7 +9,48 @@ public final class TManagementFactory extends TObject {
     }
 
     public static TRuntimeMXBean getRuntimeMXBean() {
-        return () -> Collections.<String>emptyList();
+        final long started = System.currentTimeMillis();
+        return new TRuntimeMXBean() {
+            @Override
+            public List<String> getInputArguments() {
+                return Collections.<String>emptyList();
+            }
+
+            @Override
+            public long getUptime() {
+                return System.currentTimeMillis() - started;
+            }
+
+            @Override
+            public long getStartTime() {
+                return started;
+            }
+
+            @Override
+            public String getName() {
+                return "1@browser";
+            }
+
+            @Override
+            public String getVmName() {
+                return "TeaVM WebAssembly";
+            }
+
+            @Override
+            public String getVmVendor() {
+                return "TeaVM";
+            }
+
+            @Override
+            public String getVmVersion() {
+                return "0.16.0";
+            }
+
+            @Override
+            public String getSpecVersion() {
+                return "21";
+            }
+        };
     }
 
     public static TMemoryMXBean getMemoryMXBean() {

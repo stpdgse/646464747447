@@ -9,6 +9,15 @@ public final class McWebMain {
     }
 
     public static void main(String[] args) throws Exception {
+        // Netty probes Unsafe, MethodHandles and reflection at class-init time; none of that exists here
+        System.setProperty("io.netty.noUnsafe", "true");
+        System.setProperty("io.netty.tryReflectionSetAccessible", "false");
+        System.setProperty("io.netty.noKeySetOptimization", "true");
+        System.setProperty("io.netty.noPreferDirect", "true");
+        System.setProperty("io.netty.leakDetection.level", "disabled");
+        System.setProperty("io.netty.allocator.type", "unpooled");
+        System.setProperty("io.netty.maxDirectMemory", "0");
+
         byte[] archive = org.teavm.mcweb.host.WebHost.archive();
         if (archive != null) {
             McWebResources.install(archive);

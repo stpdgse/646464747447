@@ -82,6 +82,24 @@ public interface TPath extends Comparable<TPath>, Iterable<TPath> {
 
     TPath resolve(TPath other);
 
+    /** JDK 22+: resolve several names in one call. */
+    default TPath resolve(String first, String... more) {
+        TPath result = resolve(first);
+        for (String next : more) {
+            result = result.resolve(next);
+        }
+        return result;
+    }
+
+    /** JDK 22+: resolve several paths in one call. */
+    default TPath resolve(TPath first, TPath... more) {
+        TPath result = resolve(first);
+        for (TPath next : more) {
+            result = result.resolve(next);
+        }
+        return result;
+    }
+
     default TPath resolve(String other) {
         return resolve(getFileSystem().getPath(other));
     }

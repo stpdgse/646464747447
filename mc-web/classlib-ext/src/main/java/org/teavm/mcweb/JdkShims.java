@@ -143,7 +143,31 @@ public final class JdkShims {
                     new Param(java.util.Map.class, String.class,
                             net.minecraft.client.resources.sounds.SoundEventRegistration.class));
         }
-        return c.getSuperclass();
+        // Netty codecs pick the messages they handle from their generic superclass
+        Class<?> sup = c.getSuperclass();
+        Class<?> arg = nettyMessageType(n);
+        if (arg != null && sup != null) {
+            return new Param(sup, arg);
+        }
+        return sup;
+    }
+
+    private static Class<?> nettyMessageType(String className) {
+        switch (className) {
+            case "net.minecraft.network.Connection":
+            case "net.minecraft.network.PacketBundlePacker":
+            case "net.minecraft.network.PacketBundleUnpacker":
+            case "net.minecraft.network.PacketEncoder":
+                return net.minecraft.network.protocol.Packet.class;
+            case "net.minecraft.network.Varint21LengthFieldPrepender":
+            case "net.minecraft.network.CipherDecoder":
+            case "net.minecraft.network.CipherEncoder":
+            case "net.minecraft.network.CompressionEncoder":
+            case "net.minecraft.client.multiplayer.LegacyServerPinger":
+                return io.netty.buffer.ByteBuf.class;
+            default:
+                return null;
+        }
     }
 
     public static boolean isAnonymousClass(Class<?> c) {
@@ -368,6 +392,55 @@ public final class JdkShims {
             total += n;
         }
         return total;
+    }
+
+    /** Crypt.generateKeyPair: the RSA pair is only for encrypting TCP logins, which singleplayer never does. */
+    public static java.security.KeyPair noKeyPair() {
+        return null;
+    }
+
+    /** Array.newInstance(Class, int...): multi-dimensional arrays, built one dimension at a time. */
+    public static Object newInstance(Class<?> component, int[] dimensions) {
+        return buildArray(component, dimensions, 0);
+    }
+
+    private static Object buildArray(Class<?> component, int[] dimensions, int level) {
+        Class<?> element = component;
+        for (int i = level + 1; i < dimensions.length; i++) {
+            element = java.lang.reflect.Array.newInstance(element, 0).getClass();
+        }
+        Object array = java.lang.reflect.Array.newInstance(element, dimensions[level]);
+        if (level + 1 < dimensions.length) {
+            Object[] objects = (Object[]) array;
+            for (int i = 0; i < objects.length; i++) {
+                objects[i] = buildArray(component, dimensions, level + 1);
+            }
+        }
+        return array;
+    }
+
+    // method handles do not exist; libraries that probe for them do so inside try/catch (NPE is caught there)
+
+    public static java.lang.invoke.MethodHandles.Lookup lookup() {
+        return null;
+    }
+
+    public static java.lang.invoke.MethodHandles.Lookup publicLookup() {
+        return null;
+    }
+
+    // java.util.Base64 (MIME flavour: the callers only need valid Base64, not line wrapping) ---------
+
+    public static java.util.Base64.Encoder getMimeEncoder() {
+        return java.util.Base64.getEncoder();
+    }
+
+    public static java.util.Base64.Encoder getMimeEncoder(int lineLength, byte[] lineSeparator) {
+        return java.util.Base64.getEncoder();
+    }
+
+    public static java.util.Base64.Decoder getMimeDecoder() {
+        return java.util.Base64.getDecoder();
     }
 
     // java.lang.System / Runtime ---------------------------------------------------------------
