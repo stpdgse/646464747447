@@ -234,6 +234,23 @@ public class JdkGapTransformer implements ClassHolderTransformer {
                 }
             }
         }
+        if (cls.getName().startsWith("net.minecraft.") && cls.getParent() != null
+                && cls.getParent().startsWith("net.minecraft.")) {
+            // JVM rule: a class's superclass is initialised before the class. Entity data ids depend on it.
+            MethodHolder own = cls.getMethod(new MethodDescriptor("<clinit>", ValueType.VOID));
+            if (own != null && own.getProgram() != null && own.getProgram().basicBlockCount() > 0) {
+                // every ancestor, nearest first, so the farthest ends up at the front of the block
+                String ancestor = cls.getParent();
+                while (ancestor != null && ancestor.startsWith("net.minecraft.")) {
+                    org.teavm.model.instructions.InitClassInstruction init =
+                            new org.teavm.model.instructions.InitClassInstruction();
+                    init.setClassName(ancestor);
+                    own.getProgram().basicBlockAt(0).addFirst(init);
+                    var ancestorClass = context.getHierarchy().getClassSource().get(ancestor);
+                    ancestor = ancestorClass == null ? null : ancestorClass.getParent();
+                }
+            }
+        }
         if (traceClasses.contains(cls.getName())) {
             MethodHolder clinit = cls.getMethod(new MethodDescriptor("<clinit>", ValueType.VOID));
             if (clinit != null && clinit.getProgram() != null) {

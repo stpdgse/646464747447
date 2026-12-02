@@ -18,6 +18,17 @@ public final class McWebMain {
         System.setProperty("io.netty.allocator.type", "unpooled");
         System.setProperty("io.netty.maxDirectMemory", "0");
 
+        net.minecraft.util.ClassTreeIdRegistry reg = new net.minecraft.util.ClassTreeIdRegistry();
+        Class<?> k = net.minecraft.world.entity.Mob.class;
+        StringBuilder chain = new StringBuilder();
+        for (Class<?> c = k; c != null; c = c.getSuperclass()) {
+            chain.append(c.getName()).append(" <- ");
+        }
+        org.teavm.mcweb.host.WebHost.consoleLog("[idtest] chain " + chain + " ids "
+                + reg.define(net.minecraft.world.entity.Entity.class) + ","
+                + reg.define(net.minecraft.world.entity.LivingEntity.class) + ","
+                + reg.define(k) + "," + reg.define(net.minecraft.world.entity.PathfinderMob.class));
+
         byte[] archive = org.teavm.mcweb.host.WebHost.archive();
         if (archive != null) {
             McWebResources.install(archive);

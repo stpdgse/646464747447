@@ -648,6 +648,35 @@ public final class JdkShims {
         return witness;
     }
 
+    /** Spliterators.iterator: drains eagerly (no lazy adapters in this class library). */
+    public static <T> java.util.Iterator<T> iterator(java.util.Spliterator<? extends T> spliterator) {
+        java.util.List<T> items = new java.util.ArrayList<>();
+        while (spliterator.tryAdvance(items::add)) {
+            // drain
+        }
+        return items.iterator();
+    }
+
+    public static java.util.PrimitiveIterator.OfInt iterator(java.util.Spliterator.OfInt spliterator) {
+        final IntSink sink = new IntSink();
+        while (spliterator.tryAdvance((java.util.function.IntConsumer) sink)) {
+            // drain
+        }
+        return new java.util.PrimitiveIterator.OfInt() {
+            private int index;
+
+            @Override
+            public boolean hasNext() {
+                return index < sink.size;
+            }
+
+            @Override
+            public int nextInt() {
+                return sink.data[index++];
+            }
+        };
+    }
+
     // java.util.stream ---------------------------------------------------------------------------
 
     private static final class IntSink implements java.util.function.IntConsumer {
