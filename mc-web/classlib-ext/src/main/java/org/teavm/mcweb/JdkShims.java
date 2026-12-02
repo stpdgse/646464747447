@@ -220,8 +220,13 @@ public final class JdkShims {
 
     // debugging --------------------------------------------------------------------------------
 
+    /** Method-entry traces only count calls (shown by the page as a heartbeat); other traces log a stack. */
     public static void trace(String message) {
-        org.teavm.mcweb.host.WebHost.logStack("[trace] " + message);
+        if (message.startsWith("enter ")) {
+            org.teavm.mcweb.host.WebHost.count(message.substring(6));
+        } else {
+            org.teavm.mcweb.host.WebHost.logStack("[trace] " + message);
+        }
     }
 
     public static void traceValue(String label, Object value) {

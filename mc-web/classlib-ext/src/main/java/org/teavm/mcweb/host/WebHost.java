@@ -28,4 +28,7 @@ public final class WebHost {
         Int8Array a = archiveArray();
         return a == null ? null : a.copyToJavaArray();
     }
+
+    @org.teavm.jso.JSBody(params = "key", script = "var c = (globalThis.mcCounts = globalThis.mcCounts || {}); c[key] = (c[key] || 0) + 1;")
+    public static native void count(String key);
 }

@@ -574,3 +574,11 @@ noop com.mojang.blaze3d.platform.DebugMemoryUntracker untrack
 redirect net.minecraft.client.renderer.item.properties.select.LocalTime create net.minecraft.client.renderer.item.properties.select.McShims#localTimeUnsupported
 redirect net.minecraft.util.Crypt generateKeyPair noKeyPair
 noop io.netty.util.ResourceLeakDetector addExclusions
+tracem net.minecraft.server.MinecraftServer tickServer
+tracem net.minecraft.server.MinecraftServer waitUntilNextTick
+tracem net.minecraft.server.level.ServerChunkCache tick
+tracem net.minecraft.client.Minecraft runTick
+tracem net.minecraft.client.renderer.LevelRenderer renderLevel
+tracem net.minecraft.client.multiplayer.ClientPacketListener handleLevelChunkWithLight
+tracem net.minecraft.client.multiplayer.ClientPacketListener handleLogin
+tracem net.minecraft.client.gui.screens.LevelLoadingScreen tick
