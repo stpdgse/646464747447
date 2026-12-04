@@ -357,7 +357,7 @@ def build_gear(M, col):
     out = []
 
     def belt(mb, M):
-        loft(mb, M['leather'], [(V(0, 0, 1.050), 0.158, 0.186), (V(0, 0, 1.100), 0.158, 0.186)], segs=12, caps=False)
+        loft(mb, M['leather'], [(V(0, 0, 1.050), 0.158, 0.186), (V(0, 0, 1.100), 0.158, 0.186)], segs=22, caps=False)
         box(mb, M['brass'], (0, 0.162, 1.075), (0.060, 0.012, 0.046))        # buckle
     out.append(gear_piece('Gear_Belt', 'Hips', belt, M, col))
 
@@ -377,9 +377,9 @@ def build_gear(M, col):
     out.append(gear_piece('Gear_BreadBag', 'Hips', bread, M, col))
 
     def canteen(mb, M):
-        cyl(mb, M['felt'], V(-0.18, -0.125, 0.80), V(-0.14, -0.125, 0.99), 0.052, 0.050, 10)
+        cyl(mb, M['felt'], V(-0.18, -0.125, 0.80), V(-0.14, -0.125, 0.99), 0.052, 0.050, 16)
         cyl(mb, M['metal'], V(-0.14, -0.125, 0.99), V(-0.14, -0.125, 1.03), 0.033, 0.033, 8)
-        cyl(mb, M['metal'], V(-0.215, -0.125, 0.77), V(-0.18, -0.125, 0.86), 0.055, 0.050, 10)   # aluminium cup
+        cyl(mb, M['metal'], V(-0.215, -0.125, 0.77), V(-0.18, -0.125, 0.86), 0.055, 0.050, 16)   # aluminium cup
         box(mb, M['leather'], (-0.16, -0.125, 0.94), (0.012, 0.060, 0.040))
     out.append(gear_piece('Gear_Canteen', 'Hips', canteen, M, col))
 
@@ -396,8 +396,8 @@ def build_gear(M, col):
     out.append(gear_piece('Gear_Bayonet', 'Hips', bayonet, M, col))
 
     def mask(mb, M):
-        cyl(mb, M['metal'], V(0.0, -0.160, 0.78), V(0.0, -0.160, 1.04), 0.062, 0.062, 10)
-        cyl(mb, M['metal'], V(0.0, -0.160, 1.04), V(0.0, -0.160, 1.06), 0.055, 0.050, 10)
+        cyl(mb, M['metal'], V(0.0, -0.160, 0.78), V(0.0, -0.160, 1.04), 0.062, 0.062, 16)
+        cyl(mb, M['metal'], V(0.0, -0.160, 1.04), V(0.0, -0.160, 1.06), 0.055, 0.050, 16)
         box(mb, M['leather'], (0.0, -0.140, 1.00), (0.100, 0.012, 0.028))
     out.append(gear_piece('Gear_GasMaskCanister', 'Hips', mask, M, col))
 
@@ -418,13 +418,40 @@ def build_gear(M, col):
         for sx in (-0.09, 0.09):
             box(mb, M['leather'], (sx, -0.258, 1.300), (0.020, 0.012, 0.300))
         # rolled greatcoat / blanket arch over the top and sides
-        cyl(mb, M['felt'], V(-0.19, -0.205, 1.46), V(0.19, -0.205, 1.46), 0.052, 0.052, 10)
+        cyl(mb, M['felt'], V(-0.19, -0.205, 1.46), V(0.19, -0.205, 1.46), 0.052, 0.052, 16)
         for sg in (-1, 1):
-            cyl(mb, M['felt'], V(sg * 0.19, -0.205, 1.46), V(sg * 0.20, -0.205, 1.20), 0.050, 0.050, 10)
+            cyl(mb, M['felt'], V(sg * 0.19, -0.205, 1.46), V(sg * 0.20, -0.205, 1.20), 0.050, 0.050, 16)
         # mess tin on top
         box(mb, M['metal'], (0.0, -0.215, 1.545), (0.200, 0.130, 0.085))
         box(mb, M['leather'], (0.0, -0.215, 1.545), (0.205, 0.020, 0.090))
     out.append(gear_piece('Gear_Pack', 'Chest', pack, M, col))
+    def grenades(mb, M):
+        """Two M1915 Stielhandgranaten tucked behind the belt (handle 0.365 m, can head 0.075 m)."""
+        for sg in (-1, 1):
+            x = sg * 0.045
+            cyl(mb, M['wood'], V(x, 0.150, 0.80), V(x, 0.150, 1.10), 0.015, 0.014, 14)                    # handle
+            cyl(mb, M['metal'], V(x, 0.150, 1.10), V(x, 0.150, 1.22), 0.038, 0.038, 18)                   # can head
+            cyl(mb, M['metal'], V(x, 0.150, 1.22), V(x, 0.150, 1.235), 0.030, 0.026, 14)                  # top cap
+            cyl(mb, M['metal'], V(x, 0.150, 0.80), V(x, 0.150, 0.79), 0.018, 0.018, 16)                   # pull-cap
+            box(mb, M['leather'], (x, 0.150, 1.075), (0.040, 0.046, 0.012))                               # belt hook
+    out.append(gear_piece('Gear_StickGrenades', 'Hips', grenades, M, col))
+
+    def straps_extra(mb, M):
+        for dy in (-0.130, 0.130):                                                                         # bread-bag strap over shoulder
+            p0 = V(0.195, -0.095, 0.99)
+        a = V(0.195, -0.095, 1.00); b = V(-0.10, 0.0, 1.49)
+        d = (b - a); side = d.cross(V(0, 1, 0)).normalized() * 0.016
+        mb.quad(a - side, a + side, b + side, b - side, M['leather'], double_sided=True)
+        a = V(-0.14, -0.125, 1.03); b = V(0.10, 0.0, 1.49)                                                  # canteen strap
+        d = (b - a); side = d.cross(V(0, 1, 0)).normalized() * 0.012
+        mb.quad(a - side, a + side, b + side, b - side, M['leather'], double_sided=True)
+        for k in range(3):
+            cyl(mb, M['metal'], V(0.0, -0.152, 0.84 + 0.07 * k), V(0.0, -0.172, 0.84 + 0.07 * k), 0.008, 0.008, 8)   # canister ribs
+        for sg in (-1, 1):
+            for k in range(2):
+                for j in range(5):                                                                          # rifle clips visible in pouches
+                    cyl(mb, M['brass'], V(sg * (0.065 + 0.085 * k) + (j - 2) * 0.010, 0.186, 1.128), V(sg * (0.065 + 0.085 * k) + (j - 2) * 0.010, 0.186, 1.150), 0.0035, 0.0035, 6)
+    out.append(gear_piece('Gear_Straps2', 'Chest', straps_extra, M, col))
     return out
 
 
