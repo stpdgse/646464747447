@@ -97,3 +97,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `Environment/Camp/` — Nissen hut, bell tent, shell stack, field cooker, stretcher, signpost (static props)
 - `Germany/Weapons/MP18/` — Bergmann MP 18/I (snail drum, bolt/charging/mag clips)
 - `USA/Weapons/BAR_M1918/` — Browning Automatic Rifle M1918 (bolt/charging/mag clips)
+- `Russia/Weapons/Maxim_PM1910/` — Maxim PM M1910 on Sokolov wheeled mount (traverse/elevate/wheels clips)
