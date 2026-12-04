@@ -21,7 +21,12 @@ tools/verify_fbx.py         re-imports an FBX and reports hierarchy, clips and p
 tools/fetch_text.js         Playwright page-text scraper for spec research
 tools/fetch_images.js       Playwright image downloader (private reference only)
 tools/commons_photos.py     patient Wikimedia Commons downloader (private reference only)
-Germany/Aircraft/FokkerDVII/  first asset: SPEC.md, build script, export/ (FBX, textures, previews)
+Germany/Aircraft/FokkerDVII/  fighter: SPEC.md, build script, export/ (FBX, textures, previews)
+Germany/Soldiers/Rifleman/    modular Humanoid-rig infantryman, 14 clips, two-handed IK rifle handling
+Germany/Weapons/Gewehr98/     rifle with animated bolt (geometry module shared with the rifleman rig)
+Britain/Tanks/MarkIV/         male + female, 89 animated plates per track side, hatches, guns, sponsons
+Environment/Trench/           modular 4 x 4 m trench tiles, sandbag walls, wire, crater, ladder, crates
+tools/pose_check.py           floor-penetration report per clip for character FBX
 ```
 
 ## Running
@@ -32,6 +37,10 @@ python3 -m venv /opt/venvs/wwi
 /opt/venvs/wwi/bin/python -I tools/verify_fbx.py Germany/Aircraft/FokkerDVII/export/Fokker_DVII.fbx
 ```
 Reference photos and scraped pages live in `*/reference/` and are git-ignored (private working material).
+
+## FBX animation note
+Clips are baked with `bake_anim_simplify_factor=0.0`: every bone is keyed in every clip (simplify 1.0 silently dropped constant,
+non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to play partial clips such as `Track_L`.
 
 ## Unity import notes
 * Import FBX with **Animation Type = Generic** (aircraft) and **Humanoid** (characters).

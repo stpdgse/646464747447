@@ -22,7 +22,7 @@ def V(*a):
 
 
 # ---- track path (y, z), clockwise, bottom run heading -Y ------------------------------------------------
-CORNERS = [(2.75, 0.0), (-2.70, 0.0), (-4.10, 0.85), (-3.55, 2.05), (3.30, 2.05), (4.10, 1.30)]
+CORNERS = [(2.75, 0.0), (-2.70, 0.0), (-4.15, 0.85), (-3.55, 2.05), (3.30, 2.05), (4.15, 1.30)]
 
 
 def rounded_path(pts, r=0.42, steps=6):
@@ -143,7 +143,7 @@ def build(variant, preview=False):
     mb, bn = T.part('Hull', 'Hull')
     mb.polygon_prism([(-3.35, 0.55), (-3.35, 1.80), (-2.90, 1.95), (2.40, 1.95), (3.40, 1.35), (3.40, 0.55)], -HULL_HW, HULL_HW, M['hull'], plane='YZ')
     # cab (driver / commander) on the front roof, top at z = 2.49
-    mb.polygon_prism([(0.95, 1.95), (0.95, 2.49), (2.55, 2.49), (2.80, 2.15), (2.80, 1.95)], -0.60, 0.60, M['hull'], plane='YZ')
+    mb.polygon_prism([(0.95, 1.95), (0.95, 2.43), (2.55, 2.43), (2.80, 2.15), (2.80, 1.95)], -0.60, 0.60, M['hull'], plane='YZ')
     for sx in (-0.34, 0.0, 0.34):                                    # front visor slits
         mb.box((sx, 2.805, 2.30), (0.20, 0.03, 0.050), M['slit'])
     for sg in (-1, 1):
@@ -232,7 +232,7 @@ def build(variant, preview=False):
         if male:
             outline = [(HULL_HW, 0.55), (HULL_HW, 1.58), (1.80, 1.58), (2.06, 1.36), (2.06, 0.90), (1.62, 0.55)]
         else:
-            outline = [(HULL_HW, 0.98), (HULL_HW, 1.58), (1.90, 1.58), (1.90, 0.98)]
+            outline = [(HULL_HW, 0.98), (HULL_HW, 1.58), (1.84, 1.58), (1.84, 0.98)]
         T.bone(f'Sponson_{side}', (sg * 1.55, 0.6, 1.0), parent='Hull')
         mb, bn = T.part(f'Sponson_{side}', f'Sponson_{side}')
         pts = [(sg * a, b) for a, b in outline]
@@ -270,21 +270,21 @@ def build(variant, preview=False):
                 mb.box((gxx, gy - 0.20, gz), (0.05, 0.22, 0.10), M['steel'])
                 T.commit(mb, bn)
         if not male:                  # large door under the half-height sponson (hinged along Y at the lower edge)
-            T.bone(f'Sponson_Door_{side}', (sg * 1.90, 0.6, 0.55), parent=f'Sponson_{side}')
+            T.bone(f'Sponson_Door_{side}', (sg * 1.84, 0.6, 0.55), parent=f'Sponson_{side}')
             mb, bn = T.part(f'Sponson_Door_{side}', f'Sponson_Door_{side}')
-            mb.box((sg * 1.90, 0.52, 0.76), (0.04, 1.30, 0.44), M['hull'])
+            mb.box((sg * 1.84, 0.52, 0.76), (0.04, 1.30, 0.44), M['hull'])
             for z in (0.62, 0.90):
-                rivets(mb, M['steel'], (sg * 1.92, 0.0, z), (sg * 1.92, 1.04, z), 6, (sg, 0, 0))
-            mb.box((sg * 1.93, 0.52, 0.80), (0.03, 0.14, 0.05), M['steel'])
+                rivets(mb, M['steel'], (sg * 1.86, 0.0, z), (sg * 1.86, 1.04, z), 6, (sg, 0, 0))
+            mb.box((sg * 1.87, 0.52, 0.80), (0.03, 0.14, 0.05), M['steel'])
             T.commit(mb, bn)
 
     # ------------------------------------------------------------------ hatches, rear door, front/rear Lewis, roof gear
     for sg, side in ((-1, 'L'), (1, 'R')):
-        T.bone(f'Hatch_Cab_{side}', (sg * 0.60, 1.75, 2.49), parent='Hull')
+        T.bone(f'Hatch_Cab_{side}', (sg * 0.60, 1.75, 2.43), parent='Hull')
         mb, bn = T.part(f'Hatch_Cab_{side}', f'Hatch_Cab_{side}')
-        mb.box((sg * 0.34, 1.75, 2.51), (0.50, 0.56, 0.04), M['hull'])
-        mb.box((sg * 0.34, 1.75, 2.54), (0.18, 0.18, 0.02), M['steel'])
-        rivets(mb, M['steel'], (sg * 0.12, 1.52, 2.535), (sg * 0.56, 1.52, 2.535), 4, (0, 0, 1), size=0.03)
+        mb.box((sg * 0.34, 1.75, 2.45), (0.50, 0.56, 0.04), M['hull'])
+        mb.box((sg * 0.34, 1.75, 2.48), (0.18, 0.18, 0.02), M['steel'])
+        rivets(mb, M['steel'], (sg * 0.12, 1.52, 2.465), (sg * 0.56, 1.52, 2.465), 4, (0, 0, 1), size=0.03)
         T.commit(mb, bn)
     T.bone('Door_Rear', (-0.38, -3.40, 0.62), parent='Hull')
     mb, bn = T.part('Door_Rear', 'Door_Rear')
@@ -471,7 +471,7 @@ def build(variant, preview=False):
             c.hide_render = True
         os.makedirs(os.path.join(OUT, 'previews'), exist_ok=True)
         L.render_preview(os.path.join(OUT, 'previews', f'mk4_{variant.lower()}.png'), meshes, size=(900, 520),
-                         views=(('q34', (0.9, 0.8, 0.35)), ('side', (1.0, 0.0, 0.1)), ('top', (0.0, 0.1, 1.0)), ('rear', (0.5, -1.0, 0.3))), dist_mult=1.6)
+                         views=(('q34', (0.9, 0.8, 0.35)), ('side', (1.0, 0.0, 0.1)), ('top', (0.0, 0.1, 1.0)), ('rear', (0.5, -1.0, 0.3))), dist_mult=2.7)
 
 
 if __name__ == '__main__':
