@@ -79,6 +79,23 @@ def make_texture(name, base_rgb, outdir, grime=0.5, mud=0.0, streak=0.0, pattern
         brushed = _noise(rng, s, 1)
         brushed = np.asarray(Image.fromarray((brushed * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(2)), np.float32) / 255
         base *= (0.88 + 0.12 * brushed)[..., None]
+    elif pattern in ('brick', 'stone'):
+        # running-bond brick (course 16 px high, brick 32 px wide) or irregular rubble stone, with dark mortar joints
+        ch, bw = (16, 32) if pattern == 'brick' else (24, 44)
+        tone = np.zeros((s, s), np.float32)
+        mortar = np.zeros((s, s), np.float32)
+        for row in range(0, s, ch):
+            off = (bw // 2) * ((row // ch) % 2)
+            wv = 0 if pattern == 'brick' else rng.integers(-6, 7)
+            for cx in range(-off, s, bw + wv if pattern == 'stone' else bw):
+                x0, x1 = max(cx, 0), min(cx + bw, s)
+                if x1 <= x0:
+                    continue
+                tone[row:row + ch, x0:x1] = rng.uniform(0.78, 1.08)
+                mortar[row:row + 1, x0:x1] = 1
+                mortar[row:row + ch, x0:x0 + 1] = 1
+        base *= tone[..., None]
+        base = np.where(mortar[..., None] > 0, base * 0.55 + 0.12, base)
     elif pattern == 'lozenge':
         # Printed lozenge (hexagon-ish) camouflage fabric, five muted colours.
         cols = np.array([(112, 120, 92), (96, 108, 112), (140, 128, 96), (118, 100, 108), (88, 100, 80)],
