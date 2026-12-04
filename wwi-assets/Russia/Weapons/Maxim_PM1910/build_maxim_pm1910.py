@@ -129,7 +129,7 @@ def main(preview=False):
     new_action('Elevate', 40); rest(0)
     for f, v in ((0, 0), (20, 12), (40, 0)): k('Gun', f, rot=(v, 0, 0))
     new_action('Wheels_Roll', 12); rest(0)
-    for f, a in ((0, 0), (12, -360)): k('Wheel_L', f, rot=(a, 0, 0)); k('Wheel_R', f, rot=(a, 0, 0))
+    for f in range(0, 13, 3): k('Wheel_L', f, rot=(-90 * f / 3, 0, 0)); k('Wheel_R', f, rot=(-90 * f / 3, 0, 0))   # 90 deg steps (quaternion keys cannot hold a full turn)
     arm.animation_data.action = None
     for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
     L.export_fbx(os.path.join(OUT, 'Maxim_PM1910.fbx'), [arm] + meshes + att + [colb], with_anim=True)
