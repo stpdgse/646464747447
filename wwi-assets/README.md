@@ -29,6 +29,8 @@ Britain/Weapons/Vickers/  Vickers Mk I on Mk IV tripod: SPEC.md, build script, e
 France/Tanks/RenaultFT/  Renault FT (octagonal turret, 37 mm): SPEC.md, build script, export/
 France/Soldiers/Rifleman/  French poilu (Adrian helmet, Lebel): SPEC.md, build script, export/
 France/Weapons/Lebel/  Lebel Mle 1886/93: SPEC.md, shared module, build, export/
+USA/Soldiers/Rifleman/, Russia/, Italy/, Austria-Hungary/Soldiers/Rifleman/  US, Russian, Italian and Austro-Hungarian riflemen (build + export + SPEC)
+USA/Weapons/M1917, Russia/Weapons/MosinNagant, Italy/Weapons/Carcano, Austria-Hungary/Weapons/Mannlicher  rifles (tools/rifle_gen.py parametric module)
 Germany/Soldiers/Rifleman/    modular Humanoid-rig infantryman, 14 clips, two-handed IK rifle handling
 Germany/Weapons/Gewehr98/     rifle with animated bolt (geometry module shared with the rifleman rig)
 Britain/Soldiers/Rifleman/    British infantryman (Brodie helmet, P08 webbing), same rig and 14 clips; Britain/Weapons/SMLE rifle
