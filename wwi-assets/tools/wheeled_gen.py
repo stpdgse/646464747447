@@ -115,8 +115,9 @@ def build(P, out_dir, preview=False):
             bone('Wheel_' + n, (x * TR / 2, y, wr), (x * TR / 2, y + 0.15, wr), 'Steer_' + n)
         else:
             bone('Wheel_' + n, (x * TR / 2, y, wr), (x * TR / 2, y + 0.15, wr), 'Body')
-    for n, h, t in P['extra_bones']:
-        bone(n, h, t, 'Body')
+    for eb in P['extra_bones']:
+        n, h, t = eb[:3]
+        bone(n, h, t, eb[3] if len(eb) > 3 else 'Body')
     bpy.ops.object.mode_set(mode='OBJECT')
     # steering bones own the front wheel meshes through the Wheel bone; steering is pivot only
     meshes = []
