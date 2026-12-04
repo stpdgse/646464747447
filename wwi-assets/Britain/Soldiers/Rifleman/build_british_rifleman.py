@@ -528,7 +528,15 @@ class Poser:
         Tc = S + dn * L_
         return E, Tc
 
-    def apply(self, spec, frame, hips_loc=(0, 0, 0), rifle=None):
+    def apply(self, spec, frame, hips_loc=(0, 0, 0), rifle=None, ground=False):
+        """ground=True: lift the hips so no foot/toe bone sinks below its standing height (keeps feet on the floor)."""
+        if ground:
+            pos = self._apply(spec, frame, hips_loc, rifle, dry=True)
+            sink = min(pos[n].z - self.rest_head[n].z for n in ('LeftFoot', 'RightFoot', 'LeftToes', 'RightToes') if n in pos)
+            hips_loc = (hips_loc[0], hips_loc[1], hips_loc[2] + max(0.0, -sink))
+        self._apply(spec, frame, hips_loc, rifle)
+
+    def _apply(self, spec, frame, hips_loc=(0, 0, 0), rifle=None, dry=False):
         A, pos = {}, {}
         rw = None   # (Tw, Rw) rifle world transform
         for name in ORDER:
@@ -585,6 +593,8 @@ class Poser:
             else:
                 Ab = Ap
             A[name] = Ab
+        if dry:
+            return pos
         # --- write keys (body bones)
         for name in ORDER:
             if name in ('Rifle', 'Rifle_Bolt'):
@@ -725,7 +735,7 @@ def make_animations(arm):
                          {'RightUpperArm': ('d', ar), 'RightLowerArm': ('d', ar2), 'LeftUpperArm': ('d', al), 'LeftLowerArm': ('d', al2),
                           'Spine': ('r', (lean(lean_deg), 0, 3.0 * sin(t))), 'Chest': ('r', (lean(lean_deg * 0.5), 0, -3.0 * sin(t))),
                           'Head': ('r', (lean_deg * 0.9, 0, 0))})
-            P.apply(spec, f, hips_loc=(0, 0, -bob * abs(cos(t)) + bob * 0.5), rifle=SLUNG_)
+            P.apply(spec, f, hips_loc=(0, 0, -bob * abs(cos(t)) + bob * 0.5), ground=True, rifle=SLUNG_)
     locomotion('Walk', 30, 24, 40, 0.035, 3, 26)
     locomotion('Run', 20, 42, 80, 0.06, 12, 48)
 
@@ -737,7 +747,7 @@ def make_animations(arm):
         upL, lowL = leg_dir(60, 110)
         spec = merge(legs(up, low, upL, lowL), arms(D(0.15, 0.35, -1), D(-0.2, 0.9, -0.2), D(-0.05, 0.45, -1), D(0.5, 0.85, -0.1)),
                      {'Spine': ('r', (lean(22 + sin(t)), 0, 0)), 'Chest': ('r', (lean(14), 0, 0)), 'Head': ('r', (28, 0, 0))})
-        P.apply(spec, f, hips_loc=(0, -0.10, -0.46), rifle=SLUNG_)
+        P.apply(spec, f, hips_loc=(0, -0.10, -0.46), ground=True, rifle=SLUNG_)
 
     # Crawl (prone, elbows alternating)
     new_action(arm, 'Crawl', 40)
@@ -766,7 +776,7 @@ def make_animations(arm):
         r = rifle_butt(B_AIM + V(-0.01, -0.045 * kick, 0.004 * kick), yaw=AIM_YAW, pitch=2 + 5 * kick, R='grip', L='grip')
         spec = merge(stance, {'Spine': ('r', (lean(3) + 3 * kick, 0, -AIM_YAW * 0.55)), 'Chest': ('r', (3 * kick, 0, -AIM_YAW * 0.45)),
                               'Head': ('r', (2 * kick, 0, 20))})
-        P.apply(spec, f, hips_loc=(0, -0.025 * kick, 0), rifle=r)
+        P.apply(spec, f, hips_loc=(0, -0.025 * kick, 0), ground=True, rifle=r)
     new_action(arm, 'Rifle_Reload_Bolt', 72)
     port = rifle_butt(V(0.10, 0.12, 1.20), yaw=28, pitch=38)
     seq = [  # frame, rifle placement, bolt raise, bolt pull, R target, head pitch
@@ -794,7 +804,7 @@ def make_animations(arm):
     for f, rif, lunge in ((0, guard, 0.0), (8, rifle_butt(V(0.18, -0.10, 1.18), yaw=22, pitch=24, R='grip', L='grip'), 0.0), (14, thrust, 1.0),
                            (20, thrust, 1.0), (30, guard, 0.0), (36, guard, 0.0)):
         spec = merge(st1, {'Spine': ('r', (lean(6 + 8 * lunge), 0, -14 - 4 * lunge)), 'Chest': ('r', (0, 0, -10)), 'Head': ('r', (6, 0, 12))})
-        P.apply(spec, f, hips_loc=(0, 0.20 * lunge, -0.09 * lunge), rifle=rif)
+        P.apply(spec, f, hips_loc=(0, 0.20 * lunge, -0.09 * lunge), ground=True, rifle=rif)
     # Throw grenade (overarm, right hand), rifle slung
     new_action(arm, 'Throw_Grenade', 40)
     seq = [(0, D(0.2, 0.1, -1), D(0.1, 0.5, -0.9), 0, 0), (10, D(0.95, -0.35, 0.3), D(0.5, -0.95, 0.9), -14, 24),
@@ -812,7 +822,7 @@ def make_animations(arm):
     for f, k in ((0, 0), (3, 1.0), (8, 0.55), (14, 0.2), (24, 0)):
         spec = merge(idle_spec(), {'Spine': ('r', (14 * k, 0, 8 * k)), 'Chest': ('r', (10 * k, 0, 6 * k)), 'Head': ('r', (14 * k, 0, -10 * k)),
                                    'RightUpperArm': ('d', D(0.7 * k + 0.12, 0.3 * k, -1 + 0.4 * k)), 'LeftUpperArm': ('d', D(-0.7 * k - 0.12, 0.3 * k, -1 + 0.4 * k))})
-        P.apply(spec, f, hips_loc=(0, -0.05 * k, -0.04 * k), rifle=SLUNG_)
+        P.apply(spec, f, hips_loc=(0, -0.05 * k, -0.04 * k), ground=True, rifle=SLUNG_)
     # Deaths (hips pitch by +-88 deg, limbs go limp)
     def blend(a_, b_, k):
         return (V(a_) * (1 - k) + V(b_) * k).normalized()
