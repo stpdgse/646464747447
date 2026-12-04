@@ -87,3 +87,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
   re-importing it into Blender, see `tools/verify_fbx.py`.
 - `Austria-Hungary/Artillery/Skoda305M11/` — Škoda 30.5 cm Mörser M.11 (rig + 5 clips, FBX)
 - `Britain/Tanks/WhippetMkA/` — Medium Mark A Whippet (animated tracks, 4 MGs, hatch/door, FBX)
+- `Britain/Aircraft/SopwithPup/` — Sopwith Pup (full cockpit, animated controls, FBX)
