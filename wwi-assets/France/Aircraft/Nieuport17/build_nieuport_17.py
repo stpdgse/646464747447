@@ -12,7 +12,9 @@ from PIL import Image, ImageDraw  # noqa: E402
 import wwi_lib as L  # noqa: E402
 import build_fokker_dvii as D  # noqa: E402  (helpers only; its main() is not run)
 
-OUT = os.path.join(HERE, 'export')
+OUT = os.environ.get('WWI_OUT') or os.path.join(HERE, 'export')
+VARIANT = os.environ.get('WWI_VARIANT', 'fr')   # fr | ru | it : national roundel (Nieuport 17 also served with Russia and Italy)
+ROUNDELS = {'fr': ((150, 42, 38), (178, 176, 166), (40, 52, 110)), 'ru': ((184, 182, 172), (40, 52, 110), (150, 42, 38)), 'it': ((52, 110, 70), (178, 176, 166), (150, 42, 38))}
 TEXD = os.path.join(OUT, 'textures')
 PREV = os.path.join(OUT, 'previews')
 
@@ -40,7 +42,7 @@ def marking_tex(path):
     s = 256
     im = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for r, c in ((126, (150, 42, 38)), (88, (178, 176, 166)), (50, (40, 52, 110))):
+    for r, c in ((126, ROUNDELS[VARIANT][0]), (88, ROUNDELS[VARIANT][1]), (50, ROUNDELS[VARIANT][2])):
         d.ellipse((128 - r, 128 - r, 128 + r, 128 + r), fill=c + (255,))
     im.save(path)
     return path

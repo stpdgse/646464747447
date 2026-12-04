@@ -45,6 +45,7 @@ Germany/Buildings/ConcreteBunker  Enterable concrete MG bunker: SPEC.md, build s
 Britain/Vehicles/RollsRoyceArmouredCar  Rolls-Royce armoured car (1914): SPEC.md, build script (tools/wheeled_gen.py), export/
 Germany/Weapons/LugerP08, Britain/Weapons/WebleyMkVI  sidearms (tools/pistol_gen.py): SPEC.md, build scripts, export/
 France/Aircraft/Nieuport17  Nieuport 17 sesquiplane: SPEC.md, build script, export/
+Russia/Aircraft/Nieuport17, Italy/Aircraft/Nieuport17  national-marking variants of the Nieuport 17 (WWI_VARIANT env var)
 France/Soldiers/Rifleman/  French poilu (Adrian helmet, Lebel): SPEC.md, build script, export/
 France/Weapons/Lebel/  Lebel Mle 1886/93: SPEC.md, shared module, build, export/
 Germany/Artillery/FK96nA, Britain/Artillery/QF18pdr  field guns (tools/field_gun_gen.py): SPEC.md, build, export
