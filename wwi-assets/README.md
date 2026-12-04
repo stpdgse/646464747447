@@ -98,3 +98,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `Germany/Weapons/MP18/` — Bergmann MP 18/I (snail drum, bolt/charging/mag clips)
 - `USA/Weapons/BAR_M1918/` — Browning Automatic Rifle M1918 (bolt/charging/mag clips)
 - `Russia/Weapons/Maxim_PM1910/` — Maxim PM M1910 on Sokolov wheeled mount (traverse/elevate/wheels clips)
+- `Britain/Vehicles/LGOC_BType/` — LGOC B-type omnibus (cited 6.925 x 2.083 x 3.85 m)
