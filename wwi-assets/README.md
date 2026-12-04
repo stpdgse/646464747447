@@ -88,8 +88,6 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `Austria-Hungary/Artillery/Skoda305M11/` — Škoda 30.5 cm Mörser M.11 (rig + 5 clips, FBX)
 - `Britain/Tanks/WhippetMkA/` — Medium Mark A Whippet (animated tracks, 4 MGs, hatch/door, FBX)
 - `Britain/Aircraft/SopwithPup/` — Sopwith Pup (full cockpit, animated controls, FBX)
-- `France/Tanks/RenaultFT/` — Renault FT (rotating turret, 37 mm, animated tracks, FBX)
-- `Germany/Tanks/A7V/` — A7V Sturmpanzerwagen (57 mm, 6 MGs, animated tracks, FBX)
 - `Germany/Aircraft/AlbatrosDV/` — Albatros D.V (D.VII-derived approximation, see SPEC)
 - `France/Weapons/Chauchat/` — Chauchat CSRG M1915 (long-recoil, mag/bipod clips, FBX)
 - `Britain/Aircraft/HandleyPageO400/` — Handley Page O/400 heavy bomber (props, controls, bomb bay + drop clips, FBX)
