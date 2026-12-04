@@ -75,11 +75,15 @@ def main(preview=False):
     mk('MG08_SteamHose', 'Gun', hose)
 
     def belt(mb):
-        mb.box((-0.140, -0.350, 0.000), (0.050, 0.060, 0.018), M['canvas'])
-        mb.box((-0.190, -0.350, -0.030), (0.050, 0.060, 0.018), M['canvas'])
-        mb.box((-0.230, -0.350, -0.090), (0.040, 0.060, 0.018), M['canvas'], rot=(0, RAD(60), 0))
-        for k in range(5):
-            mb.box((-0.140 - 0.02 * k, -0.350, 0.012 - 0.04 * k), (0.012, 0.040, 0.012), M['brass'])  # cartridge noses
+        # fabric belt: continuous chain of links from the feed block, hanging down into an ammunition box on the ground
+        ze = 0.22 - z0
+        pts = [V(-0.135, -0.350, 0.0), V(-0.185, -0.350, -0.03), V(-0.225, -0.350, ze * 0.35 - 0.03), V(-0.245, -0.350, ze * 0.7 - 0.01), V(-0.250, -0.350, ze)]
+        for p0, p1 in zip(pts, pts[1:]):
+            mb.box((p0 + p1) / 2, (0.040, 0.050, (p1 - p0).length), M['canvas'],
+                   rot=(0, math.atan2(p1.x - p0.x, p1.z - p0.z) * -1, 0))
+            mb.box((p0 + p1) / 2 + V(0.0, 0, 0), (0.014, 0.044, (p1 - p0).length * 0.6), M['brass'],
+                   rot=(0, math.atan2(p1.x - p0.x, p1.z - p0.z) * -1, 0))
+        mb.box((-0.250, -0.350, 0.11 - z0), (0.160, 0.110, 0.22), M['green'])         # ammunition box standing on the ground
     mk('MG08_Belt', 'Gun', belt)
 
     # ---- cocking lever (right) : bone Cocking, pivot (0.075,-0.30,0.03)
