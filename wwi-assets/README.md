@@ -34,6 +34,7 @@ Britain/Weapons/MillsBomb  Mills bomb No.5: SPEC.md, build script (tools/grenade
 Germany/Weapons/Stielhandgranate  Stielhandgranate 15: SPEC.md, build script, export/
 USA/Vehicles/FordModelT  Ford Model T: SPEC.md, build script (tools/wheeled_gen.py), export/
 USA/Vehicles/LibertyTruck  Liberty Class B truck: SPEC.md, build script, export/
+Germany/Naval/UCII_Submarine  UC II minelaying submarine: SPEC.md, build script, export/
 France/Soldiers/Rifleman/  French poilu (Adrian helmet, Lebel): SPEC.md, build script, export/
 France/Weapons/Lebel/  Lebel Mle 1886/93: SPEC.md, shared module, build, export/
 Germany/Artillery/FK96nA, Britain/Artillery/QF18pdr  field guns (tools/field_gun_gen.py): SPEC.md, build, export

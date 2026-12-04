@@ -1,0 +1,5 @@
+# German Type UC II minelaying submarine — spec
+Source: https://en.wikipedia.org/wiki/Type_UC_II_submarine (batch table read verbatim via fetch; the page itself notes its infobox range 49.35–53.15 m is inconsistent with the table).
+Modelled on the UC-65–73 batch: LOA 53.15 m, pressure hull 40.30 m, beam 5.22 m, draught 3.64 m, 427/508 t. Armament modelled: 8.8 cm SK L/30 deck gun between the raised foredeck and conning tower; 2 external bow torpedo tubes (+1 internal stern); 6 inclined mine shafts in the bow under a raised foredeck (cited); bow shape: pointed (later boats) — rounded early variant not modelled.
+Estimates (not on the page): overall height/tower height (periscope extended 4.6 m above the waterline), hull cross-section shape, casing/tower dimensions, hydroplane and rudder sizes, propeller size, wooden-deck casing, colour (dark grey).
+Rig: Root, Gun, Periscope, Plane_Fore/Aft, Rudder, Propeller_L/R. Clips: Prop_Spin, Rudder_Left/Right, Planes_Dive/Rise, Periscope_Raise, Gun_Traverse_Left/Right, Gun_Elevate, Gun_Recoil. 1,892 tris. ATT_* (lookouts, muzzle, tubes, mines, wake, bow wave, tow), COL_Hull. Waterline z=0.
