@@ -25,6 +25,7 @@ Germany/Aircraft/FokkerDVII/  fighter: SPEC.md, build script, export/ (FBX, text
 Germany/Soldiers/Rifleman/    modular Humanoid-rig infantryman, 14 clips, two-handed IK rifle handling
 Germany/Weapons/Gewehr98/     rifle with animated bolt (geometry module shared with the rifleman rig)
 Britain/Tanks/MarkIV/         male + female, 89 animated plates per track side, hatches, guns, sponsons
+Environment/Airfield/         Bessonneau hangar with interior + animated doors, windsock, drums, cans, chocks
 Environment/Trench/           modular 4 x 4 m trench tiles, sandbag walls, wire, crater, ladder, crates
 tools/pose_check.py           floor-penetration report per clip for character FBX
 ```
