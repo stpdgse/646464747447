@@ -473,7 +473,7 @@ def export_fbx(path, objects, with_anim=False, bake_anim=True):
         bake_anim=with_anim,
         bake_anim_use_all_actions=with_anim,
         bake_anim_use_nla_strips=False,
-        bake_anim_simplify_factor=1.0,   # drops constant curves so each clip only animates its own bones
+        bake_anim_simplify_factor=0.0,   # 1.0 dropped constant channels (lost non-rest constant poses); 0.0 keeps every bone's keys
         bake_anim_use_all_bones=False,   # each clip only keys the bones it animates (clips can layer in Unity)
         add_leaf_bones=False,
     )

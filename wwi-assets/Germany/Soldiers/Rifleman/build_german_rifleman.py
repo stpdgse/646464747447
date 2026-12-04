@@ -752,7 +752,7 @@ def make_animations(arm):
                 'RightUpperLeg': ('d', D(0.12, -0.8 - 0.3 * sin(t), -0.25)), 'RightLowerLeg': ('d', D(0.15, -0.95 - 0.1 * sin(t), 0.2)),
                 'LeftUpperLeg': ('d', D(-0.12, -0.8 + 0.3 * sin(t), -0.25)), 'LeftLowerLeg': ('d', D(-0.15, -0.95 + 0.1 * sin(t), 0.2)),
                 'Hips': ('r', (-84, 0, 4 * sin(t))), 'Spine': ('r', (12, 0, -3 * sin(t))), 'Head': ('r', (34, 0, 0))}
-        P.apply(spec, f, hips_loc=(0, 0.0, -0.74), rifle=SLUNG_)
+        P.apply(spec, f, hips_loc=(0, 0.0, -0.63), rifle=SLUNG_)
 
     # Rifle: aim / fire / reload / bayonet
     stance = legs(*leg_dir(14, 0), *leg_dir(-10, 8))
@@ -818,18 +818,23 @@ def make_animations(arm):
                                    'RightUpperArm': ('d', D(0.7 * k + 0.12, 0.3 * k, -1 + 0.4 * k)), 'LeftUpperArm': ('d', D(-0.7 * k - 0.12, 0.3 * k, -1 + 0.4 * k))})
         P.apply(spec, f, hips_loc=(0, -0.05 * k, -0.04 * k), rifle=SLUNG_)
     # Deaths (hips pitch by +-88 deg, limbs go limp)
-    new_action(arm, 'Death_Forward', 60)
-    for f, k in ((0, 0.0), (10, 0.35), (22, 0.8), (36, 1.0), (60, 1.0)):
-        up, low = leg_dir(35 * (1 - k) - 20 * k, 40 * (1 - k) - 10 * k)
-        spec = merge(legs(up, low, up, low), arms(D(0.3 + 0.5 * k, 0.5 * k, -1 + 0.2 * k), D(0.1, 0.8 * k, -0.9 + 0.5 * k)),
-                     {'Hips': ('r', (-88 * k, 0, 0)), 'Spine': ('r', (6 * k, 0, 8 * k)), 'Head': ('r', (28 * k, 0, 18 * k))})
-        P.apply(spec, f, hips_loc=(0, 0.20 * k, -0.78 * k), rifle=SLUNG_)
-    new_action(arm, 'Death_Backward', 60)
-    for f, k in ((0, 0.0), (10, 0.35), (22, 0.8), (36, 1.0), (60, 1.0)):
-        up, low = leg_dir(-5 * k, 25 * k)
-        spec = merge(legs(up, low, up, low), arms(D(0.6 * k + 0.12, -0.2 * k, -1 + 0.3 * k), D(0.3, 0.3 * k, -0.9)),
-                     {'Hips': ('r', (84 * k, 0, 0)), 'Spine': ('r', (-6 * k, 0, 0)), 'Head': ('r', (-10 * k, 0, -14 * k))})
-        P.apply(spec, f, hips_loc=(0, -0.25 * k, -0.78 * k), rifle=SLUNG_)
+    def blend(a_, b_, k):
+        return (V(a_) * (1 - k) + V(b_) * k).normalized()
+    # Deaths: hips pitch to prone/supine; limbs blend from standing directions to splayed ground directions
+    for clip, sgn in (('Death_Forward', -1), ('Death_Backward', 1)):
+        new_action(arm, clip, 60)
+        for f, k in ((0, 0.0), (10, 0.35), (22, 0.8), (36, 1.0), (60, 1.0)):
+            up0, low0 = leg_dir(35 * (1 - k), 40 * (1 - k))
+            fy = -sgn            # prone: legs trail backwards (-Y); supine: legs extend forwards (+Y)
+            yy = 0.9 * fy * -1 if sgn > 0 else -0.9
+            upR = blend(up0, D(0.18, yy, -0.12), k); lowR = blend(low0, D(0.22, yy, 0.05), k)
+            upL = blend(up0, D(-0.28, yy, -0.12), k); lowL = blend(low0, D(-0.15, yy * 0.9, 0.05), k)
+            ay = 0.35 if sgn < 0 else -0.35
+            armR = blend(D(0.3, 0, -1), D(0.8, ay, -0.2), k); lowArmR = blend(D(0.1, 0.4, -1), D(0.9, ay * 1.5, -0.1), k)
+            armL = blend(D(-0.3, 0, -1), D(-0.7, -ay, -0.2), k); lowArmL = blend(D(-0.1, 0.4, -1), D(-0.5, -ay * 1.5, -0.2), k)
+            spec = merge(legs(upR, lowR, upL, lowL), arms(armR, lowArmR, armL, lowArmL),
+                         {'Hips': ('r', (sgn * 88 * k, 0, 0)), 'Spine': ('r', (6 * k * -sgn, 0, 8 * k)), 'Head': ('r', (28 * k * -sgn, 0, 18 * k))})
+            P.apply(spec, f, hips_loc=(0, 0.20 * k * -sgn, -0.67 * k * k), rifle=SLUNG_)
     # Climb out of the trench ("over the top")
     new_action(arm, 'Climb_Out_Of_Trench', 60)
     for f, h, kneeR, kneeL, armr, arml in (
@@ -905,6 +910,36 @@ def main(preview=False):
     print(f'MESHES: {len(meshes)}  TRIANGLES (all variants): {tris}  ATTACH: {len(att)}')
     default_tris = L.triangle_count(default_vis)
     print(f'DEFAULT OUTFIT TRIANGLES: {default_tris}')
+    if '--floor' in sys.argv:
+        dg = bpy.context.evaluated_depsgraph_get()
+        arm.animation_data_create()
+        for clip in ('Crawl', 'Death_Forward', 'Walk'):
+            act = bpy.data.actions[clip]
+            arm.animation_data.action = act
+            try:
+                arm.animation_data.action_slot = act.slots[0]
+            except Exception:
+                pass
+            bpy.context.scene.frame_set(10)
+            bpy.context.view_layer.update()
+            dg = bpy.context.evaluated_depsgraph_get()
+            lo = 1e9
+            for o in default_vis:
+                e = o.evaluated_get(dg)
+                me = e.to_mesh()
+                lo = min([lo] + [(e.matrix_world @ v.co).z for v in me.vertices])
+                e.to_mesh_clear()
+            hb = arm.pose.bones['Head'].head
+            if clip == 'Crawl':
+                for layer in act.layers:
+                    for st in layer.strips:
+                        for cb in st.channelbags:
+                            for fc in cb.fcurves:
+                                if 'Hips"].rotation_quaternion' in fc.data_path:
+                                    print('SCENEKEY', fc.array_index, [round(fc.evaluate(f), 3) for f in (0, 10, 20)])
+            print('FLOOR', clip, round(lo, 3), 'head', tuple(round(c, 2) for c in hb))
+        arm.animation_data.action = None
+        reset_pose(arm)
     L.export_fbx(os.path.join(OUT, 'German_Rifleman.fbx'), [arm] + meshes + att, with_anim=True)
     bpy.context.view_layer.update()
     mn = Vector((1e9,) * 3)
