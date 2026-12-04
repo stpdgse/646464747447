@@ -1,0 +1,4 @@
+# 76.2 mm divisional gun M1902 (Russia)
+Built with `tools/field_gun_gen.py` (box-section trail option). Output `export/Putilov76M1902.fbx`.
+Cited: only that it is the Russian 76 mm divisional gun of WWI (https://en.wikipedia.org/wiki/76_mm_divisional_gun_M1902; https://www.historyofwar.org/articles/weapons_76_2mm_divisional_gun_00_02.html). **No dimensions could be retrieved by search** - every number below is an ESTIMATE from recall (calibre 76.2 mm, barrel ~2.29 m = L/30, mass ~1.1 t not in mesh): wheel radius 0.64 m, track 1.45 m, trunnion height 1.0 m, trail 2.35 m, shield 1.05 x 0.90 m, elevation -6/+17 deg, traverse +/-2.5 deg, recoil 0.95 m. Should be re-checked against the Wikipedia infobox before being treated as 1:1.
+Trail type (box vs pole) is also unverified. 2,598 tris. Not tested in Unity.
