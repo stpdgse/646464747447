@@ -197,33 +197,33 @@ def build_body(M, col):
     # pelvis + tunic skirt
     mb = piece('p_hips', 'Hips')
     loft(mb, M['feldgrau'], [(V(0, 0, 0.80), 0.140, 0.175), (V(0, 0, 0.90), 0.150, 0.178), (V(0, 0, 1.00), 0.138, 0.168),
-                              (V(0, 0, 1.05), 0.128, 0.160)], segs=10, caps=True)
+                              (V(0, 0, 1.05), 0.128, 0.160)], segs=26, caps=True)
     # trousers at the pelvis (breeches seat)
-    loft(mb, M['feldgrau'], [(V(0, 0, 0.78), 0.120, 0.165), (V(0, 0, 0.93), 0.140, 0.175)], segs=10)
+    loft(mb, M['feldgrau'], [(V(0, 0, 0.78), 0.120, 0.165), (V(0, 0, 0.93), 0.140, 0.175)], segs=26)
     # torso
     mb = piece('p_spine', 'Spine')
-    loft(mb, M['feldgrau'], [(V(0, 0, 1.04), 0.128, 0.160), (V(0, 0, 1.13), 0.122, 0.158), (V(0, 0, 1.22), 0.128, 0.170)], segs=10, caps=False)
+    loft(mb, M['feldgrau'], [(V(0, 0, 1.04), 0.128, 0.160), (V(0, 0, 1.13), 0.122, 0.158), (V(0, 0, 1.22), 0.128, 0.170)], segs=26, caps=False)
     mb = piece('p_chest', 'Chest')
     loft(mb, M['feldgrau'], [(V(0, 0, 1.22), 0.128, 0.170), (V(0, 0, 1.36), 0.140, 0.190), (V(0, 0, 1.46), 0.128, 0.200),
-                              (V(0, 0, 1.51), 0.080, 0.100)], segs=10, caps=False)
+                              (V(0, 0, 1.51), 0.080, 0.100)], segs=26, caps=False)
     # stand-up collar with Litzen patches + neck
     mb = piece('p_neck', 'Neck')
-    loft(mb, M['feldgrau'], [(V(0, 0, 1.49), 0.064, 0.068), (V(0, 0, 1.54), 0.060, 0.062)], segs=8)
-    loft(mb, M['skin'], [(V(0, 0, 1.53), 0.046, 0.046), (V(0, 0, 1.60), 0.044, 0.044)], segs=8)
+    loft(mb, M['feldgrau'], [(V(0, 0, 1.49), 0.064, 0.068), (V(0, 0, 1.54), 0.060, 0.062)], segs=20)
+    loft(mb, M['skin'], [(V(0, 0, 1.53), 0.046, 0.046), (V(0, 0, 1.60), 0.044, 0.044)], segs=20)
     for sg in (-1, 1):
         box(mb, M['brass'], (sg * 0.045, 0.058, 1.52), (0.035, 0.008, 0.012))
     # shoulders (round joint caps so the arm can swing)
     for s, sg in (('Left', -1), ('Right', 1)):
         mb = piece(f'p_{s}Shoulder', f'{s}Shoulder')
-        loft(mb, M['feldgrau'], [(V(sg * 0.10, 0, 1.47), 0.060, 0.062), (V(sg * 0.17, 0, 1.47), 0.062, 0.064)], segs=8)
+        loft(mb, M['feldgrau'], [(V(sg * 0.10, 0, 1.47), 0.060, 0.062), (V(sg * 0.17, 0, 1.47), 0.062, 0.064)], segs=20)
         mb = piece(f'p_{s}UpperArm', f'{s}UpperArm')
         loft(mb, M['feldgrau'], [(V(sg * 0.17, 0, 1.47), 0.064, 0.066), (V(sg * 0.30, 0, 1.47), 0.052, 0.054),
-                                  (V(sg * 0.45, 0, 1.47), 0.046, 0.048)], segs=8)
+                                  (V(sg * 0.45, 0, 1.47), 0.046, 0.048)], segs=20)
         mb = piece(f'p_{s}LowerArm', f'{s}LowerArm')
         loft(mb, M['feldgrau'], [(V(sg * 0.43, 0, 1.47), 0.050, 0.050), (V(sg * 0.56, 0, 1.47), 0.044, 0.045),
-                                  (V(sg * 0.69, 0, 1.47), 0.039, 0.040)], segs=8)
+                                  (V(sg * 0.69, 0, 1.47), 0.039, 0.040)], segs=20)
         # Swedish cuff with button
-        loft(mb, M['feldgrau'], [(V(sg * 0.665, 0, 1.47), 0.044, 0.045), (V(sg * 0.705, 0, 1.47), 0.045, 0.046)], segs=8)
+        loft(mb, M['feldgrau'], [(V(sg * 0.665, 0, 1.47), 0.044, 0.045), (V(sg * 0.705, 0, 1.47), 0.045, 0.046)], segs=20)
         mb = piece(f'p_{s}Hand', f'{s}Hand')
         box(mb, M['skin'], (sg * 0.77, 0.005, 1.465), (0.095, 0.034, 0.080))
         box(mb, M['skin'], (sg * 0.76, 0.05, 1.455), (0.060, 0.022, 0.026), rot=(0, 0, -sg * 25))   # thumb
@@ -232,10 +232,10 @@ def build_body(M, col):
         # legs: breeches -> boots
         mb = piece(f'p_{s}UpperLeg', f'{s}UpperLeg')
         x = sg * 0.09
-        loft(mb, M['feldgrau'], [(V(x, 0, 0.93), 0.100, 0.100), (V(x, 0, 0.72), 0.090, 0.088), (V(x, 0, 0.50), 0.070, 0.072)], segs=8)
+        loft(mb, M['feldgrau'], [(V(x, 0, 0.93), 0.100, 0.100), (V(x, 0, 0.72), 0.090, 0.088), (V(x, 0, 0.50), 0.070, 0.072)], segs=20)
         mb = piece(f'p_{s}LowerLeg', f'{s}LowerLeg')
         loft(mb, M['feldgrau'], [(V(x, 0, 0.52), 0.068, 0.070), (V(x, 0, 0.40), 0.062, 0.062)], segs=8, caps=False)
-        loft(mb, M['boots'], [(V(x, 0, 0.40), 0.066, 0.066), (V(x, 0, 0.22), 0.064, 0.064), (V(x, 0, 0.09), 0.066, 0.066)], segs=8)
+        loft(mb, M['boots'], [(V(x, 0, 0.40), 0.066, 0.066), (V(x, 0, 0.22), 0.064, 0.064), (V(x, 0, 0.09), 0.066, 0.066)], segs=20)
         mb = piece(f'p_{s}Foot', f'{s}Foot')
         box(mb, M['boots'], (x, 0.065, 0.045), (0.095, 0.225, 0.075))                              # boot upper/foot
         box(mb, M['boots'], (x, 0.19, 0.030), (0.088, 0.075, 0.055))                               # toe cap
@@ -243,6 +243,47 @@ def build_body(M, col):
         box(mb, M['leather'], (x, -0.02, 0.028), (0.090, 0.05, 0.030))                             # heel block
         for k in range(3):   # hobnails
             box(mb, M['metal'], (x + (k - 1) * 0.028, 0.17, 0.0), (0.012, 0.012, 0.010))
+    # ---- extra detail (all rigid on their bones)
+    mb = piece('d_chest', 'Chest')
+    for k in range(6):                                   # tunic button row (concealed placket w/ pebbled buttons)
+        cyl(mb, M['metal'], V(0, 0.178 - 0.012 * (k > 2), 1.44 - 0.055 * k), V(0, 0.186 - 0.012 * (k > 2), 1.44 - 0.055 * k), 0.011, 0.011, 8)
+    for sg in (-1, 1):
+        box(mb, M['feldgrau'], (sg * 0.075, 0.176, 1.28), (0.085, 0.030, 0.095))            # breast pocket flap (skirt pocket)
+        box(mb, M['leather'], (sg * 0.075, 0.192, 1.325), (0.075, 0.006, 0.018))
+        cyl(mb, M['metal'], V(sg * 0.075, 0.196, 1.31), V(sg * 0.075, 0.203, 1.31), 0.008, 0.008, 8)
+        box(mb, M['feldgrau'], (sg * 0.100, 0.0, 1.505), (0.075, 0.150, 0.014), rot=(0, 0, sg * -10))   # shoulder strap (Schulterklappe)
+        cyl(mb, M['brass'], V(sg * 0.095, 0.045, 1.514), V(sg * 0.095, 0.045, 1.524), 0.009, 0.009, 8)  # strap button
+    for k in range(4):
+        box(mb, M['feldgrau'], (0.0, -0.186, 1.30 + 0.05 * k), (0.12, 0.008, 0.010))        # back seam / yoke stitching
+    mb = piece('d_hips', 'Hips')
+    for sg in (-1, 1):
+        box(mb, M['feldgrau'], (sg * 0.125, 0.150, 0.86), (0.085, 0.028, 0.100))            # skirt pocket
+        box(mb, M['feldgrau'], (sg * 0.125, 0.168, 0.905), (0.088, 0.010, 0.026))           # pocket flap
+        cyl(mb, M['metal'], V(sg * 0.125, 0.172, 0.89), V(sg * 0.125, 0.180, 0.89), 0.008, 0.008, 8)
+    for k in range(3):
+        cyl(mb, M['metal'], V(0, 0.170 - 0.004 * k, 1.00 - 0.05 * k), V(0, 0.178 - 0.004 * k, 1.00 - 0.05 * k), 0.010, 0.010, 8)
+    for s, sg in (('Left', -1), ('Right', 1)):
+        mb = piece(f'd_{s}Arm', f'{s}LowerArm')
+        for k in range(2):                                 # cuff buttons
+            cyl(mb, M['metal'], V(sg * (0.685 + k * 0.012), 0.044, 1.47), V(sg * (0.685 + k * 0.012), 0.052, 1.47), 0.007, 0.007, 6)
+        mb = piece(f'd_{s}Hand', f'{s}Hand')
+        for k in range(4):                                 # finger knuckle segments (second phalanx)
+            box(mb, M['skin'], (sg * 0.872, -0.013 + k * 0.0125, 1.466 - 0.012), (0.028, 0.010, 0.010), rot=(0, 0, sg * -28))
+        box(mb, M['skin'], (sg * 0.79, 0.08, 1.45), (0.034, 0.018, 0.018), rot=(0, 0, -sg * 35))   # thumb tip
+        x = sg * 0.09
+        mb = piece(f'd_{s}LowerLeg', f'{s}LowerLeg')
+        for k in range(7):                                 # boot shaft lacing + puttee-style top rings
+            z = 0.12 + 0.045 * k
+            cyl(mb, M['metal'], V(x - 0.014, 0.060, z), V(x - 0.014, 0.068, z), 0.006, 0.006, 6)
+            cyl(mb, M['metal'], V(x + 0.014, 0.060, z), V(x + 0.014, 0.068, z), 0.006, 0.006, 6)
+            box(mb, M['leather'], (x, 0.066, z), (0.034, 0.004, 0.004))
+        loft(mb, M['boots'], [(V(x, 0, 0.405), 0.072, 0.072), (V(x, 0, 0.385), 0.070, 0.070)], segs=26)     # boot top fold
+        mb = piece(f'd_{s}Foot', f'{s}Foot')
+        for k in range(3):
+            for j in range(5):
+                if j % 2 == 0:
+                    box(mb, M['metal'], (x + (j - 2) * 0.020, 0.10 + 0.055 * k, 0.0), (0.011, 0.011, 0.010))   # more hobnails
+        box(mb, M['boots'], (x, 0.12, 0.085), (0.06, 0.070, 0.012))                                       # tongue / lace plate
     return pieces
 
 
@@ -253,7 +294,7 @@ def build_head(M, col, idx):
     rb, ra = sizes[idx]
     stations = [(V(0, 0.0, 1.575), 0.040, 0.050), (V(0, 0.0, 1.605), 0.088, 0.078), (V(0, 0.0, 1.650), ra, rb),
                 (V(0, 0.0, 1.700), ra * 0.98, rb * 0.97), (V(0, -0.004, 1.745), ra * 0.72, rb * 0.72), (V(0, -0.006, 1.765), ra * 0.30, rb * 0.30)]
-    loft(mb, M['face'], stations, segs=10, caps=True)
+    loft(mb, M['face'], stations, segs=22, caps=True)
     # nose, ears, jaw
     box(mb, M['face'], (0, ra + 0.004, 1.645), (0.026, 0.034, 0.046), rot=(-12, 0, 0))
     for sg in (-1, 1):
@@ -278,7 +319,7 @@ def build_stahlhelm(M, col):
     z0 = 1.690
     st = [(V(0, 0.0, z0 - 0.025), 0.150, 0.132), (V(0, 0.0, z0 + 0.010), 0.138, 0.121), (V(0, 0.0, z0 + 0.060), 0.128, 0.112),
           (V(0, 0.0, z0 + 0.100), 0.108, 0.095), (V(0, 0.0, z0 + 0.128), 0.060, 0.052), (V(0, 0.0, z0 + 0.136), 0.020, 0.018)]
-    loft(mb, M['steel'], st, segs=12, caps=True)
+    loft(mb, M['steel'], st, segs=18, caps=True)
     # neck guard (extends down at the back) and front visor
     mb.box((0, -0.115, z0 - 0.020), (0.215, 0.060, 0.055), M['steel'], rot=(math.radians(18), 0, 0))
     mb.box((0, 0.140, z0 + 0.000), (0.200, 0.055, 0.020), M['steel'], rot=(math.radians(-14), 0, 0))
@@ -286,6 +327,10 @@ def build_stahlhelm(M, col):
         cyl(mb, M['metal'], V(sg * 0.118, 0.0, z0 + 0.040), V(sg * 0.138, 0.0, z0 + 0.040), 0.014, 0.014, 6)      # ventilation lugs
         mb.box((sg * 0.12, 0.02, z0 - 0.07), (0.012, 0.012, 0.09), M['leather'])                                 # chinstrap
     mb.box((0, 0.0, z0 - 0.095), (0.15, 0.012, 0.012), M['leather'])
+    for k in range(8):   # rim rivets + stahlhelm ventilation bosses + front plate
+        t = 2 * math.pi * k / 8
+        cyl(mb, M['metal'], V(0.130 * math.cos(t), 0.115 * math.sin(t), z0 + 0.02), V(0.136 * math.cos(t), 0.121 * math.sin(t), z0 + 0.02), 0.006, 0.006, 6)
+    cyl(mb, M['brass'], V(0, 0.108, z0 + 0.075), V(0, 0.118, z0 + 0.075), 0.012, 0.012, 8)
     return mb.build(col)
 
 
