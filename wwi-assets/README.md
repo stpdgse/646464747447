@@ -89,3 +89,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `Britain/Tanks/WhippetMkA/` — Medium Mark A Whippet (animated tracks, 4 MGs, hatch/door, FBX)
 - `Britain/Aircraft/SopwithPup/` — Sopwith Pup (full cockpit, animated controls, FBX)
 - `France/Tanks/RenaultFT/` — Renault FT (rotating turret, 37 mm, animated tracks, FBX)
+- `Germany/Tanks/A7V/` — A7V Sturmpanzerwagen (57 mm, 6 MGs, animated tracks, FBX)
