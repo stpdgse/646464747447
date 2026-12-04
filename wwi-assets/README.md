@@ -24,6 +24,7 @@ tools/commons_photos.py     patient Wikimedia Commons downloader (private refere
 Germany/Aircraft/FokkerDVII/  fighter: SPEC.md, build script, export/ (FBX, textures, previews)
 Germany/Soldiers/Rifleman/    modular Humanoid-rig infantryman, 14 clips, two-handed IK rifle handling
 Germany/Weapons/Gewehr98/     rifle with animated bolt (geometry module shared with the rifleman rig)
+Britain/Soldiers/Rifleman/    British infantryman (Brodie helmet, P08 webbing), same rig and 14 clips; Britain/Weapons/SMLE rifle
 Britain/Tanks/MarkIV/         male + female, 89 animated plates per track side, hatches, guns, sponsons
 Environment/Airfield/         Bessonneau hangar with interior + animated doors, windsock, drums, cans, chocks
 Environment/Trench/           modular 4 x 4 m trench tiles, sandbag walls, wire, crater, ladder, crates
