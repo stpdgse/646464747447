@@ -22,6 +22,7 @@ tools/fetch_text.js         Playwright page-text scraper for spec research
 tools/fetch_images.js       Playwright image downloader (private reference only)
 tools/commons_photos.py     patient Wikimedia Commons downloader (private reference only)
 Germany/Aircraft/FokkerDVII/  fighter: SPEC.md, build script, export/ (FBX, textures, previews)
+Britain/Aircraft/SopwithCamel/  fighter (F.1): SPEC.md, build script, export/ (FBX, textures, previews)
 Germany/Soldiers/Rifleman/    modular Humanoid-rig infantryman, 14 clips, two-handed IK rifle handling
 Germany/Weapons/Gewehr98/     rifle with animated bolt (geometry module shared with the rifleman rig)
 Britain/Soldiers/Rifleman/    British infantryman (Brodie helmet, P08 webbing), same rig and 14 clips; Britain/Weapons/SMLE rifle

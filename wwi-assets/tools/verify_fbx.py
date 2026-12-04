@@ -65,7 +65,7 @@ def centre(ob):
 if arms:
     arm = arms[0]
     watch = ['Throttle_Lever', 'Wheel_R', 'Aileron_L', 'Aileron_R', 'Elevator_L', 'Elevator_R', 'Rudder', 'Control_Stick', 'Wheel_L', 'Propeller',
-             'Tail_Skid', 'Fuselage']
+             'Tail_Skid', 'Fuselage', 'Aileron_UL', 'Aileron_LL', 'Aileron_UR', 'Aileron_LR']
     watch = [w for w in watch if w in bpy.data.objects]
     base = {}
     arm.animation_data_create()
