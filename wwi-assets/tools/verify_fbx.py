@@ -65,7 +65,8 @@ def centre(ob):
 if arms:
     arm = arms[0]
     watch = ['Throttle_Lever', 'Wheel_R', 'Aileron_L', 'Aileron_R', 'Elevator_L', 'Elevator_R', 'Rudder', 'Control_Stick', 'Wheel_L', 'Propeller',
-             'Tail_Skid', 'Fuselage', 'Aileron_UL', 'Aileron_LL', 'Aileron_UR', 'Aileron_LR']
+             'Tail_Skid', 'Fuselage', 'Aileron_UL', 'Aileron_LL', 'Aileron_UR', 'Aileron_LR',
+             'MG08_Receiver', 'MG08_CockingLever', 'MG08_Cradle', 'MG08_Leg_L', 'MG08_TraverseHead']
     watch = [w for w in watch if w in bpy.data.objects]
     base = {}
     arm.animation_data_create()
@@ -82,7 +83,7 @@ if arms:
         bpy.context.view_layer.update()
     print('MOVEMENT PROOF (world-space centre shift in metres, neutral -> mid clip):')
     for clip in ('Control_Roll_Left', 'Control_Pitch_Up', 'Control_Yaw_Left', 'Throttle_Sweep', 'Gear_Compress',
-                 'Prop_Spin', 'Wheels_Roll'):
+                 'Prop_Spin', 'Wheels_Roll', 'Cocking', 'Legs_Fold', 'Elevate_Up', 'Traverse_Left', 'Fire_Cycle'):
         full = next((n for n in bpy.data.actions.keys() if n.endswith('|' + clip) or n == clip), None)
         if full is None:
             continue
