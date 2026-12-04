@@ -261,21 +261,26 @@ class MeshBuilder:
         if closed_ring:
             bmesh.ops.recalc_face_normals(bm, faces=faces)
         if double_sided:
-            back = []
-            for f in list(faces):
-                try:
-                    back.append(bm.faces.new(list(reversed(f.verts))))
-                except ValueError:
-                    pass
-            faces += back
+            faces += self._back_faces(faces)
         self._uv_planar_world(faces, uvscale)
         return self._finish(faces, mat, uvscale, None, flat)
+
+    def _back_faces(self, faces):
+        """Reversed copies of faces on duplicated vertices (BMesh refuses a second face on the same verts)."""
+        out = []
+        for f in list(faces):
+            nv = [self.bm.verts.new(v.co) for v in reversed(f.verts)]
+            try:
+                out.append(self.bm.faces.new(nv))
+            except ValueError:
+                pass
+        return out
 
     def quad(self, p0, p1, p2, p3, mat, uvscale=1.0, flat=True, double_sided=False):
         v = [self.bm.verts.new(p) for p in (p0, p1, p2, p3)]
         faces = [self.bm.faces.new(v)]
         if double_sided:
-            faces.append(self.bm.faces.new(list(reversed(v))))
+            faces += self._back_faces(faces)
         self._uv_planar_world(faces, uvscale)
         return self._finish(faces, mat, uvscale, None, flat)
 
@@ -463,7 +468,7 @@ def export_fbx(path, objects, with_anim=False, bake_anim=True):
         mesh_smooth_type='FACE',
         use_custom_props=True,
         colors_type='SRGB',
-        path_mode='COPY',
+        path_mode='STRIP',
         embed_textures=False,
         bake_anim=with_anim,
         bake_anim_use_all_actions=with_anim,
