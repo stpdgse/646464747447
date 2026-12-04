@@ -92,3 +92,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `Germany/Tanks/A7V/` — A7V Sturmpanzerwagen (57 mm, 6 MGs, animated tracks, FBX)
 - `Germany/Aircraft/AlbatrosDV/` — Albatros D.V (D.VII-derived approximation, see SPEC)
 - `France/Weapons/Chauchat/` — Chauchat CSRG M1915 (long-recoil, mag/bipod clips, FBX)
+- `Britain/Aircraft/HandleyPageO400/` — Handley Page O/400 heavy bomber (props, controls, bomb bay + drop clips, FBX)
