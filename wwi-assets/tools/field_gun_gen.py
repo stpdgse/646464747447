@@ -52,7 +52,13 @@ def build(P, out_dir, preview=False):
     mb.cylinder((-P['track'] / 2 + 0.05, 0, AZ), (P['track'] / 2 - 0.05, 0, AZ), 0.035, 0.035, M['steel'], segs=10)
     mb.box((0, -0.05, AZ + 0.02), (0.30, 0.50, 0.12), M['paint'])                          # axle bed
     tl = P['trail']
-    mb.cylinder((0, -0.15, AZ - 0.02), (0, -tl, 0.18), 0.075, 0.050, M['paint'], segs=8)     # pole trail
+    if P.get('box_trail'):                                                                   # single box-section trail (e.g. French 75)
+        s0, s1 = V(0, -0.15, AZ - 0.02), V(0, -tl, 0.18)
+        mid = (s0 + s1) / 2; ln = (s1 - s0).length; ang = math.atan2(s1.z - s0.z, s1.y - s0.y)
+        mb.box(tuple(mid), (0.18, ln, 0.16), M['paint'], rot=(ang, 0, 0), taper=(0.7, 1.0))
+        mb.box(tuple(mid + V(0, 0.2, 0.09)), (0.12, ln * 0.5, 0.03), M['steel'], rot=(ang, 0, 0))
+    else:
+        mb.cylinder((0, -0.15, AZ - 0.02), (0, -tl, 0.18), 0.075, 0.050, M['paint'], segs=8)     # pole trail
     mb.box((0, -tl, 0.10), (0.34, 0.12, 0.20), M['steel'], rot=(RAD(-20), 0, 0))              # spade
     mb.cylinder((0, -tl - 0.02, 0.22), (0, -tl - 0.14, 0.26), 0.030, 0.026, M['steel'], segs=8)   # lunette eye
     for sg in (-1, 1):

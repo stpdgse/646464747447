@@ -91,3 +91,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `Germany/Aircraft/AlbatrosDV/` — Albatros D.V (D.VII-derived approximation, see SPEC)
 - `France/Weapons/Chauchat/` — Chauchat CSRG M1915 (long-recoil, mag/bipod clips, FBX)
 - `Britain/Aircraft/HandleyPageO400/` — Handley Page O/400 heavy bomber (props, controls, bomb bay + drop clips, FBX)
+- `France/Artillery/Canon75M1897/` — Canon de 75 mle 1897 (box trail, recoil/elevation/traverse clips)
