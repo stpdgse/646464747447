@@ -43,6 +43,7 @@ Britain/Naval/HMSDreadnought  HMS Dreadnought battleship: SPEC.md, build script,
 Environment/Nature  trees, shattered trunks, hedge, fence, boulders, cratered ground tile: SPEC.md, build script, export/
 Germany/Buildings/ConcreteBunker  Enterable concrete MG bunker: SPEC.md, build script, export/
 Britain/Vehicles/RollsRoyceArmouredCar  Rolls-Royce armoured car (1914): SPEC.md, build script (tools/wheeled_gen.py), export/
+Germany/Weapons/LugerP08, Britain/Weapons/WebleyMkVI  sidearms (tools/pistol_gen.py): SPEC.md, build scripts, export/
 France/Soldiers/Rifleman/  French poilu (Adrian helmet, Lebel): SPEC.md, build script, export/
 France/Weapons/Lebel/  Lebel Mle 1886/93: SPEC.md, shared module, build, export/
 Germany/Artillery/FK96nA, Britain/Artillery/QF18pdr  field guns (tools/field_gun_gen.py): SPEC.md, build, export
