@@ -25,7 +25,7 @@ def _ring(c, ra, rb, segs, up=V(0, 0, 1)):
     return pts
 
 
-def _stock(mb, mat, stations, segs=8):
+def _stock(mb, mat, stations, segs=14):
     mb.tube_ring_frame([_ring((0, y, z), ra, rb, segs) for (y, z, ra, rb) in stations], mat, flat=False)
 
 
@@ -39,8 +39,8 @@ def build_stock(M, col, off=V(0, 0, 0)):
     mb.box((0, -0.376, -0.020), (0.040, 0.012, 0.136), M['steel'])                 # butt plate
     mb.box((0, -0.372, -0.060), (0.030, 0.014, 0.020), M['steel'])                 # toe plate
     for yy in (0.200, 0.450):                                                       # lower / upper band
-        mb.cylinder((0, yy - 0.012, -0.010), (0, yy + 0.012, -0.010), 0.030, 0.030, M['steel'], segs=10, flat=False)
-    mb.cylinder((0, 0.600, 0.002), (0, 0.640, 0.002), 0.028, 0.024, M['steel'], segs=10, flat=False)   # nose cap
+        mb.cylinder((0, yy - 0.012, -0.010), (0, yy + 0.012, -0.010), 0.030, 0.030, M['steel'], segs=16, flat=False)
+    mb.cylinder((0, 0.600, 0.002), (0, 0.640, 0.002), 0.028, 0.024, M['steel'], segs=16, flat=False)   # nose cap
     mb.box((0, 0.632, -0.026), (0.016, 0.040, 0.014), M['steel'])                  # bayonet lug
     mb.box((0.026, 0.12, -0.040), (0.006, 0.02, 0.020), M['steel'])                # side sling slot / swivel
     mb.cylinder((0, -0.018, -0.080), (0, -0.018, -0.056), 0.008, 0.008, M['steel'], segs=6)   # swivel
@@ -50,12 +50,12 @@ def build_stock(M, col, off=V(0, 0, 0)):
 def build_metal(M, col):
     mb = L.MeshBuilder('Gew98_Barrel_Receiver')
     # barrel (tapered) + muzzle + hooded front sight
-    mb.cylinder((0, 0.075, 0.022), (0, 0.875, 0.022), 0.0118, 0.0098, M['steel'], segs=10, flat=False)
-    mb.cylinder((0, 0.850, 0.022), (0, 0.875, 0.022), 0.0125, 0.0125, M['steel'], segs=10, flat=False)   # muzzle crown
+    mb.cylinder((0, 0.075, 0.022), (0, 0.875, 0.022), 0.0118, 0.0098, M['steel'], segs=16, flat=False)
+    mb.cylinder((0, 0.850, 0.022), (0, 0.875, 0.022), 0.0125, 0.0125, M['steel'], segs=16, flat=False)   # muzzle crown
     mb.cylinder((0, 0.820, 0.034), (0, 0.868, 0.034), 0.0155, 0.0155, M['steel'], segs=8, flat=False)    # sight hood
     mb.box((0, 0.846, 0.045), (0.004, 0.006, 0.020), M['steel'])                                         # blade
     # receiver ring + body
-    mb.cylinder((0, -0.040, 0.022), (0, 0.105, 0.022), 0.0185, 0.0170, M['steel'], segs=12, flat=False)
+    mb.cylinder((0, -0.040, 0.022), (0, 0.105, 0.022), 0.0185, 0.0170, M['steel'], segs=18, flat=False)
     mb.box((0, -0.045, 0.002), (0.030, 0.110, 0.038), M['steel'])                                         # receiver bridge
     # magazine box under the receiver
     mb.box((0, 0.018, -0.082), (0.030, 0.092, 0.058), M['steel'])
@@ -72,7 +72,7 @@ def build_metal(M, col):
     # cleaning rod under the barrel
     mb.cylinder((0, 0.120, -0.036), (0, 0.600, -0.030), 0.0045, 0.0045, M['steel'], segs=5, flat=False)
     # rear receiver tang / safety wing housing
-    mb.cylinder((0, -0.150, 0.022), (0, -0.108, 0.022), 0.014, 0.016, M['steel'], segs=10, flat=False)
+    mb.cylinder((0, -0.150, 0.022), (0, -0.108, 0.022), 0.014, 0.016, M['steel'], segs=16, flat=False)
     mb.box((0, -0.138, 0.044), (0.040, 0.012, 0.008), M['steel'], rot=(0, 0, math.radians(18)))           # safety wing
     return mb.build(col)
 
