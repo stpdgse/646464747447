@@ -39,6 +39,7 @@ Britain/Naval/VClassDestroyer  Admiralty V-class destroyer: SPEC.md, build scrip
 France/Buildings/RuinedFarmhouse  Enterable ruined farmhouse: SPEC.md, build script, export/
 Britain/Weapons/Stokes3in  Stokes 3-inch mortar: SPEC.md, build script, export/
 Germany/Aircraft/FokkerDrI  Fokker Dr.I triplane: SPEC.md, build script, export/
+Britain/Naval/HMSDreadnought  HMS Dreadnought battleship: SPEC.md, build script, export/
 France/Soldiers/Rifleman/  French poilu (Adrian helmet, Lebel): SPEC.md, build script, export/
 France/Weapons/Lebel/  Lebel Mle 1886/93: SPEC.md, shared module, build, export/
 Germany/Artillery/FK96nA, Britain/Artillery/QF18pdr  field guns (tools/field_gun_gen.py): SPEC.md, build, export
