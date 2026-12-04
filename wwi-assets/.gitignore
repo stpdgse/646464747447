@@ -1,0 +1,6 @@
+# private working reference material (photos / scraped pages) - never committed
+**/reference/
+# build logs
+*.log
+__pycache__/
+*.fbm/
