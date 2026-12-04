@@ -91,3 +91,4 @@ non-rest channels, e.g. the prone hip pitch). Use Unity Avatar Masks / layers to
 - `France/Tanks/RenaultFT/` — Renault FT (rotating turret, 37 mm, animated tracks, FBX)
 - `Germany/Tanks/A7V/` — A7V Sturmpanzerwagen (57 mm, 6 MGs, animated tracks, FBX)
 - `Germany/Aircraft/AlbatrosDV/` — Albatros D.V (D.VII-derived approximation, see SPEC)
+- `France/Weapons/Chauchat/` — Chauchat CSRG M1915 (long-recoil, mag/bipod clips, FBX)
