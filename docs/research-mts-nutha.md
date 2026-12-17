@@ -189,3 +189,9 @@ Tavily `include_images` + `include_image_descriptions` works (it is NOT Google I
 
 ## IRL flavour for the full weekend (from ost-moped's videos)
 Arrive Friday -> park/pitch caravan or tent -> **registration -> technical inspection** -> training laps -> evening party with a live band at the Rennstall (late nights until ~03:30 are real) -> Saturday briefing -> heats -> final -> awards -> party. Mid-weekend repairs in the paddock are normal (welding, ignition setting, sprocket swaps, carb cleaning). Weight and starts decide a lot: "it's a kind of acceleration race"; the fastest starter often wins. Bad starts are common; **pushing the bike to the finish if it dies** is accepted.
+
+---
+# Correction (user, Update 4 follow-up)
+- The carb is **NKJ** (typo "NRJ"). Stock NKJ 122-4 is 12 mm; the user said 14 mm, so Rennate likely has a **14 mm NKJ variant** (still unconfirmed in the video; verify bore when sourcing parts data).
+- **ZT-Tuning exhaust belongs to a different SR2 the user owned, NOT Rennate.** Rennate's exhaust = the **custom welded chimney stack with a hollow-drilled dummy muffler** (video, Sep 2025).
+- Rennate start spec (game): original SR2 engine/cylinder (class rule), NKJ ~14 mm carb, custom stack exhaust, re-set ignition timing, short gearing (11T front / large rear), start number 48.
