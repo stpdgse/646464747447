@@ -79,7 +79,7 @@ Location: Nuthasche Mühle, **~51.9609 N, 12.0194 E**, directly SW of the mill/R
 - Outer dimensions about **135 m x 62 m** (measured, +/- 5 m). Surface width roughly **8-10 m** (wider in the turns). Lap length on the outer line about **300-320 m** (not a literal 402 m "quarter mile").
 - A **dividing strip / cross-track** splits the infield in two: the inner right loop is a smaller oval (est. ~200 m lap), the big outer loop is the full oval. Probably the two layouts used for different events/classes. NOT yet verified - needs drone footage.
 - Neighbours: tree line / old trees N and E, farm/mill buildings NE, a dirt road SE, fields (rapeseed in the image) beyond.
-- Files: `docs/reference/muehlenring-satellite-esri-planning-only.png` (reference ONLY - Esri imagery must not ship in the game), `docs/reference/muehlenring-track-schematic.svg` (own schematic).
+- Files: media/images/satellite/muehlenring-oval-z19-esri.png (git-ignored) (reference ONLY - Esri imagery must not ship in the game), `reference/track-schematic.svg` (own schematic).
 - Open: banking (looks flat), corner radii, exact chicane position, grandstand/pit locations, start/finish line.
 
 ## ost-moped.de (the YouTube/shop team)
@@ -260,4 +260,8 @@ Leg actions: rear brake (back-pedal), kick-start stomp, putting feet down at the
 
 ---
 # Update 6 - Question rounds complete
-All answers from the 12-round Q&A are consolidated in **`docs/PLAN.md`** (master plan v1). Corrections vs earlier notes: the player's bike is an **own copy of Rennate with the ZT-Tuning sport exhaust and a ~14 mm NKJ carb** (the stock custom stack exhaust is NOT used); the user's VR target is **72 Hz** (lower if not too bad); the GTX 1660 dev machine should run the game at low settings; all in-game text/speech is **German**; all 3D models are made by us in Blender; moped sounds come from the user's S51 pack. Race format chosen: ~8 riders per heat, 5 laps. Open research items are listed in PLAN.md section 10.
+All answers from the 12-round Q&A are consolidated in **`plan/PLAN.md`** (master plan v1). Corrections vs earlier notes: the player's bike is an **own copy of Rennate with the ZT-Tuning sport exhaust and a ~14 mm NKJ carb** (the stock custom stack exhaust is NOT used); the user's VR target is **72 Hz** (lower if not too bad); the GTX 1660 dev machine should run the game at low settings; all in-game text/speech is **German**; all 3D models are made by us in Blender; moped sounds come from the user's S51 pack. Race format chosen: ~8 riders per heat, 5 laps. Open research items are listed in PLAN.md section 10.
+
+---
+# Folder consolidation (2026-12-17)
+Everything now lives in `mts-nutha/` (plan, research, schematic, tools). Third-party media (photos, satellite imagery, PDFs, source texts, transcripts) sits in `mts-nutha/media/` which is **git-ignored because the repo is public** (copyright); re-create it with `python tools/fetch_assets.py` or from the zip bundle. The Esri satellite image that was committed earlier was removed from the current tree (it remains in older commits of PR #25).

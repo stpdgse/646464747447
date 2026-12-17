@@ -1,6 +1,6 @@
 # MTS Nutha Simulator - Master Plan (v1)
 
-Status: planning. Research details live in `docs/research-mts-nutha.md`. The Unity project will live on the user's PC (separate session). This cloud session does planning, research, and Blender modeling.
+Status: planning. Research details live in `research/research-notes.md`. The Unity project will live on the user's PC (separate session). This cloud session does planning, research, and Blender modeling.
 
 All **in-game text and speech is German** (user decision). Documentation is English.
 
