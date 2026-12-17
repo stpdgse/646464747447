@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Satanillion — My Summer Car Quiz</title>
+<meta name="claude:search" content="Satanillion is a My Summer Car trivia quiz with over a hundred questions in four difficulty tiers: Easy, Normal, Hard and Impossible. Most questions need a typed answer (with forgiving spelling), others are multiple choice or true/false. Pick a tier, a mixed ramp or a three-lives survival run, and see your rank at the end. Dark, rusty Finnish-garage look; similar to a trivia game or pub quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0b09; --bg2:#170f0c; --panel:#1d1511; --panel2:#261b16; --line:#3a2a22;
+  --text:#f3e8dc; --muted:#a39384; --accent:#e8541e; --accent2:#f4b02c;
+  --good:#5cb85c; --bad:#e0483f;
+  --easy:#5cb85c; --normal:#f4b02c; --hard:#ee6a2a; --impossible:#c23bff;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(1000px 500px at 50% -150px,rgba(232,84,30,.22),transparent 70%),
+  repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 2px,transparent 2px 8px),var(--bg)}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+h1,h2,h3,.display{font-family:Oswald,Impact,system-ui,sans-serif;letter-spacing:.02em;margin:0}
+header.top{display:flex;align-items:center;gap:12px;padding:6px 0 18px;cursor:pointer}
+.logo{width:54px;height:54px;flex:none}
+.brand h1{font-size:34px;line-height:1;text-transform:uppercase;background:linear-gradient(180deg,#ffb14a,#e8541e 60%,#a62b0c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.sectionlabel{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-size:13px;margin:22px 2px 10px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.mode{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 13px;cursor:pointer;transition:.15s;overflow:hidden}
+.mode:hover{border-color:#5a4033;transform:translateY(-1px)}
+.mode.sel{border-color:var(--c,var(--accent));box-shadow:0 0 0 1px var(--c,var(--accent)),0 8px 28px -12px var(--c,var(--accent))}
+.mode::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+.mode .nm{font-family:Oswald,sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.03em;color:var(--c,var(--text))}
+.mode .ds{font-size:13px;color:var(--muted);margin:3px 0 8px;min-height:36px}
+.mode .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.mode .meta b{color:var(--text);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 15px;cursor:pointer;font-weight:600;font-size:14px}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.lbl{font-size:13px;color:var(--muted);margin-right:8px}
+.toggle{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-size:14px}
+.toggle .sw{width:40px;height:23px;border-radius:99px;background:#3b2c24;position:relative;transition:.15s;flex:none}
+.toggle .sw::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#bfae9f;transition:.15s}
+.toggle.on .sw{background:var(--accent)}
+.toggle.on .sw::after{left:20px;background:#fff}
+.btn{border:0;border-radius:12px;padding:13px 22px;font-weight:700;cursor:pointer;font-size:16px;transition:.12s;font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.btn.primary{background:linear-gradient(180deg,#f06a2c,#d4440f);color:#fff;box-shadow:0 8px 24px -10px #e8541e}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:#6a4d3d;background:rgba(255,255,255,.03)}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.startrow{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.statline{font-size:13px;color:var(--muted)}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.hud .grow{flex:1}
+.hud .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:600;white-space:nowrap}
+.hud .pill b{color:var(--accent2)}
+.bar{height:6px;background:#2a1e18;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s}
+.bar.timer>i{transition:width .1s linear;background:linear-gradient(90deg,#e0483f,#f4b02c)}
+.tags{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.d{color:#fff;border:0;background:var(--c)}
+.q{font-size:22px;line-height:1.35;font-weight:600;margin:4px 0 18px}
+.kind{font-size:12px;color:var(--muted);margin-bottom:6px}
+.ans{display:flex;gap:10px}
+.ans input{flex:1;min-width:0;background:#120c09;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:18px;outline:none}
+.ans input:focus{border-color:var(--accent)}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;background:#120c09;border:2px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;font-size:17px;transition:.12s}
+.choice:hover:not(:disabled){border-color:#7a5642;background:#1a110d}
+.choice .k{flex:none;width:28px;height:28px;border-radius:8px;background:#2a1e18;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.choice.right{border-color:var(--good);background:rgba(92,184,92,.13)}
+.choice.right .k{background:var(--good);color:#fff}
+.choice.wrong{border-color:var(--bad);background:rgba(224,72,63,.13)}
+.choice.wrong .k{background:var(--bad);color:#fff}
+.choice.gone{opacity:.25;text-decoration:line-through}
+.choice:disabled{cursor:default}
+.tf{grid-template-columns:1fr 1fr}
+.tools{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.hint{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--accent2);font-size:18px}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#120c09}
+.fb.ok{border-color:var(--good)}
+.fb.no{border-color:var(--bad)}
+.fb h3{font-size:22px;text-transform:uppercase;margin-bottom:6px}
+.fb.ok h3{color:var(--good)} .fb.no h3{color:var(--bad)}
+.fb .corr{font-size:15px;margin-bottom:6px}
+.fb .corr b{color:var(--accent2)}
+.fb .x{font-size:14px;color:#d6c8ba;line-height:1.5}
+.fb .pts{float:right;font-family:Oswald,sans-serif;font-size:22px;color:var(--accent2)}
+.fbrow{display:flex;justify-content:flex-end;margin-top:14px}
+.big{font-family:Oswald,sans-serif;font-size:64px;line-height:1;color:var(--accent2)}
+.rank{font-family:Oswald,sans-serif;font-size:28px;text-transform:uppercase;color:var(--accent);margin:8px 0 2px}
+.newrec{display:inline-block;background:var(--accent2);color:#1d1511;font-weight:800;border-radius:99px;padding:3px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-left:10px;vertical-align:middle}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#120c09;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-family:Oswald,sans-serif;font-size:26px}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.brk{display:grid;gap:8px;margin:6px 0 4px}
+.brk .r{display:grid;grid-template-columns:92px 1fr 56px;gap:10px;align-items:center;font-size:13px}
+.brk .t{height:10px;border-radius:99px;background:#2a1e18;overflow:hidden}
+.brk .t i{display:block;height:100%;background:var(--c)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rev{display:grid;gap:10px}
+.ri{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;padding:12px 14px}
+.ri.ok{border-left-color:var(--good)}
+.ri .qq{font-weight:600;margin:4px 0 6px}
+.ri .aa{font-size:14px;color:var(--muted)}
+.ri .aa b{color:var(--text)}
+.ri .xx{font-size:13px;color:#cdbfb1;margin-top:6px}
+footer{margin-top:34px;color:var(--muted);font-size:12px;line-height:1.6;text-align:center}
+.fire{display:inline-block;animation:flick .9s infinite alternate}
+@keyframes flick{to{transform:scale(1.15) rotate(-6deg)}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (max-width:520px){
+  .q{font-size:19px}.brand h1{font-size:28px}.big{font-size:52px}
+  .grid3{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:21px}
+  .tf{grid-template-columns:1fr}
+  .brk .r{grid-template-columns:76px 1fr 50px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="hdr" data-act="home" title="Back to menu">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb14a"/><stop offset="1" stop-color="#d4440f"/></linearGradient></defs>
+      <path d="M14 14 L20 4 L25 15 Z M50 14 L44 4 L39 15 Z" fill="#e8541e"/>
+      <path d="M6 44 C6 36 10 30 18 28 L24 20 C26 18 28 17 31 17 L40 17 C43 17 45 18 47 20 L52 28 C58 29 60 34 60 40 L60 46 L6 46 Z" fill="url(#g)"/>
+      <path d="M25 27 L28 21 L38 21 L42 27 Z" fill="#170f0c" opacity=".85"/>
+      <circle cx="19" cy="46" r="7" fill="#170f0c" stroke="#f3e8dc" stroke-width="2"/>
+      <circle cx="48" cy="46" r="7" fill="#170f0c" stroke="#f3e8dc" stroke-width="2"/>
+      <circle cx="19" cy="46" r="2.5" fill="#f3e8dc"/><circle cx="48" cy="46" r="2.5" fill="#f3e8dc"/>
+    </svg>
+    <div class="brand"><h1>Satanillion</h1><p>The My Summer Car quiz &middot; perkele edition</p></div>
+  </header>
+  <main id="app"></main>
+  <footer>
+    Fan-made quiz, not affiliated with Amistech Games. Questions are compiled from the My Summer Car fan wiki, Steam guides and Wikipedia.<br>
+    A few numbers differ between sources and game versions, so the quiz sticks to the most commonly cited figure.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   QUESTION BANK
+   T = typed text, N = typed number, M = multiple choice, F = true/false
+   For T the first answer is the one that gets displayed; the rest are accepted aliases.
+   ============================================================ */
+const Q=[];
+const add=o=>{o.id=Q.length;Q.push(o)};
+const T=(d,c,q,a,x)=>add({d,c,k:'type',q,a,x});
+const N=(d,c,q,a,x,u)=>add({d,c,k:'num',q,a,x,u:u||''});
+const M=(d,c,q,o,i,x)=>add({d,c,k:'mc',q,o,i,x});
+const F=(d,c,q,v,x)=>add({d,c,k:'tf',q,v,x});
+
+/* ---------------- EASY ---------------- */
+T('easy','Satsuma','What is the name of the car you build in My Summer Car?',['Satsuma','Satsuma AMP'],'The Satsuma AMP: a small Japanese car based on the Datsun 100A, which you assemble from a bare shell.');
+T('easy','World','In which country is the game set?',['Finland','Suomi'],'Rural Finland, in a fictional corner of the Alivieska region.');
+N('easy','World','In which year is the game set?',[1995],'It plays out in the summer of 1995.');
+T('easy','People','Who owns the village shop?',['Teimo'],'Teimo runs the shop, where you buy food, drinks, parts and more.');
+T('easy','World','What is the name of the pub that shares a building with the shop?',['Pub Nappo','Nappo'],'Pub Nappo. By player reports it is open in the evening, roughly 20:00 to 02:00.');
+T('easy','Money','What currency do you pay with?',['Markka','Finnish markka','mk','Markkaa'],'The Finnish markka, shown as "mk" in the game.');
+F('easy','Satsuma','The Satsuma starts the game fully assembled and ready to drive.',false,'You start with a bare body shell and a pile of parts that you have to bolt together yourself.');
+T('easy','People','Which resident of the area can become the player\'s girlfriend?',['Suski','Susanna','Susanna Ojanto'],'Suski, who does not return in the sequel My Winter Car.');
+T('easy','Vehicles','What is the tractor called?',['Kekmet'],'The Kekmet is parked by the woodshed and can deliver firewood and hay bales for cash.');
+T('easy','Vehicles','What is the small moped you can ride from the very start called?',['Jonnez ES','Jonnez','Jonnez E S'],'The Jonnez ES, available right from the beginning of the game.');
+T('easy','World','Where have the player\'s parents gone on holiday?',['Tenerife'],'The 19-year-old player lives alone while his parents are away in Tenerife.');
+N('easy','Survival','How many need bars do you have to keep an eye on?',[6],'Hunger, thirst, fatigue, urine, stress and dirtiness.');
+M('easy','Survival','Which of these is NOT one of the player\'s needs?',['Hunger','Thirst','Boredom','Dirtiness'],2,'The six needs are hunger, thirst, fatigue, urine, stress and dirtiness. There is no boredom bar.');
+T('easy','People','What is the name of the man who inspects your car and hands out license plates?',['Lindell'],'Lindell, at the inspection shop.');
+T('easy','Dev','Which studio made My Summer Car?',['Amistech Games','Amistech'],'Amistech Games, a tiny Finnish team around Johannes and Kaarina Rojola.');
+N('easy','Satsuma','How many cylinders does the Satsuma\'s engine have?',[4],'A small inline four-cylinder engine of roughly 1.0 litres.');
+T('easy','Satsuma','What kind of fuel does the Satsuma run on?',['Petrol','Gasoline','Gas','Bensa','Benzine'],'Ordinary petrol, which you buy and carry in a canister or at the pump.');
+T('easy','People','Who is the regular customer who buys your homemade kilju?',['Jokke','Jouko'],'Jokke (Jouko Ollevi) hangs around the pub and buys kilju from you.');
+T('easy','Survival','What is the name of the homemade sugar-and-yeast booze you can brew?',['Kilju'],'Kilju is a Finnish home-brewed sugar wine, and it makes decent money.');
+F('easy','Survival','If your stress gets too high, you can die.',true,'The stress bar is dangerous. Swearing, smoking, sauna and winning the rally bring it down.');
+T('easy','Dev','What is the name of the sequel that was released in early access in late December 2025?',['My Winter Car','Winter Car'],'My Winter Car, by the same developer.');
+T('easy','Satsuma','Which real car is the Satsuma based on?',['Datsun 100A','Datsun','Nissan Cherry','Cherry'],'The Datsun 100A, also sold as the Nissan Cherry E10.');
+F('easy','Survival','Peeing inside your parents\' house leaves permanent puddles.',true,'So go outside. The neighbours are far away.');
+M('easy','Vehicles','Which of these is NOT something you can drive?',['Kekmet','Gifu','Jonnez ES','Nappo'],3,'Nappo is the pub. The Kekmet is a tractor, the Gifu is a truck and the Jonnez ES is a moped.');
+T('easy','Places','What kind of business does Fleetari run?',['Repair shop','Car repair shop','Garage','Car repair','Workshop','Mechanic'],'The Fleetari Repair Shop, where you also set your gear ratios and drop off rims for tyres.');
+T('easy','Mechanics','Which engine part turns the engine over when you turn the key?',['Starter motor','Starter','Starter engine'],'The starter motor cranks the engine.');
+T('easy','Mechanics','Which part keeps the battery charged while the engine runs?',['Alternator','Generator','Dynamo'],'The alternator.');
+T('easy','Survival','What do you do to bring your fatigue bar down?',['Sleep','Sleeping','Sleep in bed','Go to bed','Sleep in a bed','Nap'],'Sleep in your bed.');
+T('easy','Survival','What cleans your dirtiness bar?',['Shower','Taking a shower','Take a shower','Showering','Wash','Sauna'],'You get dirty from working on the car, so wash up in the shower.');
+T('easy','World','What weekly event can you enter with your registered Satsuma to win a trophy and prize money?',['Rally','The rally','Rallye','Rally race'],'The weekly rally. You need a passed inspection and registered plates to enter.');
+F('easy','World','Teimo\'s shop is in the village of Peräjärvi.',true,'Along with the inspection shop and the school.');
+
+/* ---------------- NORMAL ---------------- */
+T('normal','Satsuma','The Satsuma\'s full model name ends in three letters. What are they?',['AMP','Satsuma AMP'],'Satsuma AMP. The GT is a tuned package of upgrades.');
+N('normal','Mechanics','How many spark plugs does the Satsuma engine have?',[4],'One per cylinder.');
+T('normal','Mechanics','Which part seals the gap between the engine block and the cylinder head?',['Head gasket','Gasket','Cylinder head gasket'],'The head gasket seals the block to the head.');
+T('normal','Mechanics','Which part converts the pistons\' up-and-down motion into rotation?',['Crankshaft','Crank','Crank shaft'],'The crankshaft, held in the block by bearings.');
+T('normal','Mechanics','Which part sends the spark to each cylinder in the right order?',['Distributor','Distributer','Ignition distributor'],'The distributor, which you also have to time.');
+T('normal','Vehicles','What is the six-wheeled septic (sewage) truck called?',['Gifu'],'The Gifu, used for septic tank pumping jobs.');
+T('normal','Vehicles','What is your uncle\'s blue van called?',['Hayosiko Pace','Hayosiko','Hayosiko van','Pace'],'The Hayosiko Pace.');
+T('normal','Vehicles','Which car does the player\'s cousin Pena drive around the dirt roads?',['Fittan'],'A drunk Pena roams in his Fittan.');
+T('normal','People','How is Pena related to the player?',['Cousin','His cousin'],'Pena Kesseli is the player\'s cousin.');
+T('normal','People','What is the name of the player\'s grandmother, whom the player calls Mummo?',['Sirkka','Mummo Sirkka'],'Sirkka, married to Valto.');
+T('normal','World','Which blackjack-like card game can you gamble on?',['Ventti','Venti'],'Ventti, a gambling game similar to blackjack.');
+M('normal','World','Where can you find a used car parts dealer on rally days?',['Outside the school in Peräjärvi','At the sauna','Behind Fleetari\'s shop','On the highway rest stop'],0,'Outside the school in Peräjärvi, on rally days and weekend hours.');
+M('normal','World','When is Pub Nappo open, according to player reports?',['08:00 – 16:00','18:00 – 00:00','20:00 – 02:00','Always open'],2,'Evenings: 20:00 to 02:00.');
+T('normal','World','Which area is the player\'s home located in?',['Kesselinperä','Kesselinpera'],'The family home is in Kesselinperä.');
+N('normal','Mechanics','How many forward gears does the Satsuma\'s manual gearbox have?',[4],'A four-speed manual, plus reverse.');
+M('normal','Survival','Which of these reduces your stress?',['Passing the car inspection','Getting a traffic ticket','Failing the inspection','Smashing the car into a tree'],0,'Passing the inspection and winning the rally lower stress. Failing it or getting a ticket raises it.');
+F('normal','Survival','You can die from fatigue.',false,'Fatigue is one of the needs you cannot die from. You will fall asleep instead.');
+T('normal','Satsuma','Which Steam achievement do you get for fitting all the Satsuma GT parts?',['Satsuma GT','GT'],'"Satsuma GT".');
+T('normal','Satsuma','Name one part of the Satsuma GT package.',['GT grille','Grille','Centre console','Center console','Steering wheel','RPM gauge','Tachometer','Rev counter'],'GT grille, centre console, steering wheel and RPM gauge.');
+T('normal','Vehicles','Which muscle car sits outside Fleetari\'s shop as a prize?',['Ferndale'],'The Ferndale, which you have to risk the Satsuma to win.');
+T('normal','Mechanics','Who sets the Satsuma\'s final drive (gear) ratio for you? Name the shop or the mechanic.',['Fleetari','Fleetari repair shop','Fleetaris','The repair shop'],'Fleetari sets the final gear ratio; the longest ratio gives the highest top speed.');
+N('normal','Dev','In which year did My Summer Car first appear on Steam in early access?',[2016],'Early access started on 24 October 2016.');
+N('normal','Dev','In which year did My Summer Car leave early access and reach version 1.0?',[2025],'Version 1.0 landed on 8 January 2025, after about eight years of early access.');
+T('normal','Dev','Which game engine is My Summer Car built in?',['Unity','Unity3D','Unity 3D'],'Unity.');
+F('normal','Satsuma','The Satsuma is front-wheel drive.',true,'Like the Datsun 100A it is based on.');
+M('normal','Money','Where does the body kit you ordered get delivered?',['Your front door','The loading bay of Teimo\'s shop','Fleetari\'s garage','The school'],1,'Orders arrive at Teimo\'s loading bay. He calls you when they are ready.');
+M('normal','Money','Which two weekly bills do you have to pay?',['Electricity and phone','Water and rent','Heating and internet','Tax and insurance'],0,'Roughly 300 mk a week in total. If you do not pay, they get cut off.');
+F('normal','Money','If you do not pay your bills, the services are cut off.',true,'Do not forget to pay them.');
+T('normal','Survival','Name one way to lower your stress.',['Smoking','Swearing','Sauna','Smoke a cigarette','Take a sauna','Cursing','Winning the rally'],'Smoking, swearing and the sauna all work. So does winning the rally.');
+N('normal','People','How old is the player character?',[19],'A 19-year-old living in his parents\' house.');
+T('normal','People','What is the name of the player\'s uncle, whose van you can borrow?',['Toivo'],'Toivo.');
+T('normal','Satsuma','What is the magazine in the garage called, which you use to order aftermarket parts?',['AMIS AUTO','AMIS-AUTO','Amis'],'AMIS-AUTO. Order by phone and Teimo calls when it is ready.');
+T('normal','Satsuma','Who phones you when your parts order is ready for pickup?',['Teimo'],'Teimo.');
+M('normal','Vehicles','What can you deliver with the Kekmet tractor?',['Firewood and hay bales','Beer and kilju','Fish and sausages','Logs and sewage'],0,'Firewood goes to the firewood guy, and hay bales to the farmer.');
+T('normal','Mechanics','What does the water pump circulate through the engine and radiator?',['Coolant','Water','Antifreeze','Cooling fluid'],'Coolant, between the engine and the radiator.');
+M('normal','Survival','Which of these raises your stress?',['Getting a traffic ticket','Taking a sauna','Winning the rally','Passing the inspection'],0,'Tickets and failed inspections add stress.');
+T('normal','Dev','The game is set in a fictional corner of which region? (It starts with A.)',['Alivieska'],'The fictional region of Alivieska.');
+
+/* ---------------- HARD ---------------- */
+T('hard','Dev','What is the online nickname of the My Summer Car developer, Johannes Rojola?',['ToplessGun','Topless Gun'],'ToplessGun programs the game.');
+T('hard','Dev','What is the first name of the artist on the team (surname Rojola)?',['Kaarina','Kaarina Rojola'],'Kaarina Rojola is the artist.');
+N('hard','Satsuma','What is the Satsuma\'s stock engine displacement in cc according to the fan wiki?',[988],'About 1.0 litres, listed as 988 cc.','cc');
+T('hard','Satsuma','What does the GT engine have two of, that the stock engine only has one? (Hint: it mixes fuel and air.)',['Carburettor','Carburetor','Carb','Carburettors','Carburetors','Carbs','Twin carburettors','Twin carburetors'],'The GT setup uses twin carburettors and roughly 70 hp.');
+T('hard','People','What is Jokke\'s full first name?',['Jouko','Jouko Ollevi','Ollevi'],'Jokke is short for Jouko, Jouko Ollevi.');
+T('hard','People','What is Pena\'s surname?',['Kesseli','Pena Kesseli'],'Pena Kesseli.');
+N('hard','Vehicles','How many wheels does the Gifu sewage truck have?',[6],'Six: it is a six-wheeled septic pumper.','wheels');
+N('impossible','Vehicles','In which year was the Ruscko model made?',[1958],'The 1958 RCO Ruscko.');
+T('hard','Vehicles','Which real car is the Ruscko based on?',['Škoda Octavia Combi','Skoda Octavia','Octavia','Octavia Combi'],'It is based on a Škoda Octavia Combi.');
+M('hard','Vehicles','Where do you find the Ruscko?',['Inside a shed near Ritoranta\'s house','In Fleetari\'s repair shop','In the pub\'s car park','Behind the sauna'],0,'Inside a shed near Ritoranta\'s house, without plates or a radio.');
+T('impossible','People','Pena was based on a real Finnish drunk driver. What was his name?',['Pentti Juola','Juola','Pentti'],'Pentti Juola.');
+T('hard','People','What is the name of the player\'s grandfather?',['Valto'],'Valto, Sirkka\'s husband.');
+N('impossible','Mechanics','How many bearings hold the Satsuma\'s crankshaft in the block?',[3],'The crankshaft is held in three places by the bearings.');
+N('hard','Money','For how many days is a passed inspection valid?',[28],'Inspections last 28 days.','days');
+N('hard','Money','How much does a first inspection at Lindell\'s cost, in markka?',[325],'325 mk.','mk');
+N('hard','Money','How much is the tax sticker you need for your windshield, in markka?',[500],'500 mk, since the 2025 update.','mk');
+N('impossible','Money','How much does the Satsuma body kit cost, in markka?',[1195],'1,195 mk.','mk');
+M('hard','Dev','On which date did the game launch in early access?',['24 October 2016','12 June 2015','1 May 2018','8 January 2025'],0,'24 October 2016.');
+M('hard','Dev','On which date did My Summer Car 1.0 release?',['24 October 2016','8 January 2025','29 December 2025','1 June 2023'],1,'8 January 2025.');
+M('hard','Dev','On which date did My Winter Car launch in early access?',['8 January 2025','29 December 2025','6 December 2024','1 January 2026'],1,'29 December 2025.');
+M('impossible','Dev','At 1.0 the game had around 77,000 Steam reviews. What share of them were positive?',['94 %','81 %','72 %','99 %'],0,'About 94 % positive.');
+M('hard','Vehicles','Which of these is NOT a vehicle in My Summer Car?',['Victra','Pölsa','Lamore','Mustang GT'],3,'Victra, Pölsa and Lamore are NPC cars. There is no Mustang GT.');
+T('hard','Satsuma','What body style does the Satsuma AMP have?',['Coupe','2-door coupe','Two-door coupe','2 door'],'A two-door compact coupe.');
+M('hard','Satsuma','Per the fan wiki, what top speed does the longest final-drive ratio allow?',['About 90 km/h','About 130 km/h','About 160 km/h','Over 200 km/h'],3,'With the longest gear ratio, over 200 km/h.');
+T('hard','Satsuma','The Datsun 100A was also sold as which Nissan model? (first word)',['Cherry','Nissan Cherry'],'The Nissan Cherry (E10).');
+M('hard','Vehicles','What is missing from the Ruscko?',['An engine','Plates and a radio','A steering wheel','All four doors'],1,'It has no license plates and no radio.');
+
+/* ---------------- IMPOSSIBLE ---------------- */
+T('impossible','Secrets','At the end of the railway tunnel there is a message in Finnish. What does it tell you to do?',['Go home and sleep','Go home','Sleep','Go home and sleep overnight','Sleep overnight'],'"You are in the tunnel. Go home and sleep overnight."');
+T('impossible','Secrets','Take a photo of the burned-down house ruins at Ventti after midnight and a ghost shows up. What does it circle around?',['Chimney','The chimney'],'The ghost circles the chimney.');
+M('impossible','Secrets','When must you take the photo of the Ventti ruins to catch the ghost?',['After midnight','At noon','During a thunderstorm','On Midsummer'],0,'After midnight.');
+T('impossible','Secrets','If you run the in-game TeleBBS outside Steam, the anti-piracy virus ends up formatting which drive?',['C: drive','C drive','C','Drive C','C:'],'The virus formats the C: drive.');
+T('impossible','Secrets','What is drawn in red ASCII art crawling across the screen during the anti-piracy virus?',['Spider','A spider','Red spider'],'A red ASCII spider.');
+T('impossible','Secrets','The sewage truck was originally going to be a different kind of truck. Which?',['Log truck','Logging truck','Timber truck'],'A log truck. The septic truck was easier to implement.');
+T('impossible','Secrets','What is the name of the rude yellow car driver, who is named after the Finnish streamer who voices him?',['Jani'],'Jani.');
+T('impossible','Secrets','On 6 December, small changes appear, like Finnish flags and lit-up ski jumps. Which holiday is it?',['Finnish Independence Day','Independence Day','Finland\'s Independence Day','Itsenäisyyspäivä','Itsenaisyyspaiva'],'Finnish Independence Day. Change your PC date to see it.');
+T('impossible','Secrets','The Satsuma\'s license plate is a reference to the Datsun 100A in which Finnish film?',['Pohjanmaa'],'The Datsun 100A in the film Pohjanmaa has the exact same plate.');
+M('impossible','Secrets','How do you remove the darkness caused by applying window tint wrap to the bedroom window?',['Wash the window','Reload the save','Pay Teimo','You cannot remove it, ever'],1,'Reloading the save removes the dim.');
+N('impossible','Mechanics','What wrench size (mm) is needed for the four nuts holding the carburettor to the exhaust manifold?',[8],'8 mm nuts.','mm');
+N('impossible','Mechanics','What wrench size (mm) is needed for the two bolts that hold the air filter?',[6],'6 mm bolts.','mm');
+N('impossible','Mechanics','What wrench size (mm) are the screws on each valve cover?',[7],'7 mm screws, two per cover.','mm');
+M('impossible','Secrets','Which of these can you see on 6 December?',['Finnish flags in town','Snow on the ground','A Christmas tree at Teimo\'s','Fireworks over the sauna'],0,'Finnish flags, lit-up silo buildings and ski jumps.');
+
+/* ============================================================
+   ANSWER CHECKING
+   ============================================================ */
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+const TENS={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+function lev(a,b){
+  if(a===b)return 0; if(!a.length)return b.length; if(!b.length)return a.length;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];
+    for(let j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    prev=cur;
+  }
+  return prev[b.length];
+}
+function checkType(input,answers){
+  const u=norm(input); if(!u)return false;
+  const uc=u.replace(/ /g,'');
+  for(const raw of answers){
+    const a=norm(raw), ac=a.replace(/ /g,'');
+    if(!a)continue;
+    if(u===a||uc===ac)return true;
+    if(a.length>=4&&(' '+u+' ').includes(' '+a+' '))return true;
+    const lim=ac.length>=9?2:ac.length>=5?1:0;
+    if(lim&&lev(uc,ac)<=lim)return true;
+  }
+  return false;
+}
+function parseNums(s){
+  s=String(s).toLowerCase().replace(/(\d)[, ](\d{3})(?!\d)/g,'$1$2');
+  const toks=s.split(/[^a-z0-9.]+/).filter(Boolean), out=[];
+  for(let i=0;i<toks.length;i++){
+    const t=toks[i];
+    if(/^\d+(\.\d+)?$/.test(t)){out.push(parseFloat(t));}
+    else if(t in TENS){let v=TENS[t];const n=NUMW[toks[i+1]];if(n>0&&n<10){v+=n;i++;}out.push(v);}
+    else if(t in NUMW){out.push(NUMW[t]);}
+    else{const m=t.match(/^(\d+(?:\.\d+)?)[a-z]+$/);if(m)out.push(parseFloat(m[1]));}
+  }
+  return out;
+}
+function checkNum(input,nums){
+  const got=parseNums(input);
+  return got.length>0&&got.length<=2&&got.some(n=>nums.includes(n));
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const DIFFS=['easy','normal','hard','impossible'];
+const DCOL={easy:'var(--easy)',normal:'var(--normal)',hard:'var(--hard)',impossible:'var(--impossible)'};
+const BASE={easy:100,normal:200,hard:350,impossible:600};
+const TIMELIM=40; // seconds
+const MODES=[
+  {id:'easy',nm:'Easy',ds:'The basics every Satsuma owner knows.',c:'var(--easy)'},
+  {id:'normal',nm:'Normal',ds:'You have played a few weekends.',c:'var(--normal)'},
+  {id:'hard',nm:'Hard',ds:'Numbers, names and wiki deep cuts.',c:'var(--hard)'},
+  {id:'impossible',nm:'Impossible',ds:'Secrets, wrench sizes and developer trivia.',c:'var(--impossible)'},
+  {id:'mixed',nm:'Mixed Ramp',ds:'Starts easy, ends impossible.',c:'var(--accent)'},
+  {id:'survival',nm:'Survival',ds:'Endless ramp. Three strikes and your Satsuma is a wreck.',c:'var(--bad)'}
+];
+const RANKS=[
+  [0,'Walked To Peräjärvi'],[20,'Pissed Inside The House'],[40,'Barely Passed Inspection'],
+  [60,'Rally Contender'],[80,'Fleetari\'s Right Hand'],[95,'Satsuma Overlord']
+];
+const $app=document.getElementById('app');
+let sel={mode:'mixed',len:20,timer:false};
+let S=null, timerId=null, stats=loadStats();
+
+function loadStats(){
+  try{const r=JSON.parse(localStorage.getItem('satanillion.v1'));if(r&&r.best)return r;}catch(e){}
+  return {best:{},runs:0,answered:0,correct:0};
+}
+function saveStats(){try{localStorage.setItem('satanillion.v1',JSON.stringify(stats));}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const byTier=d=>Q.filter(q=>q.d===d).map(q=>q.id);
+const modeKey=()=>sel.mode==='survival'?'survival':sel.mode+'-'+sel.len;
+function poolSize(m){return DIFFS.includes(m)?byTier(m).length:Q.length;}
+
+function buildQueue(){
+  const m=sel.mode;
+  if(DIFFS.includes(m)){
+    let ids=shuffle(byTier(m));
+    if(sel.len!=='all')ids=ids.slice(0,sel.len);
+    return ids;
+  }
+  const ramp=ids=>DIFFS.flatMap(d=>shuffle(ids.filter(id=>Q[id].d===d)));
+  const all=Q.map(q=>q.id);
+  if(m==='survival'||sel.len==='all')return ramp(all);
+  // mixed with quotas
+  const L=sel.len, share={easy:.3,normal:.3,hard:.25,impossible:.15};
+  const quota={};let tot=0;
+  for(const d of DIFFS){quota[d]=Math.round(L*share[d]);tot+=quota[d];}
+  quota.normal+=L-tot;
+  let picked=[];
+  for(const d of DIFFS)picked=picked.concat(shuffle(byTier(d)).slice(0,quota[d]));
+  return ramp(picked);
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+function render(){
+  clearTimer();
+  if(!S||S.screen==='home')renderHome();
+  else if(S.screen==='quiz')renderQuiz();
+  else if(S.screen==='results')renderResults();
+  else if(S.screen==='review')renderReview();
+  persist();
+}
+function persist(){
+  try{window.claude?.hot?.snapshot(()=>({S:S&&S.screen!=='home'?S:null,sel}));}catch(e){}
+}
+
+function renderHome(){
+  S=null;
+  const counts={};DIFFS.forEach(d=>counts[d]=byTier(d).length);
+  const bestFor=m=>{
+    const k=m==='survival'?'survival':m+'-'+sel.len;
+    const b=stats.best[k];return b?b.toLocaleString():'–';
+  };
+  const lens=[10,20,'all'];
+  const surv=sel.mode==='survival';
+  $app.innerHTML=`
+  <div class="card">
+    <div class="display" style="font-size:26px;text-transform:uppercase">Think you know your Satsuma?</div>
+    <p style="color:var(--muted);margin:8px 0 0;line-height:1.55">${Q.length} questions across four difficulty tiers. Most of them you have to <b style="color:var(--text)">type</b>. Spelling doesn\'t have to be perfect. Some are multiple choice or true/false. Rarer knowledge is worth more points.</p>
+  </div>
+  <div class="sectionlabel">Pick a mode</div>
+  <div class="modes">
+    ${MODES.map(m=>{
+      const n=DIFFS.includes(m.id)?counts[m.id]+' questions':m.id==='mixed'?'All tiers':'All '+Q.length+' questions';
+      return `<button class="mode ${sel.mode===m.id?'sel':''}" style="--c:${m.c}" data-act="mode" data-v="${m.id}">
+        <div class="nm">${m.nm}</div><div class="ds">${m.ds}</div>
+        <div class="meta"><span>${n}</span><span>Best <b>${bestFor(m.id)}</b></span></div></button>`;
+    }).join('')}
+  </div>
+  <div class="sectionlabel">Options</div>
+  <div class="card opts">
+    <div><span class="lbl">Length</span><span class="chips">${lens.map(l=>{
+      return `<button class="chip ${sel.len===l?'sel':''}" data-act="len" data-v="${l}" ${surv?'disabled':''}>${l==='all'?'All':l}</button>`;}).join('')}</span></div>
+    <div class="toggle ${sel.timer?'on':''}" data-act="timer" role="switch" aria-checked="${sel.timer}" tabindex="0"><span class="sw"></span><span>Timer (${TIMELIM}s) and speed bonus</span></div>
+  </div>
+  <div class="startrow">
+    <button class="btn primary" data-act="start">Start quiz</button>
+    <span class="statline">${stats.runs?`${stats.runs} run${stats.runs>1?'s':''} played · ${stats.answered?Math.round(stats.correct/stats.answered*100):0}% overall accuracy`:'No runs yet. Go on then.'}</span>
+  </div>
+  <div class="sectionlabel">How it works</div>
+  <div class="card" style="font-size:14px;color:#d6c8ba;line-height:1.65">
+    <b style="color:var(--text)">Typing:</b> answers ignore capital letters, accents and small typos, and numbers can be written as digits or words.<br>
+    <b style="color:var(--text)">Points:</b> Easy 100 · Normal 200 · Hard 350 · Impossible 600. A streak adds up to +50 %. A hint halves the points. Timer mode adds up to +25 % for speed.<br>
+    <b style="color:var(--text)">Keys:</b> Enter to submit or continue, 1–4 to pick a choice, and Esc to skip.
+  </div>`;
+}
+
+function curQ(){return Q[S.queue[S.i]];}
+function setupCur(q){
+  const c={answered:false,hint:false,removed:[],fb:null,order:null,left:TIMELIM*1000};
+  if(q.k==='mc')c.order=shuffle(q.o.map((_,i)=>i));
+  return c;
+}
+function renderQuiz(){
+  const q=curQ(), c=S.cur, surv=S.mode==='survival';
+  const total=surv?'∞':S.queue.length;
+  const pct=surv?Math.min(100,S.i/Q.length*100):(S.i+(c.answered?1:0))/S.queue.length*100;
+  const modeNm=S.mode==='retry'?'Retry':(MODES.find(m=>m.id===S.mode)||{}).nm;
+  const kindTxt={type:'Type your answer',num:'Type a number',mc:'Pick one answer',tf:'True or false?'}[q.k];
+  let body='';
+  if(q.k==='type'||q.k==='num'){
+    body=`<div class="ans"><input id="inp" type="text" inputmode="${q.k==='num'?'numeric':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.k==='num'?'Number…':'Your answer…'}" ${c.answered?'disabled':''} value="${c.fb?esc(c.fb.shown):''}"><button class="btn primary" data-act="submit" ${c.answered?'disabled':''}>Submit</button></div>`;
+  }else if(q.k==='mc'){
+    body=`<div class="choices">${c.order.map((oi,n)=>{
+      let cls='';
+      if(c.answered){if(oi===q.i)cls='right';else if(c.fb&&c.fb.pick===oi)cls='wrong';}
+      if(c.removed.includes(oi))cls+=' gone';
+      return `<button class="choice ${cls}" data-act="pick" data-v="${oi}" ${c.answered||c.removed.includes(oi)?'disabled':''}><span class="k">${n+1}</span><span>${esc(q.o[oi])}</span></button>`;}).join('')}</div>`;
+  }else{
+    const st=v=>{let cls='';if(c.answered){if(v===q.v)cls='right';else if(c.fb&&c.fb.pick===v)cls='wrong';}return cls;};
+    body=`<div class="choices tf"><button class="choice ${st(true)}" data-act="tf" data-v="1" ${c.answered?'disabled':''}><span class="k">1</span>True</button><button class="choice ${st(false)}" data-act="tf" data-v="0" ${c.answered?'disabled':''}><span class="k">2</span>False</button></div>`;
+  }
+  let tools='';
+  if(!c.answered){
+    const hintable=q.k!=='tf'&&!c.hint;
+    tools=`<div class="tools">
+      <button class="btn ghost small" data-act="hint" ${hintable?'':'disabled'}>Hint (half points)</button>
+      <button class="btn ghost small" data-act="skip">Skip</button>
+      <span class="hint" id="hintTxt">${c.hint&&(q.k==='type'||q.k==='num')?esc(hintText(q)):''}</span></div>`;
+  }
+  let fb='';
+  if(c.answered&&c.fb){
+    const f=c.fb;
+    fb=`<div class="fb ${f.ok?'ok':'no'}"><span class="pts">${f.ok?'+'+f.pts:''}</span>
+      <h3>${f.ok?(f.streakNow>=3?'Correct! <span class="fire">🔥</span> '+f.streakNow+' streak':'Correct!'):(f.timeout?'Time\'s up':f.skip?'Skipped':'Wrong')}</h3>
+      <div class="corr">Answer: <b>${esc(answerText(q))}</b></div>
+      <div class="x">${esc(q.x||'')}</div>
+      <div class="fbrow"><button class="btn primary" data-act="next" id="nextBtn">${S.i+1>=S.queue.length||(surv&&S.lives<=0)?'See results':'Next'}</button></div></div>`;
+  }
+  $app.innerHTML=`
+  <div class="hud">
+    <span class="pill">${esc(modeNm||'')}</span>
+    <span class="pill">Q <b>${S.i+1}</b> / ${total}</span>
+    <span class="grow"></span>
+    ${surv?`<span class="pill">${'❤'.repeat(Math.max(S.lives,0))}${'<span style="opacity:.25">❤</span>'.repeat(3-Math.max(S.lives,0))}</span>`:''}
+    ${S.streak>=2?`<span class="pill"><span class="fire">🔥</span> ${S.streak}</span>`:''}
+    <span class="pill">Score <b id="sc">${S.score.toLocaleString()}</b></span>
+  </div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  ${S.timer&&!c.answered?`<div class="bar timer"><i id="tbar" style="width:${c.left/(TIMELIM*10)}%"></i></div>`:''}
+  <div class="card ${c.shake?'shake':''}">
+    <div class="tags"><span class="tag d" style="--c:${DCOL[q.d]}">${q.d}</span><span class="tag">${esc(q.c)}</span></div>
+    <div class="kind">${kindTxt}</div>
+    <div class="q">${esc(q.q)}</div>
+    ${body}${tools}${fb}
+  </div>`;
+  c.shake=false;
+  const inp=document.getElementById('inp');
+  if(inp&&!c.answered)inp.focus();
+  if(c.answered){const nb=document.getElementById('nextBtn');if(nb)nb.focus({preventScroll:true});}
+  else if(S.timer)startTimer();
+}
+function answerText(q){
+  if(q.k==='type')return q.a[0];
+  if(q.k==='num')return q.a[0]+(q.u?' '+q.u:'');
+  if(q.k==='mc')return q.o[q.i];
+  return q.v?'True':'False';
+}
+function hintText(q){
+  if(q.k==='num')return String(q.a[0]).length+' digit'+(String(q.a[0]).length>1?'s':'');
+  return q.a[0].split(' ').map(w=>[...w].map((ch,i)=>i===0?ch:(/[A-Za-z0-9ÀÿÅåÄäÖöŠš]/.test(ch)?'_':ch)).join(' ')).join('   ');
+}
+
+/* ---------- timer ---------- */
+function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function startTimer(){
+  clearTimer();
+  const c=S.cur;let last=Date.now();
+  timerId=setInterval(()=>{
+    const now=Date.now();c.left-=now-last;last=now;
+    const bar=document.getElementById('tbar');
+    if(bar)bar.style.width=Math.max(0,c.left/(TIMELIM*10))+'%';
+    if(c.left<=0){clearTimer();finish(false,'',{timeout:true});}
+  },100);
+}
+
+/* ---------- answering ---------- */
+function finish(ok,shown,opt){
+  opt=opt||{};
+  const q=curQ(), c=S.cur;
+  if(c.answered)return;
+  clearTimer();
+  let pts=0;
+  if(ok){
+    let m=1+Math.min(S.streak,5)*0.1;
+    if(S.timer)m+=0.25*Math.max(0,c.left)/(TIMELIM*1000);
+    pts=Math.round(BASE[q.d]*(c.hint?0.5:1)*m);
+    S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);S.score+=pts;
+  }else{
+    S.streak=0;
+    if(S.mode==='survival')S.lives--;
+  }
+  c.answered=true;
+  c.fb={ok,shown,pts,pick:opt.pick,skip:!!opt.skip,timeout:!!opt.timeout,streakNow:S.streak};
+  c.shake=!ok;
+  S.log.push({id:q.id,ok,shown:opt.skip?'(skipped)':opt.timeout?'(no answer)':shown,hint:c.hint,pts});
+  stats.answered++;if(ok)stats.correct++;
+  render();
+}
+function submitTyped(){
+  const q=curQ(),c=S.cur;if(c.answered)return;
+  const inp=document.getElementById('inp');if(!inp)return;
+  const v=inp.value;if(!v.trim()){inp.focus();return;}
+  const ok=q.k==='num'?checkNum(v,q.a):checkType(v,q.a);
+  finish(ok,v);
+}
+function pickMC(oi){const q=curQ();if(S.cur.answered)return;finish(oi===q.i,q.o[oi],{pick:oi});}
+function pickTF(v){const q=curQ();if(S.cur.answered)return;finish(v===q.v,v?'True':'False',{pick:v});}
+function useHint(){
+  const q=curQ(),c=S.cur;if(c.answered||c.hint||q.k==='tf')return;
+  c.hint=true;
+  if(q.k==='mc'){
+    const wrong=shuffle(c.order.filter(oi=>oi!==q.i)).slice(0,2);
+    c.removed=wrong;
+  }
+  const keep=(document.getElementById('inp')||{}).value;
+  const left=c.left;
+  render();
+  c.left=left;
+  const inp=document.getElementById('inp');if(inp&&keep){inp.value=keep;}
+}
+function nextQ(){
+  if(!S.cur.answered)return;
+  if(S.i+1>=S.queue.length||(S.mode==='survival'&&S.lives<=0)){endRun();return;}
+  S.i++;S.cur=setupCur(curQ());render();
+}
+function endRun(){
+  const k=S.mode==='retry'?null:(S.mode==='survival'?'survival':S.mode+'-'+S.len);
+  S.screen='results';S.newRecord=false;
+  stats.runs++;
+  if(k&&S.score>0&&S.score>(stats.best[k]||0)){stats.best[k]=S.score;S.newRecord=true;}
+  saveStats();
+  render();
+}
+
+/* ---------- results ---------- */
+function renderResults(){
+  const n=S.log.length, right=S.log.filter(l=>l.ok).length;
+  const pct=n?Math.round(right/n*100):0;
+  const rank=[...RANKS].reverse().find(r=>pct>=r[0])[1];
+  const rows=DIFFS.map(d=>{
+    const L=S.log.filter(l=>Q[l.id].d===d);if(!L.length)return '';
+    const r=L.filter(l=>l.ok).length;
+    return `<div class="r"><span style="color:${DCOL[d]};text-transform:uppercase;font-weight:700;letter-spacing:.05em">${d}</span><div class="t" style="--c:${DCOL[d]}"><i style="width:${r/L.length*100}%"></i></div><span>${r}/${L.length}</span></div>`;
+  }).join('');
+  const wrong=S.log.filter(l=>!l.ok).length;
+  const modeNm=S.mode==='retry'?'Retry':(MODES.find(m=>m.id===S.mode)||{}).nm;
+  $app.innerHTML=`
+  <div class="card" style="text-align:center">
+    <div class="statline" style="text-transform:uppercase;letter-spacing:.12em">${esc(modeNm)} · finished</div>
+    <div class="big">${S.score.toLocaleString()}${S.newRecord?'<span class="newrec">New best</span>':''}</div>
+    <div class="rank">${esc(rank)}</div>
+    <div class="statline">${right} of ${n} correct (${pct}%)</div>
+    <div class="grid3">
+      <div class="stat"><b>${right}</b><span>Correct</span></div>
+      <div class="stat"><b>${wrong}</b><span>Missed</span></div>
+      <div class="stat"><b>${S.bestStreak}</b><span>Best streak</span></div>
+    </div>
+    <div class="brk" style="text-align:left">${rows}</div>
+    <div class="actions" style="justify-content:center">
+      <button class="btn primary" data-act="again">Play again</button>
+      ${wrong?'<button class="btn ghost" data-act="retry">Retry missed</button>':''}
+      <button class="btn ghost" data-act="review">Review answers</button>
+      <button class="btn ghost" data-act="copy" id="copyBtn">Copy result</button>
+      <button class="btn ghost" data-act="home">Menu</button>
+    </div>
+  </div>`;
+}
+function renderReview(){
+  $app.innerHTML=`
+  <div class="hud"><span class="pill">Review</span><span class="grow"></span>
+    <button class="btn ghost small" data-act="back">Back to results</button></div>
+  <div class="rev">${S.log.map((l,n)=>{
+    const q=Q[l.id];
+    return `<div class="ri ${l.ok?'ok':''}">
+      <div class="tags"><span class="tag d" style="--c:${DCOL[q.d]}">${q.d}</span><span class="tag">${esc(q.c)}</span><span class="tag">${l.ok?'✓ correct':'✗ missed'}${l.hint?' · hint':''}</span></div>
+      <div class="qq">${n+1}. ${esc(q.q)}</div>
+      <div class="aa">Your answer: <b>${esc(l.shown||'–')}</b> · Correct: <b>${esc(answerText(q))}</b></div>
+      <div class="xx">${esc(q.x||'')}</div></div>`;}).join('')}</div>
+  <div class="actions"><button class="btn primary" data-act="again">Play again</button><button class="btn ghost" data-act="home">Menu</button></div>`;
+}
+
+/* ---------- run control ---------- */
+function newRun(queue,mode){
+  S={screen:'quiz',mode,len:sel.len,timer:sel.timer,queue,i:0,score:0,streak:0,bestStreak:0,lives:3,log:[],newRecord:false};
+  S.cur=setupCur(Q[queue[0]]);
+  render();
+}
+function startSel(){const q=buildQueue();if(q.length)newRun(q,sel.mode);}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v;
+  switch(a){
+    case 'home':S=null;render();break;
+    case 'mode':sel.mode=v;if(v==='survival')sel.len='all';else if(sel.len==='all')sel.len=20;render();break;
+    case 'len':sel.len=v==='all'?'all':+v;render();break;
+    case 'timer':sel.timer=!sel.timer;render();break;
+    case 'start':startSel();break;
+    case 'submit':submitTyped();break;
+    case 'pick':pickMC(+v);break;
+    case 'tf':pickTF(v==='1');break;
+    case 'hint':useHint();break;
+    case 'skip':finish(false,'',{skip:true});break;
+    case 'next':nextQ();break;
+    case 'again':
+      if(S&&S.mode==='retry'){sel.mode='mixed';}
+      startSel();break;
+    case 'retry':{const ids=S.log.filter(l=>!l.ok).map(l=>l.id);if(ids.length)newRun(shuffle(ids),'retry');break;}
+    case 'review':S.screen='review';render();break;
+    case 'back':S.screen='results';render();break;
+    case 'copy':copyResult(el);break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('[data-act="timer"]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel.timer=!sel.timer;render();return;}
+  if(!S||S.screen!=='quiz')return;
+  const q=curQ(),c=S.cur;
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(c.answered)nextQ();
+    else if(q.k==='type'||q.k==='num')submitTyped();
+    return;
+  }
+  if(c.answered)return;
+  if(e.key==='Escape'){finish(false,'',{skip:true});return;}
+  if(q.k==='mc'&&/^[1-4]$/.test(e.key)&&document.activeElement.tagName!=='INPUT'){
+    const oi=c.order[+e.key-1];if(oi!==undefined&&!c.removed.includes(oi))pickMC(oi);
+  }
+  if(q.k==='tf'&&(e.key==='1'||e.key==='2'))pickTF(e.key==='1');
+});
+function copyResult(btn){
+  const n=S.log.length,right=S.log.filter(l=>l.ok).length;
+  const txt=`Satanillion (My Summer Car quiz) – ${right}/${n} correct, ${S.score} points, best streak ${S.bestStreak}.`;
+  const done=()=>{btn.textContent='Copied!';setTimeout(()=>{btn.textContent='Copy result';},1500);};
+  try{navigator.clipboard.writeText(txt).then(done,()=>{btn.textContent='Copy blocked';});}catch(e){btn.textContent='Copy blocked';}
+}
+
+/* ---------- boot ---------- */
+function start(d){
+  try{
+    if(d&&d.sel)sel=Object.assign(sel,d.sel);
+    if(d&&d.S&&d.S.screen){S=d.S;if(S.screen==='quiz'&&!S.cur)S.cur=setupCur(curQ());}
+  }catch(e){S=null;}
+  render();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+</script>
+</body>
+</html>
