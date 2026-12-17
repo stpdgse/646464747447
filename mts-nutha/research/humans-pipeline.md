@@ -36,3 +36,10 @@ User: scripting humans with bpy is bad, MakeHuman is old. Agreed: `bpy` stays fo
 - https://addons.cgdive.com/tools/mb-lab (MB-Lab archived)
 - https://humgen3d.com/docs/faq/license-faq
 - https://medium.com/keentools/facebuilder-for-blender-and-character-creator-4-integration-guide-22838eef83a7
+
+---
+# Decision (user): FREE TOOLS ONLY - no paid software
+- **Allowed (free):** Blender, **MPFB**, **CharMorph**, **MetaHuman** (included with Unreal Engine, free under the revenue threshold; license for use in Unity still to be read in the FAQ/EULA), Unreal Engine, Mixamo (free Adobe account, licence to check), open-source lip-sync (uLipSync/SALSA-style, verify), Blender sculpting/texturing.
+- **Dropped (paid):** FaceBuilder, Character Creator, Human Generator, Marvelous Designer.
+- **Eichi likeness without FaceBuilder:** start from a MetaHuman or MPFB base, match the face with the creator sliders using the reference photos, then hand-sculpt and texture in Blender (stylized-realistic, not a scan). No photogrammetry for him (only two photos). Free research tools (e.g. FLAME/DECA-type) are usually non-commercial or unverified: not planned.
+- **Fallback if MetaHuman's Unity licence is not OK:** MPFB/CharMorph for everyone, extra sculpting/texture passes for the hero faces.
