@@ -122,6 +122,7 @@ Seed data from the research notes: stock RH50 II 47.6 cm3 (38x42 mm, 7:1, 1.5 PS
 - **Blender (bpy) generator scripts** produce models from measurements and reference images (Tavily image search; every angle: wheels, frame, panels, lights, engine). Export FBX/GLB for Unity. One folder per model: `blender/<model>/{refs,scripts,src.blend,export}`.
 - **Modeling passes** (repeat until convincing): 1 blockout proportions -> 2 frame and wheels -> 3 body panels, tank, fenders -> 4 engine, carb, exhaust, chain, controls -> 5 small details (bolts, cables, levers, labels, plate 48) -> 6 materials/textures (PBR, weathering) -> 7 optimization and LODs.
 - **Model backlog (priority):** Rennate-copy SR2 (hero) -> rider gear/hands -> track furniture (tyre stacks, hay bales, bunting, ZIEL sign, flag) -> control trailer -> caravan -> Rennstall + mill (exterior; interior needs reference) -> S51/Schwalbe/other mopeds -> motorcycles, sidecars, hot rods, Trabant -> paddock props and crowd kit.
+- **Humans (not bpy):** use dedicated tools, see `research/humans-pipeline.md`: MetaHuman for hero faces (license for non-Unreal use to be verified in the FAQ/EULA), MPFB/CharMorph for the crowd, our own Blender models for clothing/gear. Needs user decisions (own-models rule, installing Unreal, paid tools).
 - Environment is cheaper than hero bike. Photogrammetry not possible (no access to a real bike).
 - This cloud container: Python 3.13, 4 CPU, 15 GB RAM, no GPU. `pip install bpy` is available (Blender as a Python module), CPU (Cycles) preview renders only.
 

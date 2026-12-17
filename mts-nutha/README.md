@@ -7,6 +7,7 @@ Everything for the game in one place. Unity project itself lives on the user's P
 | `plan/PLAN.md` | **Master plan v1**: locked decisions, design, architecture, tests, phases, research backlog |
 | `research/research-notes.md` | All research notes in order: event, track geometry, rules, SR2 data, Eichi cameo, controls, VR, decisions |
 | `research/image-catalog.md` | What every photo shows |
+| `research/humans-pipeline.md` | How to build realistic humans (MetaHuman, MPFB, CharMorph, FaceBuilder...), recommended hybrid pipeline |
 | `research/eichi-speech-style.md` | How Eichi talks: phrases, quotes, NPC style guide, TTS notes |
 | `reference/track-schematic.svg` | Own schematic of the oval (measured, approximate) |
 | `tools/fetch_assets.py` | One command to re-download all media (images, PDFs, satellite, optional source texts) |
