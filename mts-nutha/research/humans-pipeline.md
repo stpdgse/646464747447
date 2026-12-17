@@ -43,3 +43,8 @@ User: scripting humans with bpy is bad, MakeHuman is old. Agreed: `bpy` stays fo
 - **Dropped (paid):** FaceBuilder, Character Creator, Human Generator, Marvelous Designer.
 - **Eichi likeness without FaceBuilder:** start from a MetaHuman or MPFB base, match the face with the creator sliders using the reference photos, then hand-sculpt and texture in Blender (stylized-realistic, not a scan). No photogrammetry for him (only two photos). Free research tools (e.g. FLAME/DECA-type) are usually non-commercial or unverified: not planned.
 - **Fallback if MetaHuman's Unity licence is not OK:** MPFB/CharMorph for everyone, extra sculpting/texture passes for the hero faces.
+
+---
+# Decision (user): private project -> license checks dropped
+- No license verification needed for MetaHuman/MPFB/Mixamo etc. while the game stays private and undistributed. **Revisit only if the game is ever shared or released.**
+- Tiers: heroes = MetaHuman (~10-15); mid-tier (~30-40) = MetaHuman variants or MPFB (open: user to choose); crowd (~150+) = MPFB/CharMorph, LODs + instancing. Measure MetaHuman cost in VR on the RTX 3060 first.
