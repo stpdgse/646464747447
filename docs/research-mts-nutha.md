@@ -251,3 +251,9 @@ Leg actions: rear brake (back-pedal), kick-start stomp, putting feet down at the
 - **Tier 2 (optional):** USB sim-racing foot pedal mapped via the Input System as the rear brake (analog), maybe a second one for kick.
 - **Tier 3 (not for Quest 2):** foot trackers on headsets/systems that support them.
 - Seated play (stool/chair) suits riding a moped and makes the weight-shift/lean realistic; standing is better for paddock walking. Support both with a height/recenter setting.
+
+## Foot-out cornering / dabbing (user: "stretch your leg out so you don't fall or spin out")
+- English: **foot-out cornering**, **dabbing** (brief touch), **dragging a foot** (flat-track/speedway style). Whether/how Nutha SR2 riders do it is UNVERIFIED -> check race footage.
+- Physics: inside foot contact adds a stabilising force/torque against lean-in and rear-slide spin-out, small drag, risk of catching a rut (tip-over/ankle hit) if mistimed.
+- VR (no leg tracking): input `footOut L/R/none` + `footLoad 0..1`. Modes: **assist** (auto when head-lean + slip angle exceed a threshold), **hybrid**, **manual** (thumbstick flick toward the inside; default for max realism). Avatar legs via procedural IK.
+- Open: **race direction of the Mühlenring oval** (which foot is "inside") - verify from video.
