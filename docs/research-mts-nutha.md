@@ -101,3 +101,65 @@ Location: Nuthasche Mühle, **~51.9609 N, 12.0194 E**, directly SW of the mill/R
 - https://www.volksstimme.de (Zerbst local: 2025/2026 Nutha race reports)
 - https://www.maz-online.de (ost-moped film team article)
 - Esri World Imagery (track measurement), OSM Nominatim (coordinates)
+
+---
+# Update 3 - Sand track only, visual references, buildings, entry form
+
+## Scope decisions (user)
+- Private game, so rights/consent are not a blocker. **Only the sand track event** (September/October). Player = **one rider among the crowd** (not organiser/staff). Preparation depth: **yes** (van packing, fuel mix, jetting, gearing, tyre pressure, etc.).
+
+## How the image search worked
+Tavily `include_images` + `include_image_descriptions` works (it is NOT Google Images; it returns images found on the pages it crawled, with AI descriptions). Official site gallery images are on `static.wixstatic.com`; press photos on `bmg-images.forward-publishing.io` (Volksstimme); thumbnails on `i.ytimg.com`. Google itself blocks this datacenter IP with a CAPTCHA, so Google Images is not available from here.
+
+### Key reference images (URLs; do not commit the photos, copyright)
+- **Drone top view of the oval (official site):** https://static.wixstatic.com/media/4d77eb_db3100a0d18a40fdacb8ddb43d7d6ba3~mv2.jpg
+- Rider #48 SR2 close-up (ost-moped): https://i.ytimg.com/vi/y3I6Cljhd-0/maxresdefault.jpg
+- Hay bale chicane + tyre wall + crowd (Volksstimme 2025): https://bmg-images.forward-publishing.io/2025/04/26/0cd8fde3-cc8e-497d-b57e-4a4e56673437.jpeg
+- Paddock bikes parked at an old building (2023): https://bmg-images.forward-publishing.io/2023/04/27/0ace20b0-42f2-4642-9ee7-85f1a9d8b3bc.jpeg
+- Flag marshal + finish line (Sand 2026): https://bmg-images.forward-publishing.io/2026/09/27/9c8a07cf-b8ee-4c02-93fa-ea5c71b8faa9.jpeg
+- White control trailer + spectators behind tyre wall (Apr 2026): https://bmg-images.forward-publishing.io/2026/04/26/25151673-8302-4f68-9f11-af6c318f6d7f.jpeg
+- SR2 grid start (kick/push start, hay bales): https://i.ytimg.com/vi/9J-lZtpE_cE/maxresdefault.jpg
+- SR2 start grid 2023: https://bmg-images.forward-publishing.io/2023/09/24/54688dc6-72a8-4fb2-a2e5-aebdf171bfd0.jpeg
+- Official-site gallery (hot rods, dust, mud, ZIEL gate, tyre stacks): wixstatic media ids 4d77eb_4d8ba9eb..., _e07b1163..., _1b3db01d..., _3bf0bc7e..., _d1bbbb97..., _67d722c5..., _b84e9ab8... (all under https://static.wixstatic.com/media/<id>~mv2.jpg)
+
+## What the pictures show (track and surroundings)
+**Track from above (drone):** stadium-shaped sand oval, red-brown/orange sand ("roter Staub"). Inside: two grass infields separated by an inner strip - the track looks like a **big oval with a smaller loop inside it**. Infield has a few small objects/people. **Along the SE side a straight row of parked cars** (visitor parking on the field road), **spectators and parked bikes ring the outer edge** (esp. E and N), trees behind, a few small buildings/vehicles at the NE corner.
+**Track edge treatment:** walls of **stacked tyres** (many painted white, backed by wire-mesh fencing), **hay/straw bales** as obstacles and as corner/chicane markers (a single bale in the middle of the track = chicane), tyre stacks in the infield, **colourful pennant bunting (Wimpel) strung along the fence and over the track**.
+**Start/finish:** a wire across the track with a hanging **"ZIEL" (finish) sign**, bunting, a **marshal with a chequered flag** (woman in denim overalls with a chequered pattern top), a **street lamp** next to the finish gate (matters for dusk/evening racing). Starts are grid starts across the track: riders **kick/push-start side by side** in a line at a hay-bale-marked start, clutch held, flag up = go.
+**Control point:** a **white converted trailer/caravan with a large window and "Mühlen·Ring·Nutha" lettering** = race control / announcer's / timekeeping booth; spectators stand right beside it behind a tyre wall and fence.
+**Mill:** a **red-brick, multi-storey mill building** is visible in the background of corner photos (behind the track), plus trees (willow-like and poplars), flagpole with a red/white flag (the Nutha colours are red-white).
+**Paddock/Fahrerlager:** bikes with number plates are parked on the grass in front of an **old plastered brick outbuilding** with big windows; vans, tents, caravans, gas grills all around. Straw on the ground.
+**Lighting/weather:** golden dust in low light (very photogenic), dusk with headlights on cars, grey rain days turn the track to **deep mud** with big splashes (2026 photos), dry days are dusty.
+**Vehicles seen in classes:** SR2 mopeds, S51/Schwalbe-type mopeds, 150-500 cc vintage bikes (e.g. Yamaha, MZ, DKW, AWO, Jawa, ETZ), sidecars, pre-war bikes, and cars: hot rods from **1929**, Buick, **Dodge pickup**, Trabant (Trabant vs Buick duels), a "**Kampfschwalbe**" (joke fighter Schwalbe), Fiat/Zastava-like small cars.
+**People:** spectators of **all ages**, the **youngest rider is 5**, kids class up to 14, women's SR2 class. Record **130+ riders** (2025). Local "mayor" shows up as a rider. Strong community/family feeling.
+**Stats from press:** relaunch 2013: 44 riders, ~400 spectators. Now hundreds of visitors from all of Germany. If you can't ride on, you push the bike to the finish.
+
+## Buildings and places (as far as I could verify)
+| Place | What is known | Sim use (design proposal, not fact) |
+|---|---|---|
+| **Rennstall** (clubhouse) | Former **MTS tractor workshop**, restored by the club. HQ of the Verein, central place of the races. Has a **stage** (winners celebrated, live bands in the evening) and a **bar counter (Tresen)**. Facebook invite: "wir sehen uns am Freitag im Rennstall". | Bar (drinks, "rote Brause", beer), stage + live band, award ceremony, Friday meet-up, maybe registration desk |
+| **Nuthasche Mühle** (water mill) | Red-brick water mill, 4 storeys (19th c.; origins ~15th c.), produced flour and animal feed, ran into the late 1980s (river straightened, water gone). Not used by the event itself but forms the backdrop. | Landmark/background; exterior only |
+| **Nuthasche Mühle 2** | Small house from **1864**, annex of the mill; today a **guesthouse** (bookable). Right at the track. | Optional lodging NPC/props |
+| **Control trailer** | White trailer "Mühlen·Ring·Nutha" with big window at the track | Announcer voice, results board |
+| **Paddock / Fahrerlager** | Grass area with vans, tents, caravans, bikes on stands, gas grills, tarps (tank mat required when refuelling) | Where you prepare, wrench, refuel, warm up |
+| **Technical inspection (Abnahme)** | Done on site (inspectors check brakes, steering bearing, wheel bearings, lights, **noise**, fire extinguisher, glass taped, fuel cap, tank mat); stamp/sticker given | Mini-game: pass/fail with banter |
+| **Registration (Anmeldung)** | Fri 16-19 and Sat 08:00-08:30. Form + waiver (below). Training only after registration. | Fill out form, pick class and number |
+| **Classic-Hof (Dobritz)** | B&B (April-October), a few km away, house from 1876, courtyard from 1900, nostalgia rooms, secure trailer parking. Recommended by the club if "the van is too small, the tent leaky or the caravan didn't want to". | Optional off-site sleeping (not on the grounds) |
+| **Parking** | Visitor cars lined up along the field road SE of the oval | Arrival scene |
+| **Food/toilets/stalls** | NOT verified (no source found) - need to confirm via videos | |
+
+**Not found:** an official site plan of the building positions; the interior layout of the Rennstall; food stands; toilets. Needs: more videos / ground-level footage, or a Google Maps / Street View check on the user's PC.
+
+## Official entry form (muehlenring-nutha.com, "Anmeldung" PDF) - for in-game UI
+- Header: *Anmeldung Mühlenring Nutha - Veranstalter MTS-Nutha e.V., Datum*. Event tick box: **Grasbahnrennen (Frühjahr)** / **Sandbahnrennen (Herbst)**.
+- Class tick boxes: **Kinder bis 14 Jahre; Simson SR 2 (frame, engine, cylinder original SR1 or SR2); Moped bis 80 ccm ohne Membran; Oldtimer bis 150 ccm bis Bj. 61 / bis Bj. 89 (frame and engine, no membrane); Oldtimer 1-2 cyl up to 500 cc bis Bj. 61 / 89; Gespanne bis 500 cc (no membrane, max 2 cyl); Vorkrieg bis max. Bj. 1945; Oldtimer Autos bis Bj. 69 - "Achtung: Autos starten nur im Herbst!"** (so the sand-track event DOES include cars; grass track does not).
+- Vehicle fields: Marke Motorrad/Auto, Zylinderzahl, Baujahr, ccm, PS, Sonstiges. **Startnummer: "die 13 wird bei uns nicht vergeben"** (number 13 is never issued).
+- Rider and passenger fields: Name, Vorname, Anschrift, Geburtsdatum, Telefon, Krankenkasse, Notfallkontakt (name/phone), Ort/Datum, signature.
+- Liability waiver on the form (riders enter at their own risk; vehicle insurance does not cover event damage) + separate DMSB-style *Haftungsausschluss* PDF to sign.
+- Note: the real rules page has class "SR 2: original engine/cylinder/frame/wheels; carb and exhaust free".
+
+## Open items for next session
+1. Ground-level video of the **sand track** with building positions (Rennstall, stage, bar, toilets, food) - ost-moped 2025 video frames, Mk Fotos clips, the MTS YouTube playlist PLWheGjGx2hZXzpXqSrC1JAA8sMRjoGjUh.
+2. Exact chicane position, start/finish line location (the ZIEL wire), grandstand/fence extents.
+3. Sound sources and 3D models (SR2, S51, Schwalbe, ETZ, hot rods, tyres, hay bales, bunting, caravan).
+4. Unity architecture plan (see "Plan" below once drafted).
