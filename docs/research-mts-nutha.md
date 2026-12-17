@@ -195,3 +195,7 @@ Arrive Friday -> park/pitch caravan or tent -> **registration -> technical inspe
 - The carb is **NKJ** (typo "NRJ"). Stock NKJ 122-4 is 12 mm; the user said 14 mm, so Rennate likely has a **14 mm NKJ variant** (still unconfirmed in the video; verify bore when sourcing parts data).
 - **ZT-Tuning exhaust belongs to a different SR2 the user owned, NOT Rennate.** Rennate's exhaust = the **custom welded chimney stack with a hollow-drilled dummy muffler** (video, Sep 2025).
 - Rennate start spec (game): original SR2 engine/cylinder (class rule), NKJ ~14 mm carb, custom stack exhaust, re-set ignition timing, short gearing (11T front / large rear), start number 48.
+
+---
+# Decision log
+- **Engine/tuning model: REALISTIC PHYSICS** (user, 2026-12-17): torque curve from port timing/carb/exhaust tuning, fuel-air mixture (jetting, needle position, float level), ignition timing, heat/seizure, wear, chain/clutch/tyre/traction on sand. To be researched properly (2-stroke port timing + expansion-chamber/stack resonance, NKJ needle-jet carb flow, sand/dirt tyre friction model) before the Unity architecture plan is written.
