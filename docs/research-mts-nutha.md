@@ -257,3 +257,7 @@ Leg actions: rear brake (back-pedal), kick-start stomp, putting feet down at the
 - Physics: inside foot contact adds a stabilising force/torque against lean-in and rear-slide spin-out, small drag, risk of catching a rut (tip-over/ankle hit) if mistimed.
 - VR (no leg tracking): input `footOut L/R/none` + `footLoad 0..1`. Modes: **assist** (auto when head-lean + slip angle exceed a threshold), **hybrid**, **manual** (thumbstick flick toward the inside; default for max realism). Avatar legs via procedural IK.
 - Open: **race direction of the Mühlenring oval** (which foot is "inside") - verify from video.
+
+---
+# Update 6 - Question rounds complete
+All answers from the 12-round Q&A are consolidated in **`docs/PLAN.md`** (master plan v1). Corrections vs earlier notes: the player's bike is an **own copy of Rennate with the ZT-Tuning sport exhaust and a ~14 mm NKJ carb** (the stock custom stack exhaust is NOT used); the user's VR target is **72 Hz** (lower if not too bad); the GTX 1660 dev machine should run the game at low settings; all in-game text/speech is **German**; all 3D models are made by us in Blender; moped sounds come from the user's S51 pack. Race format chosen: ~8 riders per heat, 5 laps. Open research items are listed in PLAN.md section 10.
