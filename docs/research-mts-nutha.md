@@ -199,3 +199,34 @@ Arrive Friday -> park/pitch caravan or tent -> **registration -> technical inspe
 ---
 # Decision log
 - **Engine/tuning model: REALISTIC PHYSICS** (user, 2026-12-17): torque curve from port timing/carb/exhaust tuning, fuel-air mixture (jetting, needle position, float level), ignition timing, heat/seizure, wear, chain/clutch/tyre/traction on sand. To be researched properly (2-stroke port timing + expansion-chamber/stack resonance, NKJ needle-jet carb flow, sand/dirt tyre friction model) before the Unity architecture plan is written.
+
+---
+# Update 5 - SR2 controls (source: original "Betriebsanleitung für den SR2", simsonmuzeum.cz PDF) + VR plan
+
+## Decision (user): VR = first person only; maximum realism for throttle, clutch, brake.
+
+## Stock SR2 control layout (factory manual, Bild 4)
+- **LEFT grip:** **Schaltdrehgriff** (twist-grip gear selector) - positions **0 (neutral) / 1 / 2** with a mark on the grip piece; **clutch lever** (Kupplungshebel) on the left too; also dimmer switch + horn button. Clutch = **3-plate oil-bath**.
+- **RIGHT grip:** **Gasdrehgriff** (twist throttle) and **Handbremshebel = FRONT brake** (hub brake; manual: use with caution on sand, wet and in corners so the front wheel doesn't slide out).
+- **Rear brake = back-pedal ("Rücktritt", like a bicycle)**: pedalling backwards brakes the rear wheel.
+- **Engine start = pedal kick-starter**: from standstill, gear selector on 0, clutch pulled, put the pedal arm in a good position, **release the clutch**, **push the pedal down hard** -> engine starts. Cold start: fuel tap open, ignition on (centre position), **choke closed**, **Tupfer (float tickler)** pressed 5-6 s with throttle fully open until fuel overflows, then throttle 1/2-3/4, then as above. Warm engine: no tickler, no choke. Open choke when running smoothly.
+- **Moving off:** clutch pull -> select 1st (mark on 1) -> release clutch slowly while opening throttle (twist **from front to back**).
+- **Upshift 1->2:** throttle off (twist forward), pull clutch, **turn the Schaltdrehgriff with the clutch lever all the way back**, release clutch slowly, throttle on.
+- **Downshift 2->1:** throttle off, clutch, twist grip forward (mark on 1), release slowly **with a bit of throttle blip**; "feel" skill.
+- **Neutral:** with clutch pulled turn the grip until the mark shows 0; engine can idle.
+- **Pedalling like a bicycle** (engine off): selector on 2 and clutch pulled; pushing the bike: selector on 0, clutch released.
+- Race-bike caveat: Rennate is modified (custom stack exhaust, re-set ignition, short gearing); real race builds may differ (pedal, back-pedal brake, switches). Check footage before locking the cockpit.
+- Ignition 2.5 mm BTDC, points gap 0.4 mm, 6 V 18 W flywheel magneto (stock).
+
+## At the actual race start (ost-moped videos)
+Engine running, **clutch lever held**, gear in; **flag moves down-to-up -> release clutch, gear in, go** (the announcer-style description: "wenn die Fahne von unten nach oben geht, darf die Hand sofort einkuppeln, den Gang reinhauen"). Riders also **push-start / kick-start side by side** on the grid. Paddock start-up uses the pedal kick-starter ("Komm, kicken mal so").
+
+## VR realism proposals (not facts)
+- **Left hand:** clutch lever = analog grip/trigger squeeze (real pull travel); **gear selector = wrist twist of the left controller** (0/1/2 detents, with haptic click) *while* clutch is pulled - that mirrors the real "twist the grip with the lever pulled". 
+- **Right hand:** throttle = **wrist twist of the right controller** (analog, rolls back toward you = more gas; return spring), front brake = analog **trigger** (lever). A fallback mapping puts throttle on a trigger for people who find twist tracking unreliable.
+- **Rear brake (back-pedal):** foot action is not trackable -> map to a button (or a virtual pedal you tap with a controller), or combine with a small "foot back" gesture; keep it optional if race bikes have no pedal brake.
+- **Kick-start:** one real mechanical action: **grab the pedal/kick lever with the right hand and stomp down** (analog travel + resistance via haptics), only while clutch pulled and gear on 0 - with the original choke/tickler/fuel-tap procedure as a cold-start sequence. A hot restart = just the kick. Compression feel and failed kicks (flooded engine / fouled plug) should be physical.
+- **Lean and steer:** body lean via headset position, steering via hand angle on the grip; counter-steering physics for high-speed turns, slides on sand.
+- **Comfort (first person only):** no third-person; use stable horizon cues (handlebar/tank always in view), vignette on hard slides, reduce camera shake, optional snap-lean smoothing.
+- **Paperwork/UI:** world-space clipboard (entry form), workbench for jets/sprockets/ignition.
+- **Architecture rule:** abstract input actions (steer, throttle, clutch, gear, front brake, rear brake, kick, choke, tickler, fuel tap, ignition switch) so keyboard, gamepad and VR all drive the same bike simulation.
