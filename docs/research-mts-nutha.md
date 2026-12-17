@@ -230,3 +230,9 @@ Engine running, **clutch lever held**, gear in; **flag moves down-to-up -> relea
 - **Comfort (first person only):** no third-person; use stable horizon cues (handlebar/tank always in view), vignette on hard slides, reduce camera shake, optional snap-lean smoothing.
 - **Paperwork/UI:** world-space clipboard (entry form), workbench for jets/sprockets/ignition.
 - **Architecture rule:** abstract input actions (steer, throttle, clutch, gear, front brake, rear brake, kick, choke, tickler, fuel tap, ignition switch) so keyboard, gamepad and VR all drive the same bike simulation.
+
+---
+# Decision log (VR)
+- **Platform: PC VR via Quest 2 (Link / Air Link / Virtual Desktop), OpenXR.** User is considering making **VR the main focus** (flat-screen keyboard/mouse/controller kept as secondary mode).
+- VR-first design implications to carry into the architecture plan: diegetic UI (clipboard, workbench, wall schedule board), cockpit/hand interaction as the primary input, paddock locomotion (smooth + teleport + roomscale), comfort system (stable cockpit reference, vignette on slides), performance budget for 90 fps (URP forward + MSAA, single-pass instanced, instanced/LOD crowd, baked lighting, cheap dust particles, avoid heavy screen-space post), XR Device Simulator for headset-less development, flat mode via the same abstract input actions.
+- Standalone Quest build: optional later (reduced quality).
