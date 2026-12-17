@@ -163,3 +163,29 @@ Tavily `include_images` + `include_image_descriptions` works (it is NOT Google I
 2. Exact chicane position, start/finish line location (the ZIEL wire), grandstand/fence extents.
 3. Sound sources and 3D models (SR2, S51, Schwalbe, ETZ, hot rods, tyres, hay bales, bunting, caravan).
 4. Unity architecture plan (see "Plan" below once drafted).
+
+---
+# Update 4 - Starting bike "Rennate", full-weekend structure, realism
+
+## Decisions (user)
+1. **Full time cycle** Friday arrival -> Saturday evening (real clock/day-night).
+2. **Starting vehicle = ost-moped.de's "Rennate"** (Simson SR2 race build, start number **48**). User believes: *"NRJ 14 mm carb and ZT Tuning exhaust"* (to verify).
+3. **Failures/crashes/mud/dust "like IRL"**.
+
+## What I could verify about Rennate (video "We're getting Rennate ready for the Mühlenring in Nutha!", ost-moped.de, 24 Sep 2025)
+- Verified in the video: SR2 race bike, rider is heavy (weight disadvantage called out), **start number 48** (plate on the bike), custom exhaust: a **hollow-drilled dummy muffler TIG-welded onto a short "chimney" stack** (exhaust had fallen off at the last event). **Ignition timing re-set** = "a really, really crass amount" of extra power, instantly spritzig. Carburetor was cleaned (it ran **too rich**, didn't rev out at full throttle). **Short gearing: small front sprocket (11 teeth, "Elfer Ritzel") + big rear sprocket**; with GPS they measured **46 km/h**, estimated ~50-54 km/h with 12 teeth; spare sprockets and chain links brought to the track to change gearing on site. Original SR2 sprocket/chainring data: 36-tooth rear; 11T -> ratio 3.27, 12T -> 3.0, 15T -> 2.4 (stock).
+- **NOT verified:** NRJ/14 mm carb, ZT-Tuning exhaust. Notes: the stock SR2 carb is **BVF NKJ 122-4** (not NRJ): **12 mm bore**, main jet 55, needle jet 210, no idle-jet system, needle-jet/slide design. A "14 mm NKJ" would be a bigger-bore/tuned variant. The **ZT-Tuning exhaust** is a real product (chrome, larger volume, for SR1/SR2/SR2E/KR50/SR4-1, ~139 EUR). Ask the user for the source of the "NRJ 14 / ZT exhaust" statement before locking the spec.
+- Rule fit (SR2 class): original engine, **original cylinder**, original frame + wheels; **carb and exhaust FREE**. So carb + exhaust + ignition + gearing + jetting are the legal tuning levers. A **ZT53N cylinder kit (40 mm bore, ~53 cc, Stage 1/2)** is NOT legal in SR2 class but fits the **"Moped bis 80 ccm ohne Membran"** class (free carb/exhaust).
+
+## Engine / tuning data for the physics model (stock SR2 + references)
+- Rheinmetall RH50 II: 1-cyl 2-stroke flat piston, **bore 38 mm, stroke 42 mm, 47.6 cm3**, compression **7:1**, **1.5 PS @ 5000 rpm** (short), 1.3 PS @ 4200 (continuous), mix **1:25** (stock), ignition **2.5 mm before TDC**, points gap 0.4 mm, spark plug M14-225 (0.4 mm gap), 2-speed hand shift (twist grip), pedal kick-start, weight ~54-55 kg, 6 L tank (SR2), 26x2.00 tyres.
+- SR2E later: 1.8-2.0 PS. Tuned engines (forum dyno): SR2 with big-bore kit + 16 mm Amal carb + good exhaust ~ **2.8-3.3 PS at the wheel at ~8,400-9,400 rpm**; races rev ~12-13k in extreme builds. ZT Stage 1/2: 53 cc kits with 15-16 mm carbs and dyno curves (red = standard, blue = Stage 1, Stage 2 more).
+- Tuning levers for gameplay: ignition timing (retard/advance, measured in mm BTDC), main jet (52 / 55 / 57 for NKJ), needle jet/clip position, carb size (12 / 14 / 16 mm), exhaust (stock long ~660/680 mm vs ZT vs short stack), front sprocket (11/12/15 T) vs rear 36 T, spark plug heat range, fuel mix, tyre pressure, tyre choice, chain tension, brake/clutch setup, rider position/weight. Failure modes: lean seizure, rich = doesn't rev out, exhaust cracks/falls off, chain jumps, clutch slips, spoke/hub breakage (seen at 24h Simson race), brake lever bends, ignition issues (points), bearing failures.
+
+## Race-day structure for the sim (from real events)
+- Class "SR2 Männer": **2 heats + final**, points; clutch-start on flag; training sessions Fri 17:30-20 and Sat 08:30-09:30; briefing 09:45; racing from 10:00; awards in the evening; each rider may enter **2 classes** (so e.g. SR2 + another class on the same day); max 100 riders in the rules, 130+ in practice.
+- Class names to implement for the SR2 bike: "SR2 Männer", "SR2 Frauen" (women), plus fun class(es); other bikes (80 cc moped, 150/500 cc vintage, sidecars, pre-war) and cars are AI traffic in their own heats.
+- Technical inspection fails (and banter) are part of the story: noise, brakes, steering head bearing, wheel bearings, fuel cap, extinguisher, glass taped, tank mat when refuelling. 16 dB / "60 dB" joke in video; **noise is judged at inspection**.
+
+## IRL flavour for the full weekend (from ost-moped's videos)
+Arrive Friday -> park/pitch caravan or tent -> **registration -> technical inspection** -> training laps -> evening party with a live band at the Rennstall (late nights until ~03:30 are real) -> Saturday briefing -> heats -> final -> awards -> party. Mid-weekend repairs in the paddock are normal (welding, ignition setting, sprocket swaps, carb cleaning). Weight and starts decide a lot: "it's a kind of acceleration race"; the fastest starter often wins. Bad starts are common; **pushing the bike to the finish if it dies** is accepted.
