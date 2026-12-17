@@ -11,6 +11,7 @@ Everything for the game in one place. Unity project itself lives on the user's P
 | `reference/track-schematic.svg` | Own schematic of the oval (measured, approximate) |
 | `tools/fetch_assets.py` | One command to re-download all media (images, PDFs, satellite, optional source texts) |
 | `tools/*.json` | Manifests: image URLs, documents, source URLs, saved index |
+| `media/images/eichi-reference/` (git-ignored) | Two reference photos of Eichi + appearance notes (private) |
 | `media/` (git-ignored) | **Photos, satellite images, PDFs (entry form, waiver, SR2 manual), source texts, video transcripts** |
 
 ## Media inventory (media/)
