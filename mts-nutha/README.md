@@ -1,5 +1,7 @@
 # MTS Nutha Simulator - project folder
 
+**Handing over to the PC? Start with `handoff/00-START-HERE.md`.**
+
 Everything for the game in one place. Unity project itself lives on the user's PC (separate session).
 
 | Path | What |
