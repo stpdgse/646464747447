@@ -14,15 +14,14 @@ def tyre_mesh(name, tread="M3", col="Wheels", nu=360, nv=28):
     rc = RIM_R_SEAT                       # bead radius
     h = TYRE_R_OUT - rc                   # section height
     # profile: bead -> sidewall -> shoulder -> crown (v from -1..1 across)
+    PTS = [(-RIM_W / TYRE_W, 0.0), (-0.86, 0.10), (-0.99, 0.30), (-0.97, 0.55), (-0.80, 0.80), (-0.46, 0.94), (0.0, 1.0),
+           (0.46, 0.94), (0.80, 0.80), (0.97, 0.55), (0.99, 0.30), (0.86, 0.10), (RIM_W / TYRE_W, 0.0)]
+    _curve = catmull([(x, 0.0, r) for x, r in PTS], 12)
     def prof(v):
-        # v in [-1,1] across the section. returns (radius, axial offset, crown_flag)
-        a = max(-1, min(1, v)) * math.pi / 2 * 0.98
-        # superellipse-ish section
-        ax = (TYRE_W / 2) * math.sin(a) ** 1 if abs(v) < 1 else (TYRE_W/2) * math.copysign(1, v)
-        crown = max(math.cos(a), 0.0) ** 0.45
-        r = rc + 0.004 + (h - 0.004) * crown
-        ax = (TYRE_W / 2) * math.copysign(abs(math.sin(a)) ** 0.8, v)
-        return r, ax
+        t = (max(-1.0, min(1.0, v)) + 1) / 2 * (len(_curve) - 1)
+        i0 = int(min(t, len(_curve) - 2)); f = t - i0
+        p = _curve[i0].lerp(_curve[i0 + 1], f)
+        return rc + 0.001 + (h - 0.001) * max(p.z, 0.0), (TYRE_W / 2) * p.x
     verts = []
     for iu in range(nu):
         th = 2 * math.pi * iu / nu
@@ -82,6 +81,7 @@ def hub(name, front, col="Wheels"):
         parts.append(lathe(name + "_drum", drum, 64, alu, col))
         for s in (-1, 1):
             parts.append(lathe(f"{name}_flange{s}", [(0.036, s * 0.030), (0.0415, s * 0.030), (0.0425, s * 0.033), (0.0415, s * 0.036), (0.036, s * 0.036)], 72, alu, col))
+    parts.append(cyl(name + "_sleeve", 0.0125, 0.100 if front else 0.108, seg=20, mat_=steel, col=col))
     # axle + nuts
     parts.append(cyl(name + "_axle", 0.0055, 0.22 if front else 0.20, seg=16, mat_=steel, col=col))
     for s in (-1, 1):

@@ -50,9 +50,9 @@ def front_fender(col="Body", color=None):
     n = 90
     angles = [191 - (191 - 62) * i / (n - 1) for i in range(n)]
     def R(t):
-        return 0.318 + 0.030 * math.sin(t * math.pi * 0.9) + 0.006 * t
+        return 0.318 + 0.004 * math.sin(t * math.pi * 0.9) + 0.004 * t
     def W(t):
-        return 0.066 + 0.012 * math.sin(t * math.pi) 
+        return 0.050 + 0.008 * math.sin(t * math.pi) 
     def E(t):
         return 0.078 + 0.018 * math.sin(t * math.pi)
     ob = arch_shell("front_fender", hub, angles, R, W, E, 0.0016, n, 25, paint(color, "PaintFender"), col, crown=0.0, bead=0.0035)
@@ -70,23 +70,20 @@ def rear_fender(col="Body", color=None):
         return 0.094 + 0.014 * math.sin(t * math.pi)
     return arch_shell("rear_fender", hub, angles, R, W, E, 0.0016, n, 27, paint(color, "PaintFender"), col, bead=0.004)
 
-def tank(col="Body", color=None):
-    p = [D(1070, 335), D(1130, 280), D(1215, 225), D(1280, 215), D(1330, 235)]
-    path = catmull([D(1062, 345), D(1120, 300), D(1200, 258), D(1280, 235), D(1337, 232)], 14)
-    L = len(path)
-    def rad(t):          # lateral half-width
-        return 0.115 * (math.sin(min(max(t, 0.0), 1.0) * math.pi) ** 0.55) * (0.65 + 0.35 * t) + 0.004
-    def ratio(t):
-        return 1.05 + 0.12 * (1 - t)
-    bm = bmesh.new()
-    sweep(bm, path, rad, 32, ratio, True)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = finish(bm, "tank", paint(color), True, col)
-    ob.scale = (1, 1, 1)
-    # filler neck + cap
-    neck = cyl("tank_neck", 0.026, 0.020, D(1215, 140) + Vector((0, 0, 0.0)), seg=32, mat_=mat("Chrome", (0.8, 0.8, 0.82), 1, 0.12), col=col)
-    cap = lathe("tank_cap", [(0, 0), (0.022, 0), (0.026, 0.002), (0.026, 0.006), (0.020, 0.010), (0.014, 0.012), (0, 0.012)], 40, mat("Chrome"), col, D(1215, 140) + Vector((0, 0, 0.010)))
-    return [ob, neck, cap]
+def tank(color=None, col="Body"):
+    """Teardrop tank lofted from the museum side photo; filler neck + cap placed on its top surface (ray cast)."""
+    import os, sys
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+    import attach
+    S = [(1062, 330, 358, 0.030), (1100, 270, 372, 0.070), (1150, 205, 380, 0.100), (1210, 160, 378, 0.116), (1260, 152, 365, 0.116), (1284, 172, 340, 0.094), (1298, 204, 308, 0.056)]
+    st = [(D(a, t).x, D(a, t).z, D(a, bt).z, w) for a, t, bt, w in S]
+    ob = loft("tank", st, paint(color, "PaintBody"), col, n=40, expo=2.5, bottom_narrow=0.18, cap=0.45, subsurf=1)
+    loc, nor = attach.hit(ob, (D(1215, 100).x, 0.0031, D(1215, 100).z + 0.2), (0, 0.0003, -1))
+    out = [ob]
+    if loc is not None:
+        out.append(cyl("tank_neck", 0.026, 0.020, loc + Vector((0, 0, -0.004)), seg=32, mat_=mat("Chrome", (0.8, 0.8, 0.82), 1, 0.12), col=col))
+        out.append(lathe("tank_cap", [(0, 0), (0.022, 0), (0.026, 0.002), (0.026, 0.006), (0.020, 0.010), (0.014, 0.012), (0, 0.012)], 40, mat("Chrome"), col, loc + Vector((0, 0, 0.006))))
+    return out
 
 def saddle(col="Seat"):
     """Sprung leather saddle (Schwingsattel). Built as a lofted grid, x from nose to tail."""

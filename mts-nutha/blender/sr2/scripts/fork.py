@@ -1,5 +1,6 @@
 """Front end: steering stem, leading-link fork, bars, grips, levers, headlamp, mud flap."""
-import math, bmesh, bpy
+import math, bmesh, bpy, os, sys
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))
 from mathutils import Vector
 from lib import *
 from calib import *
@@ -32,16 +33,22 @@ def fork(col="Frontend", color=None):
         out.append(cyl(f"fork_cap_boss_{s}", 0.0085, 0.0045, (boss.x, y0 + 0.0155 * s, boss.z), (math.pi / 2, 0, 0), 20, alu, col))
         bead = [(D(1440, 588).x, D(1440, 588).z), (D(1488, 580).x, D(1488, 580).z), (D(1490, 592).x, D(1490, 592).z), (D(1442, 600).x, D(1442, 600).z)]
         out.append(extrude(f"fork_cap_bead_{s}", chaikin(bead, 3), min(y0 + 0.012 * s, y0 + 0.0165 * s), max(y0 + 0.012 * s, y0 + 0.0165 * s), 0.0012, 1, alu, col))
-    # handlebar: swept-back, raised
-    b0 = top
+    # handlebar (swept back, raised): grips are built ALONG the bar path so they sit on the tube
+    import attach
     for s in (-1, 1):
-        pts = [Vector((b0.x - 0.002, 0.012 * s, b0.z + 0.012)), Vector((b0.x - 0.006, 0.10 * s, b0.z + 0.034)), Vector((b0.x - 0.022, 0.20 * s, b0.z + 0.032)),
-               Vector((b0.x - 0.050, 0.285 * s, b0.z + 0.010)), Vector((b0.x - 0.068, 0.325 * s, b0.z - 0.004))]
-        out.append(tube(f"handlebar_{s}", pts, 0.0112, 16, 10, mat_=chrome, col=col))
-        gp = [pts[-1] + Vector((0.020, -0.050 * s, 0.020)), pts[-1] + Vector((0.004, 0.003 * s, 0.002))]
-        out.append(tube(f"grip_{s}", [Vector((gp[0].x + 0.010, 0.255 * s, b0.z + 0.012)), Vector((gp[1].x, 0.325 * s, b0.z - 0.020))], 0.0155, 16, 2, mat_=black, col=col, spline=False))
-    out.append(cyl("bar_clamp", 0.017, 0.045, b0 + Vector((0, 0, -0.012)), (math.pi / 2, 0, 0), 20, chrome, col))
+        pts = bar_pts(s); pc = attach.bar_path(pts, 12)
+        out.append(tube(f"handlebar_{s}", pts, 0.0112, 16, 12, mat_=chrome, col=col))
+        u_in = 0.70 if s > 0 else 0.76      # left = longer twist-shifter sleeve
+        out.append(tube(f"grip_{s}", attach.bar_segment(pc, u_in, 1.0, 10), 0.0160, 18, 2, mat_=black, col=col, spline=False))
+        out.append(sphere(f"grip_end_{s}", 0.0160, attach.bar_at(pc, 1.0)[0], seg=16, mat_=black, col=col))
+    out.append(cyl("bar_clamp", 0.017, 0.045, BAR0 + Vector((0, 0, 0.002)), (math.pi / 2, 0, 0), 20, chrome, col))
     return out
+
+BAR0 = D(1236, 40)
+def bar_pts(s):
+    b0 = BAR0
+    return [Vector((b0.x - 0.002, 0.012 * s, b0.z + 0.012)), Vector((b0.x - 0.006, 0.10 * s, b0.z + 0.034)), Vector((b0.x - 0.022, 0.20 * s, b0.z + 0.032)),
+            Vector((b0.x - 0.050, 0.285 * s, b0.z + 0.010)), Vector((b0.x - 0.068, 0.325 * s, b0.z - 0.004))]
 
 def headlamp(col="Frontend"):
     """Die-cast silver bucket: tapered towards the rear, visor bulge on top, slim chrome rim, convex lens, cream switch knob."""

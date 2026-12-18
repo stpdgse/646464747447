@@ -24,3 +24,7 @@ Axes: bike faces +X, left = +Y, Z up, metres.
 ## Status
 Comparison pass 2 done (197k tris): tapered die-cast headlamp, fork foot caps, NKJ carb rebuilt from photo, left magneto cover, exhaust moved to the left side (per photos), rear hub carrier/brake plate/torque arm, flatter race bars, valves, sky lighting. Remaining ideas: tank seams, tyre sidewall lettering, decals, cable routing polish, LODs + UVs + 4K textures for Unity.
 Known gaps and next passes are listed in `../../plan/PLAN.md` once the comparison pass is done.
+
+## Checks (same as the RT)
+`python3 scripts/clip_sr2.py` runs clip + float + must-touch checks (common/clipcheck.py, common/attach.py). Current SR2 result: 216 meshes, 0 clipping pairs, 0 loose parts, 0 missing attachments.
+Grips/levers/perches are built along the bar path, tank is a lofted body, tank/fuel tap/bolts/rivets/screws/tail lamp/plates/springs are placed on surfaces (`attach_sr2.py`).

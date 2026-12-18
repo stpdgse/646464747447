@@ -11,6 +11,7 @@ def build():
     drive.chain(); drive.cranks(); drive.exhaust_zt(); drive.rear_hub_details()
     import race; race.plates()
     controls.controls(); controls.seat_support(); controls.taillamp()
+    import attach_sr2; attach_sr2.build()
     print('tris', tris())
 
 if __name__ == '__main__':

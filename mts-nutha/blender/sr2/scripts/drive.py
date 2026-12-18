@@ -6,7 +6,7 @@ from calib import *
 import engine as eng
 
 PITCH = 0.0127
-CH_Y = -0.056
+CH_Y = -0.044
 
 def sprocket(name, teeth, y, centre, col="Drive", thick=0.003):
     r = PITCH * teeth / (2 * math.pi)
@@ -26,11 +26,13 @@ def sprocket(name, teeth, y, centre, col="Drive", thick=0.003):
 
 def chain(col="Drive", teeth_r=36, teeth_f=11, front=None):
     rear = REAR
-    fr = front or D(872, 648)
+    fr = front or D(834, 650)
     out = []
     sr, r1 = sprocket("sprocket_rear", teeth_r, CH_Y, rear, col)
     sf, r2 = sprocket("sprocket_front", teeth_f, CH_Y, fr, col)
     out += [sr, sf]
+    out.append(cyl('output_boss', 0.016, 0.045, Vector((fr.x + 0.012, CH_Y, fr.z)), (0, math.pi / 2, 0), 20, mat('AluCast'), col))
+    out.append(cyl('rear_sprocket_spacer', 0.050, 0.014, Vector((REAR.x, -0.040, REAR.z)), (math.pi / 2, 0, 0), 24, mat('SteelZinc'), col))
     C1 = Vector((rear.x, rear.z)); C2 = Vector((fr.x, fr.z))
     d = C2 - C1; L = d.length; u = d / L; p = Vector((-u.y, u.x))
     al = math.asin((r1 - r2) / L)
@@ -100,9 +102,9 @@ def cranks(col="Drive", angle_deg=52):
     steel = mat("SteelZinc", (0.55, 0.56, 0.58), 1.0, 0.3); rubber = mat("PedalRubber", (0.03, 0.03, 0.03), 0, 0.7)
     chrome = mat("Chrome", (0.8, 0.8, 0.82), 1.0, 0.12)
     P = D(843, 612)
-    out = [cyl("crank_axle", 0.0095, 0.24, P, (math.pi / 2, 0, 0), 20, steel, col)]
+    out = [cyl("crank_axle", 0.0095, 0.31, P, (math.pi / 2, 0, 0), 20, steel, col)]
     for s, ang in ((-1, angle_deg), (1, angle_deg + 180)):
-        y = 0.105 * s
+        y = 0.140 * s
         a = math.radians(ang); d = Vector((math.cos(a), 0, math.sin(a)))
         e = P + d * 0.125 + Vector((0, y, 0)); b = P + Vector((0, y, 0))
         # tapered flat arm
@@ -158,10 +160,10 @@ def rear_hub_details(col="Drive"):
     steel = mat("SteelZinc"); alu = mat("AluCast"); chrome = mat("Chrome"); red = mat("BrakeArmRed", (0.55, 0.06, 0.04), 0, 0.4)
     out = []
     # sprocket carrier ring (right) with bolts
-    out.append(lathe("sprocket_carrier", [(0.046, CH_Y - 0.004), (0.070, CH_Y - 0.004), (0.070, CH_Y + 0.0), (0.046, CH_Y + 0.0)], 72, steel, col, loc=REAR, rot=(math.pi / 2, 0, 0)))
+    out.append(lathe("sprocket_carrier", [(0.046, -CH_Y - 0.0), (0.070, -CH_Y - 0.0), (0.070, -CH_Y + 0.004), (0.046, -CH_Y + 0.004)], 72, steel, col, loc=REAR, rot=(math.pi / 2, 0, 0)))
     for i in range(6):
         a = math.radians(i * 60 + 10)
-        out.append(cyl(f"sprocket_bolt_{i}", 0.0032, 0.010, (REAR.x + 0.059 * math.cos(a), CH_Y - 0.002, REAR.z + 0.059 * math.sin(a)), (math.pi / 2, 0, 0), 6, chrome, col))
+        out.append(cyl(f"sprocket_bolt_{i}", 0.0032, 0.010, (REAR.x + 0.059 * math.cos(a), CH_Y - 0.006, REAR.z + 0.059 * math.sin(a)), (math.pi / 2, 0, 0), 6, chrome, col))
     # brake backing plate (left) with cam arm
     out.append(lathe("rear_brake_plate", [(0.0, 0.0), (0.050, 0.0), (0.052, 0.004), (0.050, 0.008), (0.0, 0.008)], 48, alu, col, loc=REAR + Vector((0, 0.058, 0)), rot=(-math.pi / 2, 0, 0)))
     out.append(tube("rear_brake_arm", [REAR + Vector((0.0, 0.070, 0.0)), REAR + Vector((-0.020, 0.072, -0.040)), REAR + Vector((-0.016, 0.072, -0.078))], 0.0055, 10, 8, mat_=red, col=col))

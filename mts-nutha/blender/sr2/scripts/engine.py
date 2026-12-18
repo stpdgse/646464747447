@@ -32,11 +32,6 @@ def engine(col="Engine", carb_bore=0.014):
     for i, (a, b) in enumerate([(900, 590), (1040, 592), (975, 676), (1050, 640)]):
         p = D(a, b)
         out.append(cyl(f"magneto_screw_{i}", 0.0042, 0.004, (p.x, 0.099, p.z), (math.pi / 2, 0, 0), 6, chrome, col))
-    # cover screws
-    for i in range(6):
-        a = i * math.pi / 3 + 0.3
-        out.append(cyl(f"cover_screw_{i}", 0.0042, 0.004, (cx + 0.012 + 0.086 * math.cos(a), -0.075 - 0.014, cz + 0.004 + 0.086 * math.sin(a)), (math.pi / 2, 0, 0), 6, chrome, col))
-    # cylinder barrel with fins + head, built along local Z then tilted
     cyl_base = Vector((cx + 0.012, 0.0, cz + 0.050))
     axis = Vector((math.sin(CYL_ANGLE), 0, math.cos(CYL_ANGLE)))
     rot_y = CYL_ANGLE
@@ -77,7 +72,7 @@ def carb(col="Engine", bore=0.014):
     zinc = mat("CarbZinc", (0.58, 0.60, 0.62), 0.9, 0.38)
     black = mat("BlackRubber", (0.012, 0.012, 0.012), 0, 0.6)
     out = []
-    base = Vector((CRANK.x - 0.052, 0.0, CRANK.z + 0.112))
+    base = Vector((CRANK.x - 0.052, 0.0, CRANK.z + 0.131))
     out.append(tube("intake_stub", [CRANK + Vector((0.06, 0, 0.085)), base + Vector((0.040, 0, 0.0)), base], 0.0165, 20, 6, mat_=alu, col=col))
     c = base + Vector((-0.040, 0, 0.0))
     # main body (axis = X)
@@ -104,6 +99,6 @@ def carb(col="Engine", bore=0.014):
     # fuel union (banjo) on the bowl side
     out.append(tube("fuel_union", [c + Vector((0.0, 0.020, -0.028)), c + Vector((0.0, 0.040, -0.028))], 0.0040, 10, 2, mat_=brass, col=col, spline=False))
     # bellows hose + wet air filter canister
-    out.append(tube("carb_bellows", [c + Vector((-0.052, 0, 0)), c + Vector((-0.095, 0, 0.003)), c + Vector((-0.128, 0, -0.004))], 0.0235, 24, 8, mat_=black, col=col))
-    out.append(lathe("air_filter", [(0, -0.032), (0.040, -0.032), (0.046, -0.027), (0.046, 0.027), (0.040, 0.032), (0, 0.032)], 48, mat("FilterBlack", (0.03, 0.03, 0.035), 0.5, 0.5), col, loc=c + Vector((-0.16, 0, -0.004)), rot=(0, math.pi / 2, 0)))
+    out.append(tube("carb_bellows", [c + Vector((-0.052, 0, 0)), c + Vector((-0.056, 0, 0)), c + Vector((-0.062, 0, 0))], 0.0190, 24, 4, mat_=black, col=col))
+    out.append(lathe("air_filter", [(0, -0.007), (0.030, -0.007), (0.034, -0.004), (0.034, 0.004), (0.030, 0.007), (0, 0.007)], 48, mat("FilterBlack", (0.03, 0.03, 0.035), 0.5, 0.5), col, loc=c + Vector((-0.067, 0, 0.0)), rot=(0, math.pi / 2, 0)))
     return out
