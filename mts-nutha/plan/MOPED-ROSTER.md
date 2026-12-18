@@ -1,5 +1,7 @@
 # Moped / vehicle roster for MTS Nutha Simulator
 
+**Decision (user): MZ RT 125 and Simson S51 are the two must-have bikes after the SR2; everything else comes in later updates. Build order: RT 125 first, then S51.**
+
 Evidence: class list on the real entry form (SR2 / Moped bis 80 ccm ohne Membran / Oldtimer bis 150 ccm / Oldtimer bis 500 ccm / Gespanne / Vorkrieg / Autos in autumn / Kinder), Nutha videos (SR2, S51, Schwalbe, "Kampfschwalbe", MZ ES/TS 125/150), other moped race fields (Allgaeu 3LMM entry list: Hercules MK/K50, Kreidler Florett RS, SR4-4 Habicht, SR2, Yamaha DT50, Honda CB50).
 
 Production rule: **one shared Simson kit** (wheels/tyres/hubs/levers/cables/chain/pedals/plates builder in `blender/common/`), then per model only the frame, bodywork, engine casting and details. Every moped uses the S51 sound pack (pitch/crossfade) - so engine models differ visually, not acoustically.
