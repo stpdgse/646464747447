@@ -131,3 +131,36 @@ def grass(name="Grass"):
     L(r.outputs["Color"], b.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4; L(n2.outputs["Fac"], bump.inputs["Height"]); L(bump.outputs["Normal"], b.inputs["Normal"])
     return m
+
+def brick(name="BrickRed", scale=6.0):
+    m, nt = _nodes(name)
+    if nt is None: return m
+    b = _principled(nt); b.inputs["Roughness"].default_value = 0.9; L = nt.links.new
+    bk = nt.nodes.new("ShaderNodeTexBrick"); bk.inputs["Scale"].default_value = scale
+    bk.inputs["Color1"].default_value = (0.42, 0.14, 0.09, 1); bk.inputs["Color2"].default_value = (0.30, 0.09, 0.06, 1); bk.inputs["Mortar"].default_value = (0.55, 0.53, 0.48, 1)
+    bk.inputs["Mortar Size"].default_value = 0.012; bk.inputs["Brick Width"].default_value = 0.5; bk.inputs["Row Height"].default_value = 0.14
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L(tc.outputs["Object"], sp.inputs["Vector"])
+    ad = nt.nodes.new("ShaderNodeMath"); ad.operation = 'ADD'; L(sp.outputs["X"], ad.inputs[0]); L(sp.outputs["Y"], ad.inputs[1])
+    cb = nt.nodes.new("ShaderNodeCombineXYZ"); L(ad.outputs["Value"], cb.inputs["X"]); L(sp.outputs["Z"], cb.inputs["Y"]); L(cb.outputs["Vector"], bk.inputs["Vector"])
+    n = _noise(nt, 4.0, 5); mx = _mix(nt, None, (0.12, 0.05, 0.03)); mx.inputs[0].default_value = 0.35
+    L(bk.outputs["Color"], mx.inputs[6]); L(n.outputs["Fac"], mx.inputs[0]); L(mx.outputs[2], b.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.8; bump.inputs["Distance"].default_value = 0.01; L(bk.outputs["Fac"], bump.inputs["Height"]); L(bump.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+def painted(name, color, rough=0.55, wear=0.25):
+    """painted sheet metal / wood with edge dirt"""
+    m, nt = _nodes(name)
+    if nt is None: return m
+    b = _principled(nt); b.inputs["Roughness"].default_value = rough; L = nt.links.new
+    n1 = _noise(nt, 3.0, 6); n2 = _noise(nt, 60.0, 4)
+    mx = _mix(nt, color, (color[0] * 0.55, color[1] * 0.55, color[2] * 0.5)); L(n1.outputs["Fac"], mx.inputs[0]); mx.inputs[6].default_value = (*color, 1)
+    L(mx.outputs[2], b.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.15; L(n2.outputs["Fac"], bump.inputs["Height"]); L(bump.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+def roof_tile(name="RoofSheet", color=(0.12, 0.06, 0.045)):
+    m, nt = _nodes(name)
+    if nt is None: return m
+    b = _principled(nt); b.inputs["Roughness"].default_value = 0.6; b.inputs["Metallic"].default_value = 0.3; L = nt.links.new
+    n1 = _noise(nt, 2.5, 6); r = _ramp(nt, color, (color[0] * 2.2, color[1] * 2.1, color[2] * 2.0), 0.35, 0.8); L(n1.outputs["Fac"], r.inputs["Fac"]); L(r.outputs["Color"], b.inputs["Base Color"])
+    return m
