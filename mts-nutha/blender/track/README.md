@@ -37,3 +37,17 @@ Procedural props for the Mühlenring Nutha weekend, built with `bpy` (all script
 
 Known limits: the tyre tread is real geometry only at LOD0. The sand and grass in the preview are flat procedural planes, not the final track.
 Steps 2 (buildings), 3 (camp) and 4 (utilities) are done. Rennstall details (window count, roof shape, stage position) are generic, not measured from photos. Van and caravan bodies are generic lofts, not copies of a real model. Not yet built: crowd people (needs the human pipeline), spectator grandstand, mill, real track mesh. Parking has no marked bays yet.
+
+## The track (`scripts/build_world.py`, `layout.json`)
+
+Built to the measured geometry in `plan/PLAN.md` section 3: stadium oval 135 x 62 m outer, 73 m straights, 26.5 m centreline radius, 9 m wide on the straights and 10 m in the turns, lap 312.5 m. The long axis is local +X; the `World` empty rotates it 27 degrees north of east. Race direction is counter-clockwise, which is an assumption (not verified).
+
+- **Surface** (`tk_track.py`): a 0.6 m by 30-column mesh around the lap. Outside berms of loose sand in the turns, small inside berms, three racing-line grooves, and noise ruts. A `loose` vertex colour (0 = packed, 1 = loose sand) drives the sand shader and is exported to Unity for the tyre-surface model. Edges sink below the grass so there is no hard seam.
+- **Infield strip:** a sand strip splitting the infield, from the schematic (position approximate).
+- **Dressing:** 2.4 m tyre-wall pieces all round the outer edge (gap at the gate posts), white tyre stacks at the turn apexes, 6 m wire fence with bunting behind the wall, ZIEL gate and chequered start band at x = 12 m on the south straight, a hay-bale chicane, marshal posts with flags at the turn exits.
+- **Site:** control trailer, registration and inspection tents, light masts, Rennstall and mill NE, food stands, toilets, parking rows SE, camp W, trees N and E.
+- **Instancing:** each asset is built once as a hidden template and cloned with shared mesh data (353 placements, about 8.8k objects), so the render and the FBX stay manageable.
+
+Outputs: `layout.json` (committed, 42 KB: centreline every 2 m with width and turn weight, plus every placement with asset name, position, yaw), `export/track_surface.fbx` (surface, strip, start band, ground, git-ignored), previews `track_aerial / start_line / turn / site.png`.
+
+Not verified: race direction, exact start/finish and chicane positions, infield strip shape, banking (assumed flat), building positions (the mill and Rennstall sit NE as in the aerial photos but are not placed from a survey).

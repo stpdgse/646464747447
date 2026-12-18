@@ -127,7 +127,7 @@ def grass(name="Grass"):
     if nt is None: return m
     b = _principled(nt); b.inputs["Roughness"].default_value = 0.95; L = nt.links.new
     n1 = _noise(nt, 1.2, 5); n2 = _noise(nt, 30.0, 6)
-    r = _ramp(nt, (0.10, 0.18, 0.04), (0.28, 0.36, 0.10), 0.3, 0.7); L(n1.outputs["Fac"], r.inputs["Fac"])
+    r = _ramp(nt, (0.11, 0.17, 0.05), (0.25, 0.30, 0.11), 0.3, 0.7); L(n1.outputs["Fac"], r.inputs["Fac"])
     L(r.outputs["Color"], b.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.4; L(n2.outputs["Fac"], bump.inputs["Height"]); L(bump.outputs["Normal"], b.inputs["Normal"])
     return m
@@ -163,4 +163,21 @@ def roof_tile(name="RoofSheet", color=(0.12, 0.06, 0.045)):
     if nt is None: return m
     b = _principled(nt); b.inputs["Roughness"].default_value = 0.6; b.inputs["Metallic"].default_value = 0.3; L = nt.links.new
     n1 = _noise(nt, 2.5, 6); r = _ramp(nt, color, (color[0] * 2.2, color[1] * 2.1, color[2] * 2.0), 0.35, 0.8); L(n1.outputs["Fac"], r.inputs["Fac"]); L(r.outputs["Color"], b.inputs["Base Color"])
+    return m
+
+def track_sand(name="TrackSandLoose"):
+    """sand driven by the 'loose' vertex colour: 0 = packed dark racing line, 1 = loose light sand / berm"""
+    m, nt = _nodes(name)
+    if nt is None: return m
+    b = _principled(nt); b.inputs["Roughness"].default_value = 0.95; L = nt.links.new
+    vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "loose"
+    sep = nt.nodes.new("ShaderNodeSeparateColor"); L(vc.outputs["Color"], sep.inputs["Color"])
+    n1 = _noise(nt, 0.8, 5); n2 = _noise(nt, 18.0, 6); n3 = _noise(nt, 120.0, 3)
+    packed = _ramp(nt, (0.30, 0.15, 0.07), (0.40, 0.21, 0.10), 0.3, 0.7); L(n2.outputs["Fac"], packed.inputs["Fac"])
+    loose = _ramp(nt, (0.62, 0.38, 0.19), (0.76, 0.50, 0.27), 0.3, 0.7); L(n1.outputs["Fac"], loose.inputs["Fac"])
+    mx = _mix(nt); L(sep.outputs["Red"], mx.inputs[0]); L(packed.outputs["Color"], mx.inputs[6]); L(loose.outputs["Color"], mx.inputs[7]); L(mx.outputs[2], b.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.6; bump.inputs["Distance"].default_value = 0.02
+    comb = nt.nodes.new("ShaderNodeMath"); comb.operation = 'ADD'; L(n2.outputs["Fac"], comb.inputs[0]); L(n3.outputs["Fac"], comb.inputs[1])
+    L(comb.outputs["Value"], bump.inputs["Height"]); L(bump.outputs["Normal"], b.inputs["Normal"])
+    rr = nt.nodes.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = 0.8; rr.inputs["To Max"].default_value = 0.97; L(sep.outputs["Red"], rr.inputs["Value"]); L(rr.outputs["Result"], b.inputs["Roughness"])
     return m
