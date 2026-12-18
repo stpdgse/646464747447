@@ -56,7 +56,7 @@ def fence(name, length=6.0, height=1.25, rng=None, post_gap=2.0, bunt=True, col=
             out.append(cyl(f"{name}_ins{wi}_{i}", 0.008, 0.02, (x, -0.05, z), rot=(math.pi / 2, 0, 0), seg=6, mat_=mat("Insul", (0.8, 0.8, 0.75), rough=0.4), col=col))
     if bunt:
         for i in range(n):
-            out += bunting(f"{name}_bunt{i}", (xs[i] + 0.04, -0.07, height - 0.03), (xs[i + 1] - 0.04, -0.07, height - 0.03), sag=0.16, rng=rng, col=col,
+            out += bunting(f"{name}_bunt{i}", (xs[i] + 0.01, -0.045, height - 0.03), (xs[i + 1] - 0.01, -0.045, height - 0.03), sag=0.16, rng=rng, col=col,
                            colors=rng.choice((("red", "yellow", "green", "blue", "white"), ("yellow", "white", "blue", "red"), ("orange", "white", "green", "yellow", "blue"))))
     return out
 
@@ -141,7 +141,7 @@ def flag(name, kind="chequer", loc=(0, 0, 0), rot=(0, 0, 0), size=(0.80, 0.60), 
             i, j = idx[l.vert]; l[uvl].uv = (i / nu * (size[0] / size[1]), j / nv)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     cl = finish(bm, name + "_cloth", m, True, col)
-    cl.location = (0.025, 0, stick - size[1] / 2 - 0.06)
+    cl.location = (0.0, 0, stick - size[1] / 2 - 0.06)
     pole = cyl(name + "_stick", 0.011, stick, (0, 0, stick / 2), seg=8, mat_=tk_mats.wood("FlagStick", (0.55, 0.42, 0.25)), col=col)
     knob = sphere(name + "_knob", 0.014, (0, 0, stick + 0.005), seg=10, mat_=tk_mats.wood("FlagStick", (0.55, 0.42, 0.25)), col=col)
     root = bpy.data.objects.new(name, None); collection(col).objects.link(root)
@@ -179,8 +179,7 @@ def text_board(name, text, loc=(0, 0, 0), size=(1.6, 0.55), col="Gate"):
     """black painted board with hand-lettered white text on the +Y... faces -Y (toward camera at -Y)"""
     root = bpy.data.objects.new(name, None); collection(col).objects.link(root)
     board = box(name + "_board", (size[0], 0.025, size[1]), (0, 0, 0), bevel=0.004, seg=1, mat_=mat("BoardBlack", (0.02, 0.02, 0.02), rough=0.55), col=col)
-    cu = bpy.data.curves.new(name + "_txt", 'FONT'); cu.body = text; cu.extrude = 0.004; cu.size = size[1] * 0.62; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
-    cu.bevel_depth = 0.0015
+    cu = bpy.data.curves.new(name + "_txt", 'FONT'); cu.body = text; cu.resolution_u = 2; cu.extrude = 0.004; cu.size = size[1] * 0.62; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
     t = bpy.data.objects.new(name + "_text", cu); collection(col).objects.link(t)
     t.rotation_euler = (math.pi / 2, 0, 0); t.location = (0, -0.0135, 0)
     t.data.materials.append(mat("PaintWhite", (0.88, 0.88, 0.84), rough=0.7))
@@ -202,7 +201,7 @@ def ziel_gate(name, width=7.0, loc=(0, 0, 0), rng=None, col="Gate"):
             br = tube(f"{name}_brace{i}{k}", [(x, 0, H - 0.5), (x + (0.6 if i == 0 else -0.6), 0.9 * (1 if k == 1 else -1), 0.0)], 0.012, seg=5, n=1, mat_=tk_mats.steel("Guy", 0.4), col=col, spline=False); br.parent = root; out.append(br)
     a = (-width / 2, 0, H - 0.25); b = (width / 2, 0, H - 0.25)
     w = tube(name + "_wire", _sag(a, b, 0.22, 30), 0.006, seg=6, n=1, mat_=tk_mats.steel("GateWire", 0.3), col=col, spline=False); w.parent = root; out.append(w)
-    for k, (ya, yb) in enumerate(((-0.06, -0.06), (0.06, 0.06))):
+    for k, (ya, yb) in enumerate(((-0.012, -0.012), (0.012, 0.012))):
         for o in bunting(f"{name}_bunt{k}", (a[0] + 0.1, ya, a[2] - 0.02), (b[0] - 0.1, yb, b[2] - 0.02), sag=0.22, size=(0.28, 0.36), rng=rng, col=col, colors=("red", "yellow", "green", "blue", "white", "orange")):
             o.parent = root; out.append(o)
     # board hangs from the wire on 2 short cords
@@ -211,7 +210,8 @@ def ziel_gate(name, width=7.0, loc=(0, 0, 0), rng=None, col="Gate"):
     tb[0].parent = root
     out += tb
     for dx in (-0.8, 0.8):
-        c = tube(f"{name}_hang{dx}", [(dx, -0.05, bz + 0.31), (dx, -0.05, H - 0.25 - 0.22 + 0.04 + (0.0))], 0.004, seg=5, n=1, mat_=mat("Cord", (0.55, 0.5, 0.4), rough=0.8), col=col, spline=False); c.parent = root; out.append(c)
+        tt = (dx + width / 2) / width; zw = H - 0.25 - 0.22 * 4 * tt * (1 - tt)
+        c = tube(f"{name}_hang{dx}", [(dx, -0.05, bz + 0.31), (dx, 0.0, zw)], 0.004, seg=5, n=1, mat_=mat("Cord", (0.55, 0.5, 0.4), rough=0.8), col=col, spline=False); c.parent = root; out.append(c)
     lamp = street_lamp(name + "_lamp", (width / 2 + 1.1, 0, 0), 6.0, -1.2, col)
     lamp[0].rotation_euler = (0, 0, math.pi); 
     for o in lamp: out.append(o)
@@ -248,7 +248,7 @@ def marshal_post(name, loc=(0, 0, 0), col="Marshal", rng=None):
     parts += [ext, ext_top]
     # number board on front
     hdr = box(name + "_header", (W + 0.09, 0.07, 0.16), (0, -D / 2, 1.98), mat_=wd, bevel=0.004, seg=1, col=col)
-    nb = box(name + "_nb", (0.62, 0.02, 0.40), (0.0, -D / 2 - 0.05, 1.98), mat_=mat("BoardOrange", (0.9, 0.42, 0.05), rough=0.6), bevel=0.003, seg=1, col=col)
+    nb = box(name + "_nb", (0.62, 0.02, 0.40), (0.0, -D / 2 - 0.042, 1.98), mat_=mat("BoardOrange", (0.9, 0.42, 0.05), rough=0.6), bevel=0.003, seg=1, col=col)
     parts += [hdr, nb]
     for o in parts: o.parent = root; out.append(o)
     stand = flag_stand(name + "_rack", (0.8, -0.1 , 0.0), col=col, rng=rng)

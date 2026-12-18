@@ -10,7 +10,7 @@ def _root(name, col):
 def _kid(root, o): o.parent = root; return o
 
 def _text(name, body, loc, size, color, root, col, rot=(math.pi / 2, 0, 0), extrude=0.004, align='CENTER'):
-    cu = bpy.data.curves.new(name, 'FONT'); cu.body = body; cu.size = size; cu.extrude = extrude; cu.align_x = align; cu.align_y = 'CENTER'
+    cu = bpy.data.curves.new(name, 'FONT'); cu.resolution_u = 2; cu.bevel_resolution = 0; cu.body = body; cu.size = size; cu.extrude = extrude; cu.align_x = align; cu.align_y = 'CENTER'
     t = bpy.data.objects.new(name, cu); collection(col).objects.link(t); t.location = loc; t.rotation_euler = rot
     cu.materials.append(mat("Txt_" + name, color, rough=0.5))
     for o in bpy.context.selected_objects: o.select_set(False)
@@ -21,7 +21,7 @@ def _wheel(name, r, w, root, col):
     rub = tk_mats.rubber("TrailerTyre", 0.2); rim = mat("TrailerRim", (0.6, 0.6, 0.62), metal=0.7, rough=0.4)
     t = lathe(name + "_tyre", [(r * 0.58, -w / 2), (r * 0.9, -w / 2 * 0.95), (r * 0.99, -w * 0.28), (r, 0), (r * 0.99, w * 0.28), (r * 0.9, w / 2 * 0.95), (r * 0.58, w / 2)], seg=40, mat_=rub, col=col, close_axis=False)
     t.rotation_euler = (math.pi / 2, 0, 0)
-    h = cyl(name + "_hub", r * 0.6, w * 0.9, seg=24, mat_=rim, col=col); h.rotation_euler = (math.pi / 2, 0, 0)
+    h = cyl(name + "_hub", r * 0.6, w * 1.04, seg=24, mat_=rim, col=col); h.rotation_euler = (math.pi / 2, 0, 0)
     return [_kid(root, t), _kid(root, h)]
 
 def control_trailer(name="trailer", loc=(0, 0, 0), L=6.0, W=2.4, H=2.3, col="Buildings", text="Mühlen·Ring·Nutha"):
@@ -29,7 +29,7 @@ def control_trailer(name="trailer", loc=(0, 0, 0), L=6.0, W=2.4, H=2.3, col="Bui
     white = tk_mats.painted("TrailerWhite", (0.86, 0.87, 0.85), 0.45); dark = mat("TrailerGlass", (0.03, 0.05, 0.07), rough=0.08, metal=0.3)
     floor_z = 0.62
     body = box(name + "_body", (L, W, H), (0, 0, floor_z + H / 2), bevel=0.05, seg=3, mat_=white, col=col); out.append(_kid(root, body))
-    chas = box(name + "_chassis", (L + 1.6, 0.18, 0.14), (-0.3, 0, floor_z - 0.09), mat_=tk_mats.steel("Chassis", 0.2), col=col); out.append(_kid(root, chas))
+    chas = box(name + "_chassis", (L + 1.6, 0.4, 0.2), (-0.3, 0, floor_z - 0.08), mat_=tk_mats.steel("Chassis", 0.2), col=col); out.append(_kid(root, chas))
     # drawbar + hitch
     for s in (-1, 1):
         out.append(_kid(root, tube(f"{name}_draw{s}", [(L / 2, s * 0.35, floor_z - 0.09), (L / 2 + 0.9, s * 0.04, floor_z - 0.09)], 0.03, seg=8, n=1, mat_=tk_mats.steel("Chassis", 0.2), col=col, spline=False)))
@@ -62,15 +62,17 @@ def control_trailer(name="trailer", loc=(0, 0, 0), L=6.0, W=2.4, H=2.3, col="Bui
     door = box(name + "_door", (0.85, 0.05, 1.85), (L / 2 - 0.65, fy - 0.01, floor_z + 0.95 + 0.05), mat_=tk_mats.painted("DoorWhite", (0.8, 0.81, 0.79), 0.5), col=col, bevel=0.01, seg=1); out.append(_kid(root, door))
     out.append(_kid(root, box(name + "_doorwin", (0.4, 0.012, 0.5), (L / 2 - 0.65, fy - 0.04, floor_z + 1.45), mat_=dark, col=col)))
     out.append(_kid(root, box(name + "_handle", (0.02, 0.04, 0.14), (L / 2 - 0.35, fy - 0.05, floor_z + 0.95), mat_=mat("Alu", (0.8, 0.8, 0.82), metal=0.9, rough=0.3), col=col)))
-    for i in range(3):   # steps (wooden pallet-like)
-        out.append(_kid(root, box(f"{name}_step{i}", (1.0, 0.32, 0.04), (L / 2 - 0.65, fy - 0.2 - i * 0.28, floor_z - 0.15 * (i + 0) ), mat_=tk_mats.wood("StepWood", (0.35, 0.25, 0.15)), col=col, bevel=0.003, seg=1)))
+    out.append(_kid(root, box(name + "_step0", (1.0, 0.45, 0.04), (L / 2 - 0.65, fy - 0.22, floor_z - 0.12), mat_=tk_mats.wood("StepWood", (0.35, 0.25, 0.15)), col=col, bevel=0.003, seg=1)))
+    for k, sx in enumerate((-0.48, 0.48)):
+        out.append(_kid(root, box(f"{name}_stringer{k}", (0.03, 0.45, 0.2), (L / 2 - 0.65 + sx, fy - 0.22, floor_z - 0.03), mat_=tk_mats.wood("StepWood", (0.35, 0.25, 0.15)), col=col)))
     # roof: slightly domed top rail, AC unit, speaker horns on stands
     out.append(_kid(root, box(name + "_roofcap", (L + 0.06, W + 0.06, 0.06), (0, 0, floor_z + H + 0.03), bevel=0.02, seg=2, mat_=tk_mats.painted("RoofGrey", (0.6, 0.6, 0.6)), col=col)))
     out.append(_kid(root, box(name + "_ac", (0.8, 0.55, 0.3), (L / 2 - 1.4, 0.3, floor_z + H + 0.21), bevel=0.02, seg=2, mat_=tk_mats.painted("ACgrey", (0.75, 0.76, 0.75)), col=col)))
     for s in (-1, 1):
         sp = cyl(f"{name}_horn{s}", 0.17, 0.4, (-L / 2 + 0.7 + (0 if s < 0 else 0.7), 0.0, floor_z + H + 0.35), rot=(0, math.pi / 2, 0), seg=20, mat_=mat("Horn", (0.15, 0.15, 0.17), metal=0.5, rough=0.5), r2=0.05, col=col)
-        sp.rotation_euler = (0, 0, 0); sp.rotation_euler = (math.pi / 2 * (1 if s < 0 else 1), 0, 0)
+        sp.rotation_euler = (math.pi / 2, 0, 0)
         out.append(_kid(root, sp))
+        out.append(_kid(root, box(f"{name}_hornstand{s}", (0.08, 0.08, 0.3), (-L / 2 + 0.7 + (0 if s < 0 else 0.7), 0.0, floor_z + H + 0.18), mat_=tk_mats.steel("HornStand", 0.1), col=col)))
     # lettering, blue, along the long wall
     out.append(_text(name + "_logo", text, (-0.6, fy - 0.004, floor_z + 0.5), 0.34, (0.07, 0.17, 0.42), root, col))
     out.append(_text(name + "_logo2", "RENNLEITUNG", (-1.2, fy - 0.004, floor_z + 0.18), 0.14, (0.3, 0.3, 0.3), root, col, extrude=0.002))
@@ -84,6 +86,8 @@ def pavilion(name="tent", loc=(0, 0, 0), W=3.0, D=3.0, H=2.2, color=(0.9, 0.9, 0
     for i, (x, y) in enumerate(((-W / 2, -D / 2), (W / 2, -D / 2), (-W / 2, D / 2), (W / 2, D / 2))):
         out.append(_kid(root, cyl(f"{name}_leg{i}", 0.022, H, (x, y, H / 2), seg=8, mat_=frame, col=col)))
         out.append(_kid(root, box(f"{name}_foot{i}", (0.14, 0.14, 0.01), (x, y, 0.005), mat_=frame, col=col)))
+    for i, (x, y) in enumerate(((-W / 2, -D / 2), (W / 2, -D / 2), (-W / 2, D / 2), (W / 2, D / 2))):
+        out.append(_kid(root, box(f"{name}_bracket{i}", (0.3, 0.3, 0.1), (x * 1.05, y * 1.05, H - 0.02), mat_=frame, col=col)))
     # roof pyramid (4 triangles + valance)
     peak = (0, 0, H + 0.55); bm = bmesh.new()
     rim = [(-W / 2 - 0.12, -D / 2 - 0.12, H), (W / 2 + 0.12, -D / 2 - 0.12, H), (W / 2 + 0.12, D / 2 + 0.12, H), (-W / 2 - 0.12, D / 2 + 0.12, H)]
@@ -123,7 +127,7 @@ def folding_table(name, loc, w=1.8, d=0.7, h=0.74, root=None, col="Buildings", c
 def folding_chair(name, loc, rot=0.0, root=None, col="Buildings", color=(0.15, 0.2, 0.55)):
     cl = tk_mats.cloth("Chair_" + str(color), color, 0.7); st = tk_mats.steel("TableLeg", 0.15); out = []
     r = bpy.data.objects.new(name, None); collection(col).objects.link(r)
-    parts = [box(name + "_seat", (0.42, 0.42, 0.035), (0, 0, 0.45), mat_=cl, bevel=0.01, seg=1, col=col), box(name + "_back", (0.42, 0.03, 0.4), (0, 0.2, 0.68), mat_=cl, bevel=0.01, seg=1, col=col)]
+    parts = [box(name + "_seat", (0.42, 0.42, 0.035), (0, 0, 0.45), mat_=cl, bevel=0.01, seg=1, col=col), box(name + "_back", (0.42, 0.03, 0.4), (0, 0.2, 0.66), mat_=cl, bevel=0.01, seg=1, col=col)]
     for sx in (-1, 1):
         for sy in (-1, 1): parts.append(cyl(name + "_leg", 0.012, 0.45, (sx * 0.19, sy * 0.19, 0.225), seg=6, mat_=st, col=col))
     for p in parts: p.parent = r
@@ -137,7 +141,7 @@ def registration_tent(name="reg", loc=(0, 0, 0), col="Buildings", rng=None):
     # papers, lists, a cash box, a laptop
     out.append(_kid(root, box(name + "_list", (0.3, 0.42, 0.006), (-0.6, 0.0, 0.762), rot=(0, 0, 0.1), mat_=mat("Paper", (0.9, 0.9, 0.86), rough=0.8), col=col)))
     out.append(_kid(root, box(name + "_list2", (0.3, 0.42, 0.006), (-0.2, 0.06, 0.768), rot=(0, 0, -0.18), mat_=mat("Paper", (0.9, 0.9, 0.86), rough=0.8), col=col)))
-    out.append(_kid(root, box(name + "_cash", (0.28, 0.2, 0.1), (0.6, 0.05, 0.82), mat_=mat("CashBox", (0.5, 0.52, 0.55), metal=0.6, rough=0.4), bevel=0.006, seg=1, col=col)))
+    out.append(_kid(root, box(name + "_cash", (0.28, 0.2, 0.1), (0.6, 0.05, 0.805), mat_=mat("CashBox", (0.5, 0.52, 0.55), metal=0.6, rough=0.4), bevel=0.006, seg=1, col=col)))
     out.append(_kid(root, box(name + "_lap", (0.32, 0.22, 0.015), (0.95, 0.0, 0.775), mat_=mat("Laptop", (0.2, 0.2, 0.22), metal=0.6, rough=0.4), col=col)))
     out.append(_kid(root, box(name + "_lapscr", (0.32, 0.01, 0.21), (0.95, 0.11, 0.88), rot=(-0.25, 0, 0), mat_=mat("LaptopScr", (0.02, 0.03, 0.05), rough=0.1), col=col)))
     for k, x in enumerate((-0.7, 0.2, 0.8)):
@@ -153,9 +157,9 @@ def inspection_tent(name="insp", loc=(0, 0, 0), col="Buildings", rng=None):
     bench = box(name + "_bench", (2.0, 0.6, 0.06), (-1.0, 1.1, 0.88), mat_=tk_mats.wood("BenchWood", (0.4, 0.28, 0.16)), bevel=0.004, seg=1, col=col); out.append(_kid(root, bench))
     for sx in (-1.9, -0.1):
         for sy in (0.85, 1.35): out.append(_kid(root, box(f"{name}_bleg", (0.06, 0.06, 0.88), (sx, sy, 0.44), mat_=tk_mats.wood("BenchWood", (0.4, 0.28, 0.16)), col=col)))
-    out.append(_kid(root, box(name + "_toolboard", (1.9, 0.03, 0.7), (-1.0, 1.46, 1.5), mat_=tk_mats.wood("BenchWood", (0.4, 0.28, 0.16)), col=col)))
+    out.append(_kid(root, box(name + "_toolboard", (1.9, 0.03, 0.7), (-1.0, 1.49, 1.5), mat_=tk_mats.wood("BenchWood", (0.4, 0.28, 0.16)), col=col)))
     for k in range(9):   # hanging tools
-        out.append(_kid(root, box(f"{name}_tool{k}", (0.025, 0.02, 0.28 + 0.03 * (k % 3)), (-1.85 + k * 0.2, 1.43, 1.55), mat_=tk_mats.steel("Tools", 0.05), col=col)))
+        out.append(_kid(root, box(f"{name}_tool{k}", (0.025, 0.02, 0.28 + 0.03 * (k % 3)), (-1.85 + k * 0.2, 1.465, 1.55), mat_=tk_mats.steel("Tools", 0.05), col=col)))
     # ramp + rear stand platform (bike check)
     out.append(_kid(root, box(name + "_ramp", (2.2, 0.7, 0.18), (0.8, -0.3, 0.09), mat_=tk_mats.wood("RampWood", (0.34, 0.24, 0.15)), bevel=0.004, seg=1, col=col)))
     out.append(_kid(root, box(name + "_ramp2", (0.9, 0.7, 0.04), (-0.55, -0.3, 0.1), rot=(0, 0.22, 0), mat_=tk_mats.wood("RampWood", (0.34, 0.24, 0.15)), col=col)))
@@ -202,13 +206,13 @@ def rennstall(name="rennstall", loc=(0, 0, 0), col="Buildings", rng=None):
     # roof: two planes, rise from H at eaves to Hr at ridge (overhang 0.6)
     ang = math.atan2(Hr - H, W / 2); sl = math.hypot(W / 2, Hr - H) + 0.7
     for s in (-1, 1):
-        p = box(f"{name}_roof{s}", (L + 1.0, sl, 0.1), (0, s * (W / 4 + 0.15), (H + Hr) / 2 + 0.14), rot=(-s * ang, 0, 0), mat_=roof, col=col, bevel=0.01, seg=1, smooth=False)
+        p = box(f"{name}_roof{s}", (L + 1.0, sl, 0.1), (0, s * (W / 4 + 0.15), (H + Hr) / 2 - 0.05), rot=(-s * ang, 0, 0), mat_=roof, col=col, bevel=0.01, seg=1, smooth=False)
         out.append(_kid(root, p))
     out.append(_kid(root, box(name + "_ridge", (L + 1.05, 0.28, 0.08), (0, 0, Hr + 0.1), rot=(0, 0, 0), mat_=mat("RidgeCap", (0.12, 0.12, 0.12), rough=0.5), col=col)))
     out.append(_kid(root, _gable_wall(name + "_gable_w", W - 0.1, H, Hr, -L / 2, t, brick, col, z0=H - 0.02)))
     out.append(_kid(root, box(name + "_stagebeam", (0.45, W + t, 0.35), (-L / 2, 0, H - 0.17), mat_=wd, col=col)))
     for s in (-1, 1):   # gutters
-        out.append(_kid(root, tube(f"{name}_gutter{s}", [(-L / 2 - 0.5, s * (W / 2 + 0.55), H - 0.12), (L / 2 + 0.5, s * (W / 2 + 0.55), H - 0.12)], 0.045, seg=8, n=1, mat_=mat("Gutter", (0.2, 0.2, 0.2), metal=0.6, rough=0.5), col=col, spline=False)))
+        out.append(_kid(root, tube(f"{name}_gutter{s}", [(-L / 2 - 0.5, s * (W / 2 + 0.46), 3.78), (L / 2 + 0.5, s * (W / 2 + 0.46), 3.78)], 0.045, seg=8, n=1, mat_=mat("Gutter", (0.2, 0.2, 0.2), metal=0.6, rough=0.5), col=col, spline=False)))
     # front windows + double door
     fy = -W / 2 - t / 2 - 0.01
     for i, x in enumerate((-6.2, -3.6, 3.6, 6.2)):
@@ -227,7 +231,7 @@ def rennstall(name="rennstall", loc=(0, 0, 0), col="Buildings", rng=None):
         out.append(_kid(root, box(f"{name}_bglass{i}", (1.14, 0.02, 1.14), (x, by + 0.03, 2.3), mat_=glass, col=col)))
     # gable window + sign
     out.append(_kid(root, box(name + "_gwin", (0.9, 0.05, 1.0), (L / 2 + t / 2 + 0.01, 0, 4.4), rot=(0, 0, math.pi / 2), mat_=glass, col=col)))
-    out.append(_text(name + "_title", "RENNSTALL", (0, fy - 0.07, 3.72), 0.34, (0.9, 0.88, 0.8), root, col, extrude=0.02))
+    out.append(_text(name + "_title", "RENNSTALL", (0, fy + 0.005, 3.72), 0.34, (0.9, 0.88, 0.8), root, col, extrude=0.02))
     # ---- stage on -X end (open gable) ----
     sx = -L / 2; SW, SD, SH = W - 0.8, 4.5, 1.0
     out.append(_kid(root, box(name + "_stage", (SD, SW, SH), (sx - SD / 2 + 0.2, 0, SH / 2), mat_=darkwd, col=col, bevel=0.01, seg=1)))
@@ -246,14 +250,14 @@ def rennstall(name="rennstall", loc=(0, 0, 0), col="Buildings", rng=None):
     for i in range(16):   # zig-zag bracing
         y0 = -SW / 2 + 0.2 + i * (SW - 0.4) / 16; y1 = y0 + (SW - 0.4) / 16
         out.append(_kid(root, tube(f"{name}_tzig{i}", [(sx - SD + 0.5, y0, SH + 4.3), (sx - SD + 0.9, y1, SH + 4.3)], 0.01, seg=5, n=1, mat_=tr, col=col, spline=False)))
-    out.append(_kid(root, box(name + "_banner", (0.02, 5.5, 1.0), (sx - SD + 0.5, 0, SH + 3.6), mat_=mat("BannerBlack", (0.03, 0.03, 0.04), rough=0.8), col=col)))
-    out.append(_text(name + "_bannertxt", "MTS NUTHA", (sx - SD + 0.5 - 0.02, 0, SH + 3.6), 0.6, (0.95, 0.75, 0.1), root, col, rot=(math.pi / 2, 0, -math.pi / 2), extrude=0.01))
+    out.append(_kid(root, box(name + "_banner", (0.02, 5.5, 1.0), (sx - SD + 0.5, 0, SH + 3.78), mat_=mat("BannerBlack", (0.03, 0.03, 0.04), rough=0.8), col=col)))
+    out.append(_text(name + "_bannertxt", "MTS NUTHA", (sx - SD + 0.5 - 0.02, 0, SH + 3.78), 0.6, (0.95, 0.75, 0.1), root, col, rot=(math.pi / 2, 0, -math.pi / 2), extrude=0.01))
     for s in (-1, 1):
         out.append(_kid(root, box(f"{name}_pa{s}", (0.6, 0.55, 1.1), (sx - SD + 1.0, s * (SW / 2 - 0.8), SH + 0.6), mat_=mat("PAblack", (0.04, 0.04, 0.045), rough=0.7), bevel=0.02, seg=1, col=col)))
         out.append(_kid(root, cyl(f"{name}_woof{s}", 0.2, 0.03, (sx - SD + 1.0 + 0.3, s * (SW / 2 - 0.8), SH + 0.4), rot=(0, math.pi / 2, 0), seg=20, mat_=mat("Cone", (0.1, 0.1, 0.1), rough=0.5), col=col)))
         out.append(_kid(root, box(f"{name}_wedge{s}", (0.55, 0.5, 0.3), (sx - 0.8, s * 1.2, SH + 0.15), rot=(0, -0.35, 0), mat_=mat("PAblack", (0.04, 0.04, 0.045), rough=0.7), col=col)))
         for k in range(3):
-            out.append(_kid(root, cyl(f"{name}_par{s}{k}", 0.09, 0.2, (sx - SD + 0.8, s * (0.8 + k * 1.2) , SH + 4.15), rot=(0.5, 0, 0), seg=12, mat_=mat("ParCan", (0.05, 0.05, 0.05), rough=0.4, metal=0.5), col=col)))
+            out.append(_kid(root, cyl(f"{name}_par{s}{k}", 0.09, 0.2, (sx - SD + 0.8, s * (0.8 + k * 1.2) , SH + 4.2), rot=(0.5, 0, 0), seg=12, mat_=mat("ParCan", (0.05, 0.05, 0.05), rough=0.4, metal=0.5), col=col)))
     # drum riser + mic stand
     out.append(_kid(root, box(name + "_riser", (1.5, 1.5, 0.18), (sx - SD + 1.2, 0, SH + 0.09 + 0.05), mat_=mat("Riser", (0.12, 0.1, 0.1), rough=0.8), col=col)))
     out.append(_kid(root, cyl(name + "_mic", 0.01, 1.5, (sx - 0.8, 0, SH + 0.75), seg=6, mat_=tr, col=col)))
@@ -273,10 +277,10 @@ def rennstall(name="rennstall", loc=(0, 0, 0), col="Buildings", rng=None):
         out.append(_kid(root, cyl(f"{name}_tap{k}", 0.014, 0.18, (cx + 0.18, -0.9 + k * 0.28, 1.35), seg=8, mat_=mat("Tap", (0.85, 0.85, 0.87), metal=0.9, rough=0.25), col=col)))
         out.append(_kid(root, box(f"{name}_taph{k}", (0.03, 0.03, 0.12), (cx + 0.18, -0.9 + k * 0.28, 1.5), mat_=mat("TapHandle", (0.1, 0.1, 0.1), rough=0.5), col=col)))
     # back shelves with bottles + fridge + keg
-    out.append(_kid(root, box(name + "_shelf1", (0.3, 4.2, 0.04), (bx + 0.4, 0, 1.5), mat_=wd, col=col)))
-    out.append(_kid(root, box(name + "_shelf2", (0.3, 4.2, 0.04), (bx + 0.4, 0, 2.0), mat_=wd, col=col)))
-    out += _bottles(name + "_bt1", 26, (bx + 0.4, -2.0, 1.52), root, col, rng, 'y', 0.16)
-    out += _bottles(name + "_bt2", 26, (bx + 0.4, -2.0, 2.02), root, col, rng, 'y', 0.16)
+    out.append(_kid(root, box(name + "_shelf1", (0.3, 4.2, 0.04), (bx + 0.15, 0, 1.5), mat_=wd, col=col)))
+    out.append(_kid(root, box(name + "_shelf2", (0.3, 4.2, 0.04), (bx + 0.15, 0, 2.0), mat_=wd, col=col)))
+    out += _bottles(name + "_bt1", 26, (bx + 0.15, -2.0, 1.52), root, col, rng, 'y', 0.16)
+    out += _bottles(name + "_bt2", 26, (bx + 0.15, -2.0, 2.02), root, col, rng, 'y', 0.16)
     out.append(_kid(root, box(name + "_fridge", (0.7, 0.7, 1.7), (bx + 0.5, -2.3, 0.97), mat_=tk_mats.painted("Fridge", (0.8, 0.82, 0.8), 0.3), bevel=0.02, seg=2, col=col)))
     for k in range(3):
         out.append(_kid(root, cyl(f"{name}_keg{k}", 0.2, 0.52, (bx + 0.6, 1.2 + k * 0.5, 0.38), seg=18, mat_=tk_mats.steel("Keg", 0.02), col=col)))
@@ -285,6 +289,7 @@ def rennstall(name="rennstall", loc=(0, 0, 0), col="Buildings", rng=None):
         tb = box(f"{name}_bt{k}", (2.2, 0.5, 0.05), (bx + BD + 1.2, y, 0.76), mat_=wd, bevel=0.005, seg=1, col=col); out.append(_kid(root, tb))
         for s in (-1, 1):
             out.append(_kid(root, box(f"{name}_bench{k}{s}", (2.2, 0.26, 0.04), (bx + BD + 1.2 + s * 0.55 * 0 , y + s * 0.42, 0.47), mat_=wd, bevel=0.004, seg=1, col=col)))
+        for s in (-1, 1): out.append(_kid(root, box(f"{name}_brace{k}{s}", (1.9, 0.4, 0.04), (bx + BD + 1.2, y + s * 0.2, 0.3), mat_=wd, col=col)))
         for sx2 in (-0.9, 0.9):
             for s in (-1, 1):
                 out.append(_kid(root, box(f"{name}_bl{k}{s}", (0.05, 0.05, 0.45), (bx + BD + 1.2 + sx2, y + s * 0.42, 0.24), mat_=wd, col=col)))

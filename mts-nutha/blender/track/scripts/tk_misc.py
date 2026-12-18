@@ -13,14 +13,14 @@ def portaloo(name="toilet", loc=(0, 0, 0), color=(0.2, 0.5, 0.8), rot=0.0, col="
     pl = tk_mats.painted(name + "_pl", color, 0.45); wh = tk_mats.painted("ToiletWhite", (0.88, 0.88, 0.86), 0.5); dk = mat("ToiletDark", (0.04, 0.04, 0.05), rough=0.5)
     W, D, H = 1.1, 1.1, 2.3
     out.append(_k(r, box(name + "_base", (W, D, 0.12), (0, 0, 0.06), bevel=0.02, seg=1, mat_=wh, col=col)))
-    out.append(_k(r, box(name + "_body", (W - 0.04, D - 0.04, H - 0.3), (0, 0, 0.12 + (H - 0.3) / 2), bevel=0.03, seg=2, mat_=pl, col=col)))
-    out.append(_k(r, box(name + "_roof", (W, D, 0.14), (0, 0.0, H - 0.04), rot=(0.0, 0.05, 0), bevel=0.04, seg=2, mat_=wh, col=col)))
-    out.append(_k(r, box(name + "_door", (0.78, 0.03, 1.85), (0.0, -D / 2 - 0.012, 1.1), bevel=0.01, seg=1, mat_=tk_mats.painted(name + "_door", color, 0.45), col=col)))
-    for i in range(5): out.append(_k(r, box(f"{name}_slat{i}", (0.6, 0.015, 0.012), (0, -D / 2 - 0.03, 1.55 + i * 0.045), mat_=dk, col=col, smooth=False)))   # ventilation slots
-    out.append(_k(r, box(name + "_lockpl", (0.09, 0.02, 0.2), (0.28, -D / 2 - 0.035, 1.05), mat_=wh, col=col)))
-    out.append(_k(r, box(name + "_lockind", (0.05, 0.01, 0.05), (0.28, -D / 2 - 0.048, 1.1), mat_=mat("LockGreen", (0.1, 0.8, 0.2), emit=(0.1, 0.8, 0.2)), col=col)))
-    out.append(_k(r, box(name + "_handle", (0.02, 0.04, 0.16), (-0.3, -D / 2 - 0.05, 1.05), mat_=mat("Alu", (0.8, 0.8, 0.82), metal=0.9, rough=0.3), col=col)))
-    out.append(_k(r, cyl(name + "_vent", 0.06, 0.18, (0.35, 0.3, H + 0.1), seg=10, mat_=wh, col=col)))
+    out.append(_k(r, box(name + "_body", (W - 0.04, D - 0.04, H - 0.2), (0, 0, 0.12 + (H - 0.2) / 2), bevel=0.03, seg=2, mat_=pl, col=col)))
+    out.append(_k(r, box(name + "_roof", (W, D, 0.14), (0, 0.0, H - 0.08), rot=(0.0, 0.05, 0), bevel=0.04, seg=2, mat_=wh, col=col)))
+    out.append(_k(r, box(name + "_door", (0.78, 0.03, 1.85), (0.0, -D / 2 + 0.015, 1.1), bevel=0.01, seg=1, mat_=tk_mats.painted(name + "_door", color, 0.45), col=col)))
+    for i in range(5): out.append(_k(r, box(f"{name}_slat{i}", (0.6, 0.015, 0.012), (0, -D / 2 - 0.0, 1.55 + i * 0.045), mat_=dk, col=col, smooth=False)))   # ventilation slots
+    out.append(_k(r, box(name + "_lockpl", (0.09, 0.02, 0.2), (0.28, -D / 2 - 0.005, 1.05), mat_=wh, col=col)))
+    out.append(_k(r, box(name + "_lockind", (0.05, 0.01, 0.05), (0.28, -D / 2 - 0.018, 1.1), mat_=mat("LockGreen", (0.1, 0.8, 0.2), emit=(0.1, 0.8, 0.2)), col=col)))
+    out.append(_k(r, box(name + "_handle", (0.02, 0.04, 0.16), (-0.3, -D / 2 - 0.015, 1.05), mat_=mat("Alu", (0.8, 0.8, 0.82), metal=0.9, rough=0.3), col=col)))
+    out.append(_k(r, cyl(name + "_vent", 0.06, 0.18, (0.35, 0.3, H + 0.07), seg=10, mat_=wh, col=col)))
     r.location = loc; r.rotation_euler = (0, 0, rot); return out
 
 def toilet_row(name="toilets", loc=(0, 0, 0), n=5, col="Misc", rng=None):
@@ -91,19 +91,20 @@ def tractor(name="tractor", loc=(0, 0, 0), color=(0.15, 0.45, 0.2), col="Misc"):
     for sx in (-1.0, -0.0):
         for sy in (-0.45, 0.45): out.append(_k(r, box(f"{name}_cp{sx}{sy}", (0.07, 0.07, 1.4), (sx - 0.2, sy, 1.75), mat_=pb, col=col)))
     out.append(_k(r, box(name + "_croof", (1.4, 1.1, 0.07), (-0.7, 0, 2.48), bevel=0.02, seg=1, mat_=pb, col=col)))
-    out.append(_k(r, box(name + "_glass", (0.02, 0.88, 1.05), (0.02, 0, 1.75), mat_=mat("CarGlass", (0.04, 0.06, 0.08), rough=0.08, metal=0.3), col=col)))
+    out.append(_k(r, box(name + "_glass", (0.02, 0.88, 1.05), (-0.2, 0, 1.75), mat_=mat("CarGlass", (0.04, 0.06, 0.08), rough=0.08, metal=0.3), col=col)))
     out.append(_k(r, box(name + "_seat", (0.4, 0.4, 0.45), (-0.55, 0, 1.45), bevel=0.04, seg=2, mat_=blk, col=col)))
-    out.append(_k(r, cyl(name + "_steer", 0.17, 0.03, (0.2, 0, 1.6), rot=(0.9, 0, 0), seg=20, mat_=blk, col=col)))
+    out.append(_k(r, box(name + "_column", (0.05, 0.05, 0.4), (-0.05, 0, 1.45), mat_=blk, col=col)))
+    out.append(_k(r, cyl(name + "_steer", 0.17, 0.03, (-0.05, 0, 1.62), rot=(0.9, 0, 0), seg=20, mat_=blk, col=col)))
     out.append(_k(r, cyl(name + "_exh", 0.04, 0.8, (1.6, 0.25, 1.9), seg=10, mat_=mat("Exhaust", (0.25, 0.15, 0.1), rough=0.6, metal=0.4), col=col)))
     for sy in (-0.43, 0.43):
-        out.append(_k(r, box(f"{name}_hl{sy}", (0.04, 0.15, 0.1), (1.74, sy, 1.3), mat_=mat("Headlamp", (0.95, 0.95, 0.85), rough=0.05, emit=(0.7, 0.7, 0.6)), col=col)))
+        out.append(_k(r, box(f"{name}_hl{sy}", (0.04, 0.15, 0.1), (1.71, sy * 0.85, 1.3), mat_=mat("Headlamp", (0.95, 0.95, 0.85), rough=0.05, emit=(0.7, 0.7, 0.6)), col=col)))
     # wheels: big rear, small front
     for s in (-1, 1):
         for (x, R, w) in ((-0.8, 0.75, 0.42), (1.55, 0.45, 0.22)):
             t = lathe(f"{name}_t{s}{x}", [(R * 0.62, -w / 2), (R * 0.9, -w * 0.5), (R * 0.99, -w * 0.3), (R, 0), (R * 0.99, w * 0.3), (R * 0.9, w * 0.5), (R * 0.62, w / 2)], seg=40, mat_=rub, col=col, close_axis=False)
             t.rotation_euler = (math.pi / 2, 0, 0); t.location = (x, s * (0.62 if R > 0.6 else 0.52), R); out.append(_k(r, t))
-            h = cyl(f"{name}_h{s}{x}", R * 0.64, w * 0.8, (x, s * (0.62 if R > 0.6 else 0.52), R), rot=(math.pi / 2, 0, 0), seg=24, mat_=rim, col=col); out.append(_k(r, h))
-    out.append(_k(r, box(name + "_hitch", (0.35, 0.2, 0.12), (-1.65, 0, 0.55), mat_=st, col=col)))
+            h = cyl(f"{name}_h{s}{x}", R * 0.64, w * 1.04, (x, s * (0.62 if R > 0.6 else 0.52), R), rot=(math.pi / 2, 0, 0), seg=24, mat_=rim, col=col); out.append(_k(r, h))
+    out.append(_k(r, box(name + "_hitch", (1.2, 0.2, 0.12), (-1.1, 0, 0.75), mat_=st, col=col)))
     r.location = loc; return out
 
 def ambulance(name="ambulance", loc=(0, 0, 0), col="Misc"):
@@ -114,8 +115,9 @@ def ambulance(name="ambulance", loc=(0, 0, 0), col="Misc"):
         out.append(_k(r, box(f"{name}_str{s}", (4.2, 0.012, 0.25), (-0.1, s * (W / 2 + 0.006), 0.32 + 0.85), mat_=mat("AmbStripe", (0.95, 0.5, 0.05), rough=0.4), col=col, smooth=False)))
         out.append(_k(r, box(f"{name}_crs{s}", (0.4, 0.014, 0.1), (-0.8, s * (W / 2 + 0.008), 0.32 + 1.3), mat_=mat("AmbCross", (0.1, 0.4, 0.8), rough=0.4), col=col)))
         out.append(_k(r, box(f"{name}_crs2{s}", (0.1, 0.014, 0.4), (-0.8, s * (W / 2 + 0.008), 0.32 + 1.3), mat_=mat("AmbCross", (0.1, 0.4, 0.8), rough=0.4), col=col)))
-    out.append(_k(r, box(name + "_lightbar", (0.35, 1.3, 0.12), (1.05, 0, 0.32 + 1.98), bevel=0.04, seg=2, mat_=mat("LightBlue", (0.1, 0.3, 0.9), rough=0.1, emit=(0.1, 0.3, 0.9)), col=col)))
-    out.append(tk_build._text(name + "_txt", "KRANKENWAGEN", (-1.2, -W / 2 - 0.008, 0.32 + 0.52), 0.14, (0.8, 0.1, 0.1), r, col, rot=(math.pi / 2, 0, 0), extrude=0.002))
+    out.append(_k(r, box(name + "_lightbar", (0.35, 1.3, 0.12), (1.05, 0, 0.32 + 1.86), bevel=0.04, seg=2, mat_=mat("LightBlue", (0.1, 0.3, 0.9), rough=0.1, emit=(0.1, 0.3, 0.9)), col=col)))
+    for sy_ in (-0.5, 0.5): out.append(_k(r, box(f"{name}_lbleg{sy_}", (0.06, 0.06, 0.3), (1.05, sy_, 0.32 + 1.78), mat_=mat("LightBlue", (0.1, 0.3, 0.9)), col=col)))
+    out.append(tk_build._text(name + "_txt", "KRANKENWAGEN", (-1.2, -W / 2 + 0.005, 0.32 + 0.85), 0.14, (0.8, 0.1, 0.1), r, col, rot=(math.pi / 2, 0, 0), extrude=0.002))
     return out
 
 def bike_trailer(name="biketrailer", loc=(0, 0, 0), col="Misc"):
@@ -124,7 +126,7 @@ def bike_trailer(name="biketrailer", loc=(0, 0, 0), col="Misc"):
     for s in (-1, 1): out.append(_k(r, box(f"{name}_rail{s}", (2.6, 0.05, 0.07), (0, s * 0.68, 0.55), mat_=steel, col=col)))
     for s in (-1, 1): out.append(_k(r, tube(f"{name}_draw{s}", [(1.3, s * 0.5, 0.52), (2.3, s * 0.03, 0.52)], 0.025, seg=8, n=1, mat_=steel, col=col, spline=False)))
     out.append(_k(r, cyl(name + "_hitch", 0.05, 0.1, (2.35, 0, 0.52), seg=12, mat_=steel, col=col)))
-    out.append(_k(r, box(name + "_ramp", (1.0, 0.9, 0.04), (-1.8, 0, 0.3), rot=(0, 0.45, 0), mat_=steel, col=col)))
+    out.append(_k(r, box(name + "_ramp", (1.0, 0.9, 0.04), (-1.75, 0, 0.32), rot=(0, -0.45, 0), mat_=steel, col=col)))
     for s in (-1, 1):
         for o in tk_camp._wheel(f"{name}_w{s}", 0.28, 0.16, (0.0, s * 0.72, 0.28), r, col): out.append(o)
         out.append(_k(r, box(f"{name}_fend{s}", (0.7, 0.22, 0.03), (0.0, s * 0.72, 0.6), bevel=0.01, seg=1, mat_=steel, col=col)))
@@ -134,10 +136,10 @@ def bike_trailer(name="biketrailer", loc=(0, 0, 0), col="Misc"):
 def generator(name="generator", loc=(0, 0, 0), col="Misc"):
     r = _root(name, col); out = [r]; pb = tk_mats.painted(name + "_p", (0.8, 0.12, 0.08), 0.4); steel = tk_mats.steel("GenSteel", 0.1)
     out.append(_k(r, box(name + "_frame", (1.2, 0.6, 0.06), (0, 0, 0.35), mat_=steel, col=col)))
-    out.append(_k(r, box(name + "_body", (1.1, 0.55, 0.65), (0, 0, 0.72), bevel=0.05, seg=2, mat_=pb, col=col)))
+    out.append(_k(r, box(name + "_body", (1.1, 0.55, 0.65), (0, 0, 0.7), bevel=0.05, seg=2, mat_=pb, col=col)))
     out.append(_k(r, box(name + "_panel", (0.4, 0.02, 0.35), (0.25, -0.285, 0.78), mat_=mat("GenPanel", (0.06, 0.06, 0.07), rough=0.5), col=col)))
     for i, c in enumerate(((0.9, 0.7, 0.05), (0.1, 0.5, 0.1), (0.8, 0.1, 0.1))): out.append(_k(r, cyl(f"{name}_sock{i}", 0.03, 0.03, (0.14 + i * 0.12, -0.3, 0.74), rot=(math.pi / 2, 0, 0), seg=10, mat_=mat("Sock%d" % i, c), col=col)))
-    out.append(_k(r, cyl(name + "_exh", 0.03, 0.2, (-0.4, 0.2, 1.15), seg=8, mat_=steel, col=col)))
+    out.append(_k(r, cyl(name + "_exh", 0.03, 0.2, (-0.4, 0.2, 1.1), seg=8, mat_=steel, col=col)))
     for sx in (-0.5, 0.5):
         for s in (-1, 1): out.append(_k(r, cyl(f"{name}_foot", 0.04, 0.35, (sx, s * 0.25, 0.17), seg=8, mat_=steel, col=col)))
     r.location = loc; return out
