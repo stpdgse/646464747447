@@ -1,0 +1,106 @@
+"""Tank, fenders, saddle, side covers (pressed-steel look)."""
+import math, bmesh, bpy
+from mathutils import Vector
+from lib import *
+from calib import *
+
+PAINT = lambda: mat("PaintBody", (0.50, 0.04, 0.03), 0.0, 0.18, coat=1.0)     # stock red
+def paint(color=None, name="PaintBody"):
+    return mat(name, color or (0.50, 0.04, 0.03), 0.0, 0.18, coat=1.0)
+
+def arch_shell(name, hub, angles, radius, half_w, edge_drop, thick=0.0015, nu=None, nv=21, mat_=None, col="Body", crown=0.0, flare=None, bead=0.0):
+    """Fender shell around a wheel. angles: list of degrees; radius/half_w: callables(t) or floats; edge_drop: how far the edges curl toward the hub."""
+    bm = bmesh.new()
+    nu = nu or len(angles)
+    grid = []
+    for i in range(nu):
+        t = i / (nu - 1)
+        th = math.radians(angles[0] + (angles[-1] - angles[0]) * t)
+        R = radius(t) if callable(radius) else radius
+        w = half_w(t) if callable(half_w) else half_w
+        ed = edge_drop(t) if callable(edge_drop) else edge_drop
+        row = []
+        for j in range(nv):
+            u = -1 + 2 * j / (nv - 1)
+            rr = R - ed * (abs(u) ** 2.6) + crown * (1 - abs(u) ** 2)
+            if bead and 0.55 < abs(u) < 0.62:       # pressed rolled bead / stiffening groove
+                rr -= bead * math.sin((abs(u) - 0.55) / 0.07 * math.pi)
+            p = Vector((hub.x + math.cos(th) * rr, u * w, hub.z + math.sin(th) * rr))
+            row.append(bm.verts.new(p))
+        grid.append(row)
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = finish(bm, name, mat_ or paint(), True, col)
+    m = ob.modifiers.new("Solid", 'SOLIDIFY'); m.thickness = -thick; m.offset = 0
+    return ob
+
+def front_fender(col="Body", color=None):
+    hub = FRONT
+    n = 90
+    angles = [205 - (205 - 36) * i / (n - 1) for i in range(n)]
+    def R(t):
+        return 0.318 + 0.030 * math.sin(t * math.pi * 0.9) + 0.006 * t
+    def W(t):
+        return 0.066 + 0.012 * math.sin(t * math.pi) 
+    def E(t):
+        return 0.078 + 0.018 * math.sin(t * math.pi)
+    ob = arch_shell("front_fender", hub, angles, R, W, E, 0.0016, n, 25, paint(color), col, crown=0.0, bead=0.0035)
+    return ob
+
+def rear_fender(col="Body", color=None):
+    hub = REAR
+    n = 130
+    angles = [26 + (182 - 26) * i / (n - 1) for i in range(n)]
+    def R(t):
+        return 0.318 + 0.030 * math.sin(t * math.pi * 0.85) 
+    def W(t):
+        return 0.080 + 0.012 * math.sin(t * math.pi)
+    def E(t):
+        return 0.094 + 0.014 * math.sin(t * math.pi)
+    return arch_shell("rear_fender", hub, angles, R, W, E, 0.0016, n, 27, paint(color), col, bead=0.004)
+
+def tank(col="Body", color=None):
+    p = [D(1070, 335), D(1130, 280), D(1215, 225), D(1280, 215), D(1330, 235)]
+    path = catmull([D(1062, 345), D(1120, 300), D(1200, 258), D(1280, 235), D(1337, 232)], 14)
+    L = len(path)
+    def rad(t):          # lateral half-width
+        return 0.115 * (math.sin(min(max(t, 0.0), 1.0) * math.pi) ** 0.55) * (0.65 + 0.35 * t) + 0.004
+    def ratio(t):
+        return 1.05 + 0.12 * (1 - t)
+    bm = bmesh.new()
+    sweep(bm, path, rad, 32, ratio, True)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = finish(bm, "tank", paint(color), True, col)
+    ob.scale = (1, 1, 1)
+    # filler neck + cap
+    neck = cyl("tank_neck", 0.026, 0.020, D(1215, 140) + Vector((0, 0, 0.0)), seg=32, mat_=mat("Chrome", (0.8, 0.8, 0.82), 1, 0.12), col=col)
+    cap = lathe("tank_cap", [(0, 0), (0.022, 0), (0.026, 0.002), (0.026, 0.006), (0.020, 0.010), (0.014, 0.012), (0, 0.012)], 40, mat("Chrome"), col, D(1215, 140) + Vector((0, 0, 0.010)))
+    return [ob, neck, cap]
+
+def saddle(col="Seat"):
+    """Sprung leather saddle (Schwingsattel). Built as a lofted grid, x from nose to tail."""
+    nose = D(640, 78); tail = D(895, 112)
+    nu, nv = 40, 22
+    bm = bmesh.new(); grid = []
+    leather = mat("Leather", (0.14, 0.05, 0.04), 0, 0.55)
+    for i in range(nu):
+        t = i / (nu - 1)
+        x = nose.x + (tail.x - nose.x) * t
+        zc = nose.z + (tail.z - nose.z) * t
+        w = 0.022 + 0.088 * (math.sin(min(t * 1.25, 1) * math.pi / 2) ** 0.8) * (1 - 0.18 * max(t - 0.85, 0) / 0.15)
+        row = []
+        for j in range(nv):
+            u = -1 + 2 * j / (nv - 1)
+            top = zc + 0.016 * (1 - abs(u) ** 2.5) * (0.5 + 0.8 * math.sin(t * math.pi * 0.9)) - 0.012 * (math.cos(t * math.pi) * 0.5 + 0.5) * 0   
+            side_drop = 0.034 * (abs(u) ** 3) 
+            row.append(bm.verts.new((x, u * w, top - side_drop - 0.012 * (1 - abs(u)) * 0)))
+        grid.append(row)
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = finish(bm, "saddle_top", leather, True, col)
+    m = ob.modifiers.new("Solid", 'SOLIDIFY'); m.thickness = 0.022; m.offset = -1
+    return ob
