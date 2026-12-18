@@ -3,14 +3,17 @@ from lib import *
 import render
 from calib_rt import *
 import rt_wheels, rt_body
-def build():
+def build(trim=None):
+    trim = trim or os.environ.get('RT_TRIM', 'stock')
     rt_wheels.build(); rt_body.build()
     for mod in ("rt_frame", "rt_front", "rt_engine", "rt_drive", "rt_details", "rt_attach"):
         try:
             m = __import__(mod); m.build()
         except ModuleNotFoundError as e:
             if e.name != mod: raise
-    print("tris", tris())
+    if trim == "race":
+        import rt_race; rt_race.apply()
+    print("tris", tris(), trim)
 if __name__ == "__main__":
     reset(); build()
     render.setup(samples=16)

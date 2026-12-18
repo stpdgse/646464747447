@@ -26,3 +26,7 @@ Current RT result: 198 meshes, 0 clipping pairs. Tank and saddle are lofted supe
 `common/attach.py` places parts ON surfaces (ray cast / nearest point), builds grips and levers along the bar path, and provides
 `components()` (touch graph: every part must be connected to the frame) and `must_touch()` (e.g. grip->handlebar, tail lamp->fender).
 `clip_rt.py` runs clip + float + must-touch checks; the RT currently passes all three (0 clips, 0 loose parts, 0 missing attachments).
+
+## Trims
+`build_rt.build(trim)` / env `RT_TRIM=stock|race`. **race** (Nutha): no headlamp/speedo, mirror, tail lamp, tool boxes, centre stand; oval number plates (both fender sides + front, number in `rt_race.NUMBER`, free choice at registration),
+rubber tank mat (inspection item), lamp wiring omitted. `python3 scripts/export.py` writes both trims. `RT_TRIM=race python3 scripts/clip_rt.py` checks the race trim (0 clips, 0 loose parts).
