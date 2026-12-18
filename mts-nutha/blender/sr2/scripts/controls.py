@@ -49,7 +49,6 @@ def controls(col="Controls"):
     out.append(tube("front_brake_arm", [hub + Vector((0, -0.054, 0)), hub + Vector((0.004, -0.066, -0.040)), hub + Vector((-0.006, -0.066, -0.085))], 0.0055, 10, 8, mat_=mat("BrakeArmRed", (0.55, 0.06, 0.04), 0, 0.4), col=col))
     out.append(cyl("brake_adjuster", 0.0055, 0.020, hub + Vector((-0.006, -0.066, -0.095)), (0, 0, 0), 14, chrome, col))
     # rear brake torque arm (back-pedal brake)
-    out.append(tube("rear_torque_arm", [REAR + Vector((0, -0.054, 0)), REAR + Vector((0.08, -0.066, 0.010)), REAR + Vector((0.20, -0.064, 0.012))], 0.0055, 10, 8, mat_=steel, col=col))
     # fuel tap + line
     tap = D(1150, 392, -0.012)
     out.append(cyl("fuel_tap_body", 0.0085, 0.030, tap + Vector((0, 0, -0.012)), (0, 0, 0), 14, brass, col))

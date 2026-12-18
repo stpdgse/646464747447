@@ -8,7 +8,7 @@ def build():
     frame.frame()
     fork.fork(); fork.headlamp(); fork.mudflap()
     engine.engine(); engine.carb()
-    drive.chain(); drive.cranks(); drive.exhaust_zt()
+    drive.chain(); drive.cranks(); drive.exhaust_zt(); drive.rear_hub_details()
     import race; race.plates()
     controls.controls(); controls.seat_support(); controls.taillamp()
     print('tris', tris())

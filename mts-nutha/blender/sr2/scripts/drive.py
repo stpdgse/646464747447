@@ -11,11 +11,15 @@ CH_Y = -0.056
 def sprocket(name, teeth, y, centre, col="Drive", thick=0.003):
     r = PITCH * teeth / (2 * math.pi)
     poly = gear_poly(teeth, r, 0.0055)
+    rin = 0.056 if teeth > 20 else 0.010
     bm = bmesh.new()
-    vs = [bm.verts.new((x, 0, z)) for x, z in poly]
-    f = bm.faces.new(vs)
-    res = bmesh.ops.extrude_face_region(bm, geom=[f])
+    outer = [bm.verts.new((x, 0, z)) for x, z in poly]
+    inner = [bm.verts.new((rin * math.cos(math.atan2(z, x)), 0, rin * math.sin(math.atan2(z, x)))) for x, z in poly]
+    n = len(poly)
+    faces = [bm.faces.new((outer[i], outer[(i + 1) % n], inner[(i + 1) % n], inner[i])) for i in range(n)]
+    res = bmesh.ops.extrude_face_region(bm, geom=faces)
     for v in [e for e in res["geom"] if isinstance(e, bmesh.types.BMVert)]: v.co.y += thick
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = finish(bm, name, mat("SprocketSteel", (0.12, 0.12, 0.13), 1.0, 0.4), True, col, loc=(centre.x, y - thick / 2, centre.z))
     return ob, r
@@ -134,10 +138,10 @@ def exhaust_stock(col="Exhaust"):
 def exhaust_zt(col="Exhaust"):
     """ZT-Tuning sport exhaust (SR1/SR2/SR4-1 type): bent chrome header with flange nut + long tapered body, belly can, rear cone and stinger."""
     chrome = mat("Chrome")
-    path = [D(1068, 548, -0.028), D(1102, 574, -0.058), D(1110, 640, -0.080), D(1078, 692, -0.088), D(1010, 712, -0.088), D(930, 714, -0.088)]
+    path = [D(1068, 548, 0.028), D(1102, 574, 0.058), D(1110, 640, 0.080), D(1078, 692, 0.088), D(1010, 712, 0.088), D(930, 714, 0.088)]
     out = [tube("zt_header", path, 0.0155, 24, 12, mat_=chrome, col=col)]
-    out.append(lathe("zt_flange_nut", [(0.0165, 0), (0.0235, 0), (0.0235, 0.013), (0.0165, 0.013)], 8, mat("SteelZinc"), col, loc=D(1068, 548, -0.028) + Vector((0.0, 0.0, 0.0)), rot=(0, math.radians(20 + 90 - 90), 0)))
-    x0 = D(930, 714, -0.088)
+    out.append(lathe("zt_flange_nut", [(0.0165, 0), (0.0235, 0), (0.0235, 0.013), (0.0165, 0.013)], 8, mat("SteelZinc"), col, loc=D(1068, 548, 0.028) + Vector((0.0, 0.0, 0.0)), rot=(0, math.radians(20 + 90 - 90), 0)))
+    x0 = D(930, 714, 0.088)
     # body along -X: local z = distance from header joint
     prof = [(0, 0), (0.0155, 0), (0.0165, 0.004), (0.0185, 0.12), (0.027, 0.38), (0.0295, 0.4), (0.0302, 0.42),     # tapered front cone
             (0.0305, 0.425), (0.0305, 0.56), (0.0295, 0.590), (0.0235, 0.640), (0.0165, 0.675), (0.0125, 0.690), (0.0125, 0.700), (0.0105, 0.703), (0, 0.703)]
@@ -147,4 +151,27 @@ def exhaust_zt(col="Exhaust"):
     out.append(lathe("zt_tip_ring", [(0.0105, 0.684), (0.0135, 0.684), (0.0135, 0.700), (0.0105, 0.700)], 40, chrome, col, loc=x0, rot=(0, -math.pi / 2, 0)))
     # mounting clamp around the belly can + bracket to the frame
     out.append(lathe("zt_clamp", [(0.0307, 0.46), (0.0325, 0.46), (0.0325, 0.485), (0.0307, 0.485)], 40, mat("SteelZinc"), col, loc=x0, rot=(0, -math.pi / 2, 0)))
+    return out
+
+
+def rear_hub_details(col="Drive"):
+    steel = mat("SteelZinc"); alu = mat("AluCast"); chrome = mat("Chrome"); red = mat("BrakeArmRed", (0.55, 0.06, 0.04), 0, 0.4)
+    out = []
+    # sprocket carrier ring (right) with bolts
+    out.append(lathe("sprocket_carrier", [(0.046, CH_Y - 0.004), (0.070, CH_Y - 0.004), (0.070, CH_Y + 0.0), (0.046, CH_Y + 0.0)], 72, steel, col, loc=REAR, rot=(math.pi / 2, 0, 0)))
+    for i in range(6):
+        a = math.radians(i * 60 + 10)
+        out.append(cyl(f"sprocket_bolt_{i}", 0.0032, 0.010, (REAR.x + 0.059 * math.cos(a), CH_Y - 0.002, REAR.z + 0.059 * math.sin(a)), (math.pi / 2, 0, 0), 6, chrome, col))
+    # brake backing plate (left) with cam arm
+    out.append(lathe("rear_brake_plate", [(0.0, 0.0), (0.050, 0.0), (0.052, 0.004), (0.050, 0.008), (0.0, 0.008)], 48, alu, col, loc=REAR + Vector((0, 0.058, 0)), rot=(-math.pi / 2, 0, 0)))
+    out.append(tube("rear_brake_arm", [REAR + Vector((0.0, 0.070, 0.0)), REAR + Vector((-0.020, 0.072, -0.040)), REAR + Vector((-0.016, 0.072, -0.078))], 0.0055, 10, 8, mat_=red, col=col))
+    # torque-arm plate (right): flat grey plate from axle to frame bolt
+    a0 = REAR; a1 = D(520, 575)
+    d = (a1 - a0); d.y = 0; d = d.normalized(); perp = Vector((-d.z, 0, d.x))
+    pts = [a0 + perp * 0.018, a1 + perp * 0.011, a1 - perp * 0.011, a0 - perp * 0.018]
+    out.append(extrude("torque_arm_plate", chaikin([(p.x, p.z) for p in pts], 2), -0.066, -0.062, 0.0012, 1, steel, col))
+    out.append(cyl("torque_arm_bolt", 0.0075, 0.012, a1 + Vector((0, -0.066, 0)), (math.pi / 2, 0, 0), 6, chrome, col))
+    # swing-arm pivot bolts
+    for s in (-1, 1):
+        out.append(cyl(f"swing_pivot_{s}", 0.011, 0.012, D(792, 604) + Vector((0, 0.072 * s, 0)), (math.pi / 2, 0, 0), 6, chrome, col))
     return out

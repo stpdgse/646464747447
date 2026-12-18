@@ -26,8 +26,12 @@ def engine(col="Engine", carb_bore=0.014):
     # raised stadium nameplate and screws
     pl = [(D(a, b).x, D(a, b).z) for a, b in [(905, 612), (1038, 606), (1048, 622), (1038, 642), (905, 650), (896, 630)]]
     out.append(extrude("cover_nameplate", chaikin(pl, 3), -0.100, -0.1055, 0.0015, 2, alu_dark, col))
-    out.append(lathe("magneto_cover", [(0, 0), (0.086, 0), (0.092, 0.004), (0.094, 0.016), (0.086, 0.024), (0.060, 0.028), (0.0, 0.030)][::-1], 64, alu_dark, col,
-                     loc=(cx + 0.012, 0.075, cz + 0.004), rot=(-math.pi / 2, 0, 0)))
+    lc = [(D(a, b).x, D(a, b).z) for a, b in [(876, 584), (896, 570), (948, 562), (1008, 566), (1050, 576), (1072, 598), (1076, 636), (1058, 668), (1016, 684), (954, 684), (912, 676), (886, 652), (876, 616)]]
+    out.append(extrude("magneto_cover", chaikin(lc, 2), 0.0745, 0.098, 0.011, 4, alu, col))
+    out.append(lathe("magneto_dome", [(0, 0), (0.028, 0), (0.026, 0.006), (0.0, 0.009)][::-1], 40, alu_dark, col, loc=(cx + 0.002, 0.098, cz), rot=(-math.pi / 2, 0, 0)))
+    for i, (a, b) in enumerate([(900, 590), (1040, 592), (975, 676), (1050, 640)]):
+        p = D(a, b)
+        out.append(cyl(f"magneto_screw_{i}", 0.0042, 0.004, (p.x, 0.099, p.z), (math.pi / 2, 0, 0), 6, chrome, col))
     # cover screws
     for i in range(6):
         a = i * math.pi / 3 + 0.3
@@ -67,27 +71,39 @@ def engine(col="Engine", carb_bore=0.014):
     return out
 
 def carb(col="Engine", bore=0.014):
-    """BVF NKJ needle-jet slide carb on the cylinder's rear intake, with float bowl, tickler, cable cap."""
-    chrome = mat("Chrome"); alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52); brass = mat("Brass", (0.75, 0.55, 0.2), 1.0, 0.3)
+    """BVF NKJ 12/14 mm needle-jet slide carb (shape from ost2rad product photo): horizontal body, tall conical slide cap with knurled ring,
+    big round float bowl with brass drain plug, tickler plunger, mounting flange with two ears, round air-side cap."""
+    chrome = mat("Chrome"); alu = mat("AluCast"); brass = mat("Brass", (0.75, 0.55, 0.2), 1.0, 0.3)
+    zinc = mat("CarbZinc", (0.58, 0.60, 0.62), 0.9, 0.38)
     black = mat("BlackRubber", (0.012, 0.012, 0.012), 0, 0.6)
     out = []
-    # intake manifold stub from cylinder (rear) going rearward & upward
     base = Vector((CRANK.x - 0.052, 0.0, CRANK.z + 0.112))
     out.append(tube("intake_stub", [CRANK + Vector((0.06, 0, 0.085)), base + Vector((0.040, 0, 0.0)), base], 0.0165, 20, 6, mat_=alu, col=col))
     c = base + Vector((-0.040, 0, 0.0))
-    body = lathe("carb_body", [(0, -0.040), (0.0145, -0.040), (0.0175, -0.036), (0.0175, 0.036), (0.0145, 0.040), (0, 0.040)], 40, alu, col, loc=c, rot=(0, math.pi / 2, 0))
-    out.append(body)
-    # mixing-chamber top (slide chamber, vertical)
-    out.append(cyl("carb_top", 0.0135, 0.050, c + Vector((0, 0, 0.040)), seg=28, mat_=chrome, col=col))
-    out.append(cyl("carb_top_cap", 0.0105, 0.012, c + Vector((0, 0, 0.071)), seg=24, mat_=chrome, col=col))
-    # float bowl below
-    out.append(lathe("float_bowl", [(0, -0.044), (0.019, -0.044), (0.022, -0.040), (0.022, -0.012), (0.0175, -0.0), (0, 0)], 40, alu, col, loc=c + Vector((0, 0, -0.016)), rot=(0, 0, 0)))
-    # tickler (Tupfer) on bowl top
-    out.append(cyl("tickler_stem", 0.0032, 0.022, c + Vector((0.012, 0, 0.004)), seg=10, mat_=brass, col=col))
-    out.append(cyl("tickler_knob", 0.0065, 0.005, c + Vector((0.012, 0, 0.017)), seg=16, mat_=brass, col=col))
-    # fuel union + banjo (from tap)
-    out.append(tube("fuel_union", [c + Vector((0.0, 0.012, -0.01)), c + Vector((0.0, 0.036, -0.01))], 0.0038, 10, 2, mat_=brass, col=col, spline=False))
-    # air-intake mouth + bellows to filter
-    out.append(tube("carb_bellows", [c + Vector((-0.04, 0, 0)), c + Vector((-0.085, 0, 0.004)), c + Vector((-0.125, 0, -0.004))], 0.0245, 24, 8, mat_=black, col=col))
+    # main body (axis = X)
+    out.append(lathe("carb_body", [(0, -0.037), (0.0175, -0.037), (0.0185, -0.033), (0.0185, 0.030), (0.0170, 0.037), (0, 0.037)], 40, zinc, col, loc=c, rot=(0, math.pi / 2, 0)))
+    # air-side round cap (knurled)
+    out.append(lathe("carb_aircap", [(0, -0.052), (0.0185, -0.052), (0.0195, -0.049), (0.0195, -0.040), (0.0185, -0.037), (0, -0.037)], 40, alu, col, loc=c, rot=(0, math.pi / 2, 0)))
+    # flange with two ears
+    out.append(box("carb_flange", (0.014, 0.062, 0.020), c + Vector((0.040, 0, 0.0)), (0, 0, 0), 0.004, 2, zinc, col))
+    for s in (-1, 1):
+        out.append(cyl(f"carb_flange_bolt_{s}", 0.0035, 0.016, c + Vector((0.040, 0.027 * s, 0.0)), (0, 0, 0), 8, chrome, col))
+    # slide chamber: neck + knurled ring + conical cap
+    out.append(lathe("carb_slide_neck", [(0, 0.012), (0.0175, 0.012), (0.0175, 0.026), (0.0, 0.026)], 36, zinc, col, loc=c))
+    out.append(lathe("carb_slide_ring", [(0.0150, 0.022), (0.0212, 0.022), (0.0212, 0.034), (0.0150, 0.034)], 36, alu, col, loc=c))
+    out.append(lathe("carb_slide_cap", [(0.0, 0.034), (0.0180, 0.034), (0.0165, 0.044), (0.0140, 0.054), (0.0115, 0.063), (0.0100, 0.067), (0.0045, 0.067), (0.0045, 0.0715), (0.0, 0.0715)], 36, zinc, col, loc=c))
+    # float bowl + drain plug
+    out.append(lathe("float_bowl", [(0, -0.062), (0.0195, -0.062), (0.0235, -0.058), (0.0240, -0.050), (0.0240, -0.016), (0.0205, -0.010), (0.0, -0.010)], 44, zinc, col, loc=c))
+    out.append(lathe("float_bowl_ring", [(0.0238, -0.030), (0.0252, -0.030), (0.0252, -0.027), (0.0238, -0.027)], 44, zinc, col, loc=c))
+    out.append(cyl("bowl_drain", 0.0065, 0.008, c + Vector((0, 0, -0.066)), (0, 0, 0), 6, brass, col))
+    # tickler (Tupfer) plunger beside the slide chamber, mixture screw on the front
+    out.append(cyl("tickler_guide", 0.0058, 0.020, c + Vector((0.021, 0, 0.012)), (0, 0, 0), 14, zinc, col))
+    out.append(cyl("tickler_stem", 0.0030, 0.028, c + Vector((0.021, 0, 0.026)), (0, 0, 0), 10, chrome, col))
+    out.append(cyl("tickler_knob", 0.0065, 0.005, c + Vector((0.021, 0, 0.042)), (0, 0, 0), 16, chrome, col))
+    out.append(cyl("mixture_screw", 0.0042, 0.016, c + Vector((0.012, -0.0, -0.022)), (0, math.pi / 2, 0), 12, brass, col))
+    # fuel union (banjo) on the bowl side
+    out.append(tube("fuel_union", [c + Vector((0.0, 0.020, -0.028)), c + Vector((0.0, 0.040, -0.028))], 0.0040, 10, 2, mat_=brass, col=col, spline=False))
+    # bellows hose + wet air filter canister
+    out.append(tube("carb_bellows", [c + Vector((-0.052, 0, 0)), c + Vector((-0.095, 0, 0.003)), c + Vector((-0.128, 0, -0.004))], 0.0235, 24, 8, mat_=black, col=col))
     out.append(lathe("air_filter", [(0, -0.032), (0.040, -0.032), (0.046, -0.027), (0.046, 0.027), (0.040, 0.032), (0, 0.032)], 48, mat("FilterBlack", (0.03, 0.03, 0.035), 0.5, 0.5), col, loc=c + Vector((-0.16, 0, -0.004)), rot=(0, math.pi / 2, 0)))
     return out

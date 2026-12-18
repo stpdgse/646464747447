@@ -112,12 +112,20 @@ def spokes(name, front, col="Wheels"):
             sweep(bm, [elbow, p0, p1], 0.00105, 6, 1.0, True)
             # nipple
             d = (p1 - p0).normalized()
-            sweep(bm, [p1 - d * 0.014, p1 + d * 0.002], 0.0026, 6, 1.0, True)
+            sweep(bm, [p1 - d * 0.009, p1 + d * 0.001], 0.0021, 6, 1.0, True)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return finish(bm, name, mat("SpokeSteel", (0.75, 0.76, 0.78), 1.0, 0.25), True, col)
 
+def valve(name, col="Wheels"):
+    steel = mat("Chrome")
+    a = math.radians(95)
+    r0 = RIM_R_SEAT - 0.013
+    p0 = Vector((r0 * math.cos(a), r0 * math.sin(a), 0.0))
+    d = Vector((math.cos(a), math.sin(a), 0))
+    return tube(name, [p0 - d * 0.012, p0 + d * 0.018], 0.0032, 10, 2, mat_=steel, col=col, spline=False)
+
 def make_wheel(name, front, loc):
-    parts = [tyre_mesh(name + "_tyre"), rim_mesh(name + "_rim"), spokes(name + "_spokes", front)] + hub(name + "_hub", front)
+    parts = [valve(name + "_valve"), tyre_mesh(name + "_tyre"), rim_mesh(name + "_rim"), spokes(name + "_spokes", front)] + hub(name + "_hub", front)
     for p in parts:
         p.rotation_euler = (math.pi / 2, 0, 0)
         p.location = loc

@@ -30,6 +30,20 @@ def frame(col="Frame", color=None):
         out.append(extrude(f"shield_boss_{s}", chaikin([(D(930,470).x, D(930,470).z), (D(975,470).x, D(975,470).z), (D(975,525).x, D(975,525).z), (D(930,525).x, D(930,525).z)], 3), y0 + 0.0035 * side if side>0 else y0 - 0.0035 * side - 0.0025, y0 + 0.0035 * side + 0.0025 if side>0 else y0 - 0.0035 * side, 0.0008, 1, mat("AluDark", (0.30, 0.31, 0.32), 0.9, 0.45), col))
         low = [(455, 590), (500, 548), (700, 552), (860, 572), (872, 610), (845, 655), (700, 658), (520, 658), (462, 630)]
         out.append(panel(f"lower_box_{s}", P(low), 0.058 * side, 0.0016, 0.016 * side, 0.03, fm, col))
+    # pinstripe beads, bolts and rivets on the pressed lower box
+    steelb = mat("SteelZinc")
+    for s in (-1, 1):
+        side = -1 if s == 1 else 1
+        yb = 0.058 * side + 0.0165 * side
+        cx_, cz_ = D(660, 605).x, D(660, 605).z
+        bead = [(cx_ + (p[0] - cx_) * 0.84, cz_ + (p[1] - cz_) * 0.72) for p in P(low)]
+        out.append(tube(f"lower_box_bead_{s}", [Vector((p[0], yb, p[1])) for p in bead], 0.0013, 6, 4, mat_=fm, col=col, closed=True))
+        for k, (bx, bz) in enumerate([(520, 575), (700, 632), (820, 600), (850, 560)]):
+            p = D(bx, bz)
+            out.append(cyl(f"lower_box_bolt_{s}_{k}", 0.0048, 0.004, (p.x, yb + 0.002 * side, p.z), (math.pi / 2, 0, 0), 6, steelb, col))
+        for k, (bx, bz) in enumerate([(700, 292), (760, 330), (800, 400)]):
+            p = D(bx, bz)
+            out.append(cyl(f"tower_rivet_{s}_{k}", 0.0035, 0.003, (p.x, 0.045 * side + 0.0015 * side, p.z), (math.pi / 2, 0, 0), 8, steelb, col))
     # tower core between both covers
     tower = [(655, 300), (695, 268), (752, 228), (790, 232), (822, 330), (840, 420), (836, 470), (790, 440), (742, 404), (660, 326)]
     out.append(extrude("seat_tower", P(tower), -0.045, 0.045, 0.009, 3, fm, col))

@@ -54,7 +54,7 @@ def catmull(pts, n=8, closed=False):
     P = [Vector(p) for p in pts]
     if len(P) < 3: 
         return [P[0].lerp(P[-1], i / n) for i in range(n + 1)]
-    ext = ([P[-1]] + P + [P[0]]) if closed else ([P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]])
+    ext = ([P[-1]] + P + [P[0], P[1]]) if closed else ([P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]])
     out = []
     segs = len(P) if closed else len(P) - 1
     for i in range(segs):

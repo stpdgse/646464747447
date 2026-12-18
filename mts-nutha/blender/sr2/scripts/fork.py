@@ -21,16 +21,22 @@ def fork(col="Frontend", color=None):
         out.append(tube(f"fork_blade_{s}", [D(1356, 300, y * 0.9), D(1400, 400, y), pivot + Vector((0, y, 0)), ], 0.0118, 16, 8, mat_=fm, col=col))
         out.append(tube(f"fork_link_{s}", [pivot + Vector((0, y, 0)), D(1486, 560, y), axle + Vector((0, y * 0.95, 0))], 0.0115, 14, 8, mat_=fm, col=col))
         out.append(cyl(f"link_pivot_{s}", 0.014, 0.020, pivot + Vector((0, y, 0)), (math.pi / 2, 0, 0), 24, alu, col))
-    # silver cast fork-foot covers (Schwinghebelkappen)
+    # silver cast fork-foot covers (Schwinghebelkappen): teardrop shape, screw boss and raised bead (from museum photo)
+    cap_poly = [(1418, 500), (1452, 494), (1474, 514), (1500, 556), (1506, 598), (1480, 614), (1424, 616), (1396, 596), (1396, 548)]
+    cp = [(D(a, b).x, D(a, b).z) for a, b in cap_poly]
     for s in (-1, 1):
-        cap = lathe(f"fork_cap_{s}", [(0, 0), (0.030, 0), (0.038, 0.006), (0.038, 0.016), (0.030, 0.024), (0, 0.026)], 40, alu, col,
-                    loc=pivot + Vector((0.030, 0.062 * s + (0.014 * s), -0.050)), rot=(math.pi / 2 * (1 if s > 0 else -1), 0, 0))
-        cap.scale = (1.0, 1.0, 1.0); out.append(cap)
+        y0 = 0.083 * s
+        yy = (y0, y0 + 0.013 * s)
+        out.append(extrude(f"fork_cap_{s}", chaikin(cp, 3), min(yy), max(yy), 0.0055, 3, alu, col))
+        boss = D(1424, 596)
+        out.append(cyl(f"fork_cap_boss_{s}", 0.0085, 0.0045, (boss.x, y0 + 0.0155 * s, boss.z), (math.pi / 2, 0, 0), 20, alu, col))
+        bead = [(D(1440, 588).x, D(1440, 588).z), (D(1488, 580).x, D(1488, 580).z), (D(1490, 592).x, D(1490, 592).z), (D(1442, 600).x, D(1442, 600).z)]
+        out.append(extrude(f"fork_cap_bead_{s}", chaikin(bead, 3), min(y0 + 0.012 * s, y0 + 0.0165 * s), max(y0 + 0.012 * s, y0 + 0.0165 * s), 0.0012, 1, alu, col))
     # handlebar: swept-back, raised
     b0 = top
     for s in (-1, 1):
-        pts = [Vector((b0.x - 0.002, 0.012 * s, b0.z + 0.01)), Vector((b0.x - 0.010, 0.10 * s, b0.z + 0.035)), Vector((b0.x - 0.040, 0.20 * s, b0.z + 0.030)),
-               Vector((b0.x - 0.085, 0.285 * s, b0.z + 0.000)), Vector((b0.x - 0.105, 0.325 * s, b0.z - 0.020))]
+        pts = [Vector((b0.x - 0.002, 0.012 * s, b0.z + 0.012)), Vector((b0.x - 0.006, 0.10 * s, b0.z + 0.034)), Vector((b0.x - 0.022, 0.20 * s, b0.z + 0.032)),
+               Vector((b0.x - 0.050, 0.285 * s, b0.z + 0.010)), Vector((b0.x - 0.068, 0.325 * s, b0.z - 0.004))]
         out.append(tube(f"handlebar_{s}", pts, 0.0112, 16, 10, mat_=chrome, col=col))
         gp = [pts[-1] + Vector((0.020, -0.050 * s, 0.020)), pts[-1] + Vector((0.004, 0.003 * s, 0.002))]
         out.append(tube(f"grip_{s}", [Vector((gp[0].x + 0.010, 0.255 * s, b0.z + 0.012)), Vector((gp[1].x, 0.325 * s, b0.z - 0.020))], 0.0155, 16, 2, mat_=black, col=col, spline=False))
@@ -38,13 +44,20 @@ def fork(col="Frontend", color=None):
     return out
 
 def headlamp(col="Frontend"):
-    chrome = mat("Chrome"); alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52)
+    """Die-cast silver bucket: tapered towards the rear, visor bulge on top, slim chrome rim, convex lens, cream switch knob."""
+    chrome = mat("Chrome"); alu = mat("LampSilver", (0.62, 0.63, 0.65), 0.9, 0.38)
     glass = mat("Lens", (0.9, 0.95, 1.0), 0.0, 0.02, coat=1.0)
+    cream = mat("SwitchCream", (0.78, 0.74, 0.62), 0.0, 0.45)
+    black = mat("BlackRubber")
     c = D(1388, 118)
-    body = lathe("lamp_shell", [(0, -0.100), (0.030, -0.099), (0.055, -0.090), (0.066, -0.070), (0.068, -0.030), (0.069, 0.0), (0.066, 0.01), (0.0615, 0.012)], 64, alu, col, loc=c, rot=(0, math.pi / 2, 0))
-    ring = lathe("lamp_ring", [(0.0615, 0.0), (0.0695, 0.0), (0.0715, 0.008), (0.0685, 0.017), (0.064, 0.019), (0.0615, 0.014)], 64, chrome, col, loc=c + Vector((0.0, 0, 0)), rot=(0, math.pi / 2, 0))
-    lens = lathe("lamp_lens", [(0, 0.018), (0.040, 0.0215), (0.0615, 0.0135), (0.0615, 0.008), (0, 0.010)][::-1], 64, glass, col, loc=c + Vector((0.0, 0, 0)), rot=(0, math.pi / 2, 0))
-    return [body, ring, lens]
+    body = lathe("lamp_shell", [(0, -0.098), (0.020, -0.097), (0.038, -0.090), (0.050, -0.078), (0.058, -0.060), (0.064, -0.038), (0.0675, -0.015), (0.0685, 0.0), (0.0645, 0.004)], 64, alu, col, loc=c, rot=(0, math.pi / 2, 0))
+    ring = lathe("lamp_ring", [(0.0645, 0.0), (0.0700, 0.0), (0.0712, 0.006), (0.0700, 0.013), (0.0655, 0.0145), (0.0640, 0.010)], 64, chrome, col, loc=c, rot=(0, math.pi / 2, 0))
+    lens = lathe("lamp_lens", [(0, 0.016), (0.030, 0.0185), (0.050, 0.0165), (0.0645, 0.0105), (0.0645, 0.004), (0, 0.006)][::-1], 64, glass, col, loc=c, rot=(0, math.pi / 2, 0))
+    visor = sphere("lamp_visor", 0.045, c + Vector((-0.020, 0, 0.050)), (1.15, 0.95, 0.28), 32, alu, col)
+    sw_base = cyl("lamp_switch_base", 0.0115, 0.008, c + Vector((-0.030, 0, 0.066)), (0, 0, 0), 20, chrome, col)
+    sw = cyl("lamp_switch", 0.0075, 0.014, c + Vector((-0.030, 0, 0.074)), (0, 0, 0), 16, cream, col)
+    gland = cyl("lamp_gland", 0.011, 0.012, c + Vector((-0.080, 0, -0.030)), (0, math.radians(35), 0), 14, black, col)
+    return [body, ring, lens, visor, sw_base, sw, gland]
 
 def mudflap(col="Frontend"):
     rub = mat("RubberFlap", (0.55, 0.48, 0.38), 0, 0.7)

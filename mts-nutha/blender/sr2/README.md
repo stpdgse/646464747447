@@ -22,5 +22,5 @@ Build: `python3 scripts/export.py` (about 10 s). Preview: `python3 scripts/run_s
 Axes: bike faces +X, left = +Y, Z up, metres.
 
 ## Status
-Comparison pass 1 done: shields, clutch cover, plates, materials fixed (188k tris). Still rough: headlamp taper, fork caps, rear hub detail, frame pressings, carb/air filter, left side reference check.
+Comparison pass 2 done (197k tris): tapered die-cast headlamp, fork foot caps, NKJ carb rebuilt from photo, left magneto cover, exhaust moved to the left side (per photos), rear hub carrier/brake plate/torque arm, flatter race bars, valves, sky lighting. Remaining ideas: tank seams, tyre sidewall lettering, decals, cable routing polish, LODs + UVs + 4K textures for Unity.
 Known gaps and next passes are listed in `../../plan/PLAN.md` once the comparison pass is done.
