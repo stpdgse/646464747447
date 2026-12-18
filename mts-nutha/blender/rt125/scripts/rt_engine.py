@@ -41,7 +41,7 @@ def build(col="Engine"):
         out.append(box(f"head_fin_{i}", (0.150, 0.108, 0.0034), cb + Vector((math.sin(lean) * z, 0, z)), (0, lean, 0), 0.0016, 1, alu, col))
     # spark plug + cap + lead
     top = cb + Vector((math.sin(lean) * (zt + 0.046), 0, zt + 0.046))
-    out.append(tube("plug_body", [top + Vector((0.00, 0.040, 0)), top + Vector((0.00, 0.075, 0.025))], 0.0075, 16, 2, mat_=mat("Ceramic", (0.9, 0.9, 0.85), 0, 0.3), col=col, spline=False))
+    out.append(tube("plug_body", [top + Vector((0.00, 0.030, -0.014)), top + Vector((0.00, 0.075, 0.025))], 0.0075, 16, 2, mat_=mat("Ceramic", (0.9, 0.9, 0.85), 0, 0.3), col=col, spline=False))
     out.append(tube("plug_cap", [top + Vector((0.00, 0.072, 0.023)), top + Vector((0.00, 0.097, 0.040))], 0.0095, 16, 2, mat_=rub, col=col, spline=False))
     out.append(tube("plug_lead", [top + Vector((0.00, 0.097, 0.040)), top + Vector((-0.04, 0.110, 0.030)), top + Vector((-0.10, 0.100, -0.020))], 0.0034, 8, 12, mat_=rub, col=col))
     # carburettor (slide type, round) behind the cylinder, intake stub, air-filter box with silencer
@@ -55,10 +55,10 @@ def build(col="Engine"):
     out.append(lathe("mz_badge", [(0, 0), (0.016, 0), (0.017, 0.002), (0, 0.003)][::-1], 28, ch, col, loc=(D(628, 548).x, -0.056, D(628, 548).z + 0.012), rot=(math.pi / 2, 0, 0)))
     # finned flywheel/dynamo cap seen on the right behind the air box
     pr = D(616, 524)
-    out.append(lathe("dynamo_cap", [(0, 0), (0.038, 0), (0.041, 0.004), (0.041, 0.028), (0.034, 0.034), (0, 0.036)][::-1], 56, alu, col, loc=(pr.x, -0.060, pr.z), rot=(math.pi / 2, 0, 0)))
+    out.append(lathe("dynamo_cap", [(0, 0), (0.038, 0), (0.041, 0.004), (0.041, 0.028), (0.034, 0.034), (0, 0.036)][::-1], 56, alu, col, loc=(pr.x, -0.048, pr.z), rot=(math.pi / 2, 0, 0)))
     for i in range(14):
         q = i * 2 * math.pi / 14
-        out.append(box(f"dynamo_slot_{i}", (0.004, 0.003, 0.016), (pr.x + 0.030 * math.cos(q), -0.098, pr.z + 0.030 * math.sin(q)), (0, -q + math.pi / 2, 0), 0.0, 1, dark, col))
+        out.append(box(f"dynamo_slot_{i}", (0.004, 0.003, 0.016), (pr.x + 0.030 * math.cos(q), -0.086, pr.z + 0.030 * math.sin(q)), (0, -q + math.pi / 2, 0), 0.0, 1, dark, col))
     # kick-starter and gear lever on the left
     kp = D(702, 690)
     out.append(tube("kick_lever", [Vector((kp.x, 0.180, kp.z)), Vector((kp.x - 0.055, 0.182, kp.z - 0.006)), Vector((kp.x - 0.115, 0.184, kp.z + 0.014))], 0.0085, 12, 8, mat_=ch, col=col))

@@ -22,15 +22,26 @@ def tank(col="Body"):
     S = [(742, 346, 392, 0.034), (775, 320, 400, 0.070), (820, 294, 406, 0.092), (880, 272, 404, 0.100), (940, 264, 397, 0.100), (990, 270, 385, 0.094), (1020, 290, 352, 0.076), (1038, 316, 338, 0.044)]
     st = [(D(a, t).x, D(a, t).z, D(a, bt).z, w) for a, t, bt, w in S]
     out.append(loft("tank", st, BLACK(), col, n=40, expo=2.7, bottom_narrow=0.22, cap=0.5, subsurf=1))
-    cap_c = D(925, 262)
-    out.append(lathe("tank_cap", [(0, 0), (0.030, 0), (0.033, 0.003), (0.033, 0.010), (0.026, 0.016), (0.012, 0.020), (0, 0.020)][::-1], 40, CHROME(), col, loc=cap_c + Vector((0, 0, -0.012))))
-    for s in (-1, 1):   # chrome trim ring + green round MZ badge, rubber knee pads
+    tk = out[0]
+    import attach
+    cl, cn = attach.hit(tk, (D(925, 200).x, 0.0, D(925, 200).z + 0.2), (0, 0, -1))
+    if cl is not None:
+        capm = lathe("tank_cap", [(0, 0), (0.030, 0), (0.033, 0.003), (0.033, 0.010), (0.026, 0.016), (0.012, 0.020), (0, 0.020)][::-1], 40, CHROME(), col, loc=cl + Vector((0, 0, -0.006)))
+        out.append(capm)
+    for s in (-1, 1):   # chrome trim ring + green round MZ badge + rubber knee pad, all placed ON the tank surface (ray cast)
         c = D(890, 336)
-        yy = s * 0.0975
-        ring = lathe(f"tank_trim_{s}", [(0.050, 0.0), (0.0525, 0.0), (0.0525, 0.0030), (0.050, 0.0030)], 48, CHROME(), col, loc=(c.x - 0.03, yy, c.z + 0.004), rot=(s * math.pi / 2, 0, 0))
-        ring.scale = (1.35, 1.0, 1.0); out.append(ring)
-        out.append(lathe(f"tank_badge_{s}", [(0.0, 0.0), (0.021, 0.0), (0.0225, 0.0015), (0.0, 0.0035)][::-1], 32, mat("MZGreen", (0.02, 0.28, 0.12), 0.2, 0.25, coat=1.0), col, loc=(c.x - 0.03, yy, c.z + 0.004), rot=(s * math.pi / 2, 0, 0)))
-        out.append(sphere(f"knee_pad_{s}", 0.040, (c.x + 0.090, s * 0.0905, c.z - 0.028), (1.30, 0.20, 0.85), 24, mat("KneeRubber", (0.02, 0.02, 0.02), 0, 0.7), col))
+        loc, nor = attach.hit(tk, (c.x - 0.03, s * 0.30, c.z + 0.004), (0, -s, 0))
+        if loc is None: continue
+        ring = lathe(f"tank_trim_{s}", [(0.050, 0.0), (0.0525, 0.0), (0.0525, 0.0030), (0.050, 0.0030)], 48, CHROME(), col, loc=loc - nor * 0.0004)
+        ring.scale = (1.0, 0.75, 1.0); attach.orient_z(ring, nor); out.append(ring)
+        bd = lathe(f"tank_badge_{s}", [(0.0, 0.0), (0.021, 0.0), (0.0225, 0.0015), (0.0, 0.0035)][::-1], 32, mat("MZGreen", (0.02, 0.28, 0.12), 0.2, 0.25, coat=1.0), col, loc=loc - nor * 0.0004)
+        attach.orient_z(bd, nor); out.append(bd)
+        lk, nk = attach.hit(tk, (c.x + 0.090, s * 0.30, c.z - 0.028), (0, -s, 0))
+        if lk is not None:
+            pad = sphere(f"knee_pad_{s}", 0.040, lk - nk * 0.004, (1.30, 1.0, 0.85), 24, mat("KneeRubber", (0.02, 0.02, 0.02), 0, 0.7), col)
+            pad.scale = (1.0, 1.0, 1.0)
+            # flatten the pad along the tank normal: ellipsoid squashed in local Z then oriented to the normal
+            pad.scale = (1.3, 0.85, 0.22); attach.orient_z(pad, nor); out.append(pad)
     return out
 
 def saddle(col="Seat"):
@@ -50,4 +61,4 @@ def taillamp(col="Lights"):
     return out
 
 def build():
-    return fenders() + tank() + saddle() + taillamp()
+    return fenders() + tank() + saddle()

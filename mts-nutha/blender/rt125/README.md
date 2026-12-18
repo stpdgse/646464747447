@@ -21,3 +21,8 @@ Status: pass 1 (146k tris). Next: comparison pass 2, Nutha race trim (number pla
 `python3 rt125/scripts/clip_rt.py` runs it on the RT (exit code 1 if any pair clips more than 6 mm; intended joints are whitelisted in `ALLOW`).
 `python3 sr2/scripts/clip_sr2.py` does the same for the SR2 (not yet cleaned up, see the report it prints).
 Current RT result: 198 meshes, 0 clipping pairs. Tank and saddle are lofted superellipse bodies (`lib.loft`).
+
+## Attachment checks (added after the "floating parts" review)
+`common/attach.py` places parts ON surfaces (ray cast / nearest point), builds grips and levers along the bar path, and provides
+`components()` (touch graph: every part must be connected to the frame) and `must_touch()` (e.g. grip->handlebar, tail lamp->fender).
+`clip_rt.py` runs clip + float + must-touch checks; the RT currently passes all three (0 clips, 0 loose parts, 0 missing attachments).

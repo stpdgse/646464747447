@@ -5,7 +5,7 @@ from calib_rt import *
 import rt_wheels, rt_body
 def build():
     rt_wheels.build(); rt_body.build()
-    for mod in ("rt_frame", "rt_front", "rt_engine", "rt_drive", "rt_details"):
+    for mod in ("rt_frame", "rt_front", "rt_engine", "rt_drive", "rt_details", "rt_attach"):
         try:
             m = __import__(mod); m.build()
         except ModuleNotFoundError as e:

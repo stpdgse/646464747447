@@ -11,9 +11,8 @@ def build(col="Frame"):
     out.append(tube("tank_rail", [D(1060, 352), D(975, 420), D(870, 448)], 0.0100, 12, 8, mat_=fm, col=col))
     for s in (-1, 1):
         y = 0.050 * s
-        out.append(tube(f"seat_tube_{s}", [D(574, 388, y), D(588, 440, y * 0.9), D(598, 488, y * 0.6)], 0.0125, 14, 8, mat_=fm, col=col))
-        out.append(tube(f"seat_stay_{s}", [D(592, 440, y * 1.2), D(480, 458, y * 1.6), D(372, 462, y * 2.0)], 0.0115, 14, 8, mat_=fm, col=col))
-        out.append(tube(f"fender_stay_{s}", [D(300, 392, y * 1.7), D(292, 470, y * 1.7), D(304, 560, y * 1.7)], 0.0085, 10, 8, mat_=fm, col=col))
+        out.append(tube(f"seat_tube_{s}", [D(574, 360, y), D(588, 440, y * 0.9), D(598, 488, y * 0.6)], 0.0125, 14, 8, mat_=fm, col=col))
+        out.append(tube(f"seat_stay_{s}", [D(592, 440, y * 1.2), D(480, 458, y * 1.9), D(372, 462, 0.168 * s)], 0.0115, 14, 8, mat_=fm, col=col))
         # swing arm + telescopic damper
         y2 = 0.100 * s
         out.append(tube(f"swing_arm_{s}", [D(692, 694, 0.138 * s), D(560, 676, 0.136 * s), D(440, 664, 0.135 * s), D(348, 655, 0.135 * s)], 0.0165, 16, 8, mat_=fm, col=col))

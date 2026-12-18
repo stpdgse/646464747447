@@ -40,18 +40,31 @@ def build(col="Front"):
     out.append(lathe("lamp_ring", [(0.0690, -0.002), (0.0775, -0.002), (0.0790, 0.008), (0.0770, 0.020), (0.0705, 0.022), (0.0690, 0.014)], 64, ch, col, loc=c, rot=(0, math.pi / 2, 0)))
     out.append(lathe("lamp_lens", [(0, 0.022), (0.035, 0.0245), (0.060, 0.021), (0.0690, 0.014), (0.0690, 0.004), (0, 0.006)][::-1], 64, mat("Lens", (0.9, 0.95, 1.0), 0, 0.02, coat=1.0), col, loc=c, rot=(0, math.pi / 2, 0)))
     out.append(lathe("lamp_cluster", [(0, 0), (0.026, 0), (0.026, 0.010), (0, 0.010)], 32, mat("SpeedoCream", (0.74, 0.70, 0.55), 0, 0.5), col, loc=c + Vector((-0.045, 0, 0.0715)), rot=(0, 0.25, 0)))
-    # handlebar, grips, levers, mirror
+    # handlebar, grips, levers, mirror - everything is placed ALONG the bar path so it sits on the tube
+    import attach
     b0 = D(1066, 212)
     for s in (-1, 1):
         pts = [Vector((b0.x - 0.002, 0.020 * s, b0.z + 0.010)), Vector((b0.x - 0.020, 0.12 * s, b0.z + 0.040)), Vector((b0.x - 0.070, 0.24 * s, b0.z + 0.036)), Vector((b0.x - 0.125, 0.325 * s, b0.z + 0.008)), Vector((b0.x - 0.140, 0.345 * s, b0.z - 0.004))]
-        out.append(tube(f"handlebar_{s}", pts, 0.0112, 16, 10, mat_=ch, col=col))
-        out.append(tube(f"grip_{s}", [Vector((b0.x - 0.128, 0.265 * s, b0.z + 0.012)), Vector((b0.x - 0.141, 0.352 * s, b0.z - 0.004))], 0.0165, 18, 2, mat_=rub, col=col, spline=False))
-        lev = [Vector((b0.x - 0.100, 0.240 * s, b0.z + 0.040)), Vector((b0.x - 0.060, 0.262 * s, b0.z + 0.050)), Vector((b0.x - 0.018, 0.305 * s, b0.z + 0.032)), Vector((b0.x - 0.002, 0.335 * s, b0.z + 0.012))]
+        pc = attach.bar_path(pts, 12)
+        out.append(tube(f"handlebar_{s}", pts, 0.0112, 16, 12, mat_=ch, col=col))
+        # grip: rubber sleeve around the last part of the bar (right = throttle twist grip, longer, with a chrome housing)
+        u_in = 0.70 if s < 0 else 0.74
+        out.append(tube(f"grip_{s}", attach.bar_segment(pc, u_in, 1.0, 10), 0.0165, 18, 2, mat_=rub, col=col, spline=False))
+        out.append(sphere(f"grip_end_{s}", 0.0165, attach.bar_at(pc, 1.0)[0], seg=16, mat_=rub, col=col))
+        if s < 0:
+            out.append(tube("throttle_housing", attach.bar_segment(pc, 0.64, 0.71, 6), 0.0185, 18, 2, mat_=ch, col=col, spline=False))
+        # lever perch clamp + lever (clutch left / brake right) mounted on the perch, reaching forward under the grip
+        pp, tan = attach.bar_at(pc, 0.56)
+        out.append(tube(f"perch_{s}", attach.bar_segment(pc, 0.53, 0.60, 6), 0.0160, 18, 2, mat_=ch, col=col, spline=False))
+        out.append(cyl(f"perch_lug_{s}", 0.0085, 0.020, pp + Vector((0.020, 0.0, 0.006)), (math.pi / 2, 0, 0), 14, ch, col))
+        lev = [pp + Vector((0.020, 0.0, 0.006)), pp + Vector((0.050, 0.020 * s, 0.018)), pp + Vector((0.078, 0.070 * s, 0.006)), pp + Vector((0.088, 0.108 * s, -0.012))]
         out.append(tube(f"lever_{s}", lev, 0.0042, 10, 8, mat_=ch, col=col))
-        out.append(sphere(f"lever_ball_{s}", 0.0078, lev[-1], seg=14, mat_=rub, col=col))
-        out.append(cyl(f"perch_{s}", 0.0150, 0.044, Vector((b0.x - 0.100, 0.238 * s, b0.z + 0.036)), (math.pi / 2, 0, 0), 20, ch, col))
+        out.append(sphere(f"knob_lever_{s}", 0.0078, lev[-1], seg=14, mat_=rub, col=col))
     out.append(cyl("bar_clamp", 0.019, 0.060, b0 + Vector((0, 0, 0.002)), (math.pi / 2, 0, 0), 20, ch, col))
-    m0 = Vector((b0.x - 0.100, -0.320, b0.z + 0.018))
-    out.append(tube("mirror_stalk", [m0, m0 + Vector((0.015, -0.020, 0.050)), m0 + Vector((0.025, -0.030, 0.090))], 0.0042, 10, 8, mat_=ch, col=col))
-    out.append(sphere("mirror_head", 0.048, m0 + Vector((0.030, -0.038, 0.115)), (0.18, 1.0, 0.80), 28, ch, col, rot=(0, 0.3, 0)))
+    # mirror on the right bar, clamped at the perch
+    pcr = attach.bar_path([Vector((b0.x - 0.002, -0.020, b0.z + 0.010)), Vector((b0.x - 0.020, -0.12, b0.z + 0.040)), Vector((b0.x - 0.070, -0.24, b0.z + 0.036)), Vector((b0.x - 0.125, -0.325, b0.z + 0.008)), Vector((b0.x - 0.140, -0.345, b0.z - 0.004))], 12)
+    m0, _ = attach.bar_at(pcr, 0.50)
+    out.append(cyl("mirror_clamp", 0.0165, 0.022, m0, (math.pi / 2, 0, 0), 16, ch, col))
+    out.append(tube("mirror_stalk", [m0, m0 + Vector((0.004, -0.010, 0.050)), m0 + Vector((0.012, -0.020, 0.095))], 0.0045, 10, 8, mat_=ch, col=col))
+    out.append(sphere("mirror_head", 0.048, m0 + Vector((0.020, -0.028, 0.125)), (0.18, 1.0, 0.80), 28, ch, col, rot=(0, 0.3, 0)))
     return out
