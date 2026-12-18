@@ -23,7 +23,7 @@ Everything made in the cloud sessions (planning, research, Blender models, track
 
 ## Do this first on the PC (suggested order)
 
-1. Unzip `mts-nutha-core.zip` (project, scripts, research, media) and `mts-nutha-exports.zip` (FBX/blend exports) into one folder `mts-nutha/` (see `04-...`). Keep the folder structure.
+1. Unzip `mts-nutha-core.zip` (project, scripts, research, media) and the `mts-nutha-exports-*.zip` files (FBX/blend exports) into one folder `mts-nutha/` (see `04-...`). Keep the folder structure.
 2. Create a Unity 6 LTS URP project. Copy `unity-core/MtsNutha.Core/` into `Assets/` (it has an `.asmdef`, no engine references). Copy `unity-core/MtsNutha.Core.Tests/*.cs` into a Tests assembly or just run `dotnet test` once to see all green.
 3. Import the FBX assets from `blender/*/export/` (bikes first). Rebuild materials in URP/Lit (the Blender procedural materials do not transfer; decal PNGs are in `blender/s51/textures/`).
 4. Build a greybox scene from `blender/track/layout.json` (centreline, placements). Rotate the whole site by 27 degrees about the vertical axis. Put one S51 on the track driven by `SingleTrackBike` and a keyboard/gamepad input adapter (flat screen) - this is phase P1's exit test.

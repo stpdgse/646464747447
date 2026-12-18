@@ -5,7 +5,9 @@ Delivered files (all in the same folder as this note when you download them):
 | Zip | Size (about) | Content |
 |---|---|---|
 | `mts-nutha-core.zip` | about 100 MB | the whole `mts-nutha/` project **without** the big Blender exports: plan, research, handoff, unity-core (source and tests), all Blender scripts, previews, refs and textures, `blender/track/layout.json`, **all media** (photos, satellite, PDFs, sources, transcripts, **Eichi reference photos**) |
-| `mts-nutha-exports.zip` | about 450 MB | every `blender/*/export/` folder: bike FBX and .blend (SR2, RT 125, S51, stock and race), the fest kit FBX and .blend, `track_surface.fbx`, rider FBX, 24 crowd person FBX with JSON |
+| `mts-nutha-exports-bikes-track.zip` | about 50 MB | `blender/{sr2,rt125,s51,track}/export/`: bike FBX and .blend (stock and race), the fest kit FBX and .blend, `track_surface.fbx` |
+| `mts-nutha-exports-riders.zip` | about 30 MB | `blender/humans/export/riders/`: posed riders on the S51, SR2 and RT 125 |
+| `mts-nutha-exports-crowd-1.zip`, `-crowd-2.zip` | about 200 MB each | 24 crowd people (FBX with embedded textures + spec JSON), seeds 1000-1011 and 1012-1023, to unzip into `blender/humans/export/people/` |
 | `mts-nutha-bundle-earlier.zip` | 11 MB | the first research bundle delivered earlier (media, sources, notes at that time); everything in it is also in the core zip, kept for completeness |
 
 ## Setup
@@ -13,7 +15,7 @@ Delivered files (all in the same folder as this note when you download them):
 ```
 mkdir mts-nutha-pc && cd mts-nutha-pc
 unzip ../mts-nutha-core.zip          # creates mts-nutha/
-unzip ../mts-nutha-exports.zip       # adds mts-nutha/blender/*/export/ (answer yes to merge)
+for z in ../mts-nutha-exports-*.zip; do unzip -o $z; done   # adds the export folders under mts-nutha/blender/
 cd mts-nutha
 git init   # optional: you can also clone the public repo stpdgse/646464747447 and copy the media and exports over it (they are git-ignored there)
 ```
