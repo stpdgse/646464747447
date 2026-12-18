@@ -36,3 +36,4 @@ TAVILY_API_KEY=<key> python tools/fetch_assets.py --sources   # + texts and tran
 
 - `research/physics-research.md` - physics research (engine, carb, thermal, drivetrain, tyres/surface, rider) with sources, numbers, assumptions and the test list.
 - `research/rt125-notes.md` - MZ RT 125 data. `plan/MOPED-ROSTER.md` - which bikes we model. `blender/` - SR2, RT 125 and S51 models (scripts, checks, previews).
+| `unity-core/` | Pure C# physics core (engine, carb, heat/seizure, clutch, tyres on sand, single-track bike, oval track) with 69 NUnit tests, see its README |

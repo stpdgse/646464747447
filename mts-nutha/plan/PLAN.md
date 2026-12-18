@@ -133,7 +133,7 @@ Seed data from the research notes: stock RH50 II 47.6 cm3 (38x42 mm, 7:1, 1.5 PS
 | Phase | Goal | Exit criteria |
 |---|---|---|
 | P0 (now) | Research, plan, references, Blender setup | Plan v1, notes, model reference sheets started |
-| P1 Physics core | Pure-C# engine/carb/ignition/drivetrain/tyre-sand + tests; greybox bike on the oval, flat-screen | Tests green; bike laps the oval; tuning changes alter lap times plausibly |
+| P1 Physics core | Pure-C# engine/carb/ignition/drivetrain/tyre-sand + tests; greybox bike on the oval, flat-screen | **Core written and 69 tests green (`unity-core/`)**: bike laps the oval, tuning changes lap times plausibly. Still to do on the PC: Unity wrapper, human-rider input feel |
 | P2 Track + cockpit + VR | Track from measured geometry, ruts, tyre walls; VR rig; twist throttle, clutch, gear, brakes, kick | Full cold-start + ride in VR (device simulator + real headset check) |
 | P3 Race loop | Grid start, ~8 riders, 5 laps, AI, heats/final, flags, penalties, results | Complete race with realistic AI field, rules enforced |
 | P4 Weekend + paddock | Registration, waiver, inspection, wristband, wrenching, caravan, economy, clock, save | Full weekend skeleton playable (greybox art) |
