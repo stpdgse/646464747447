@@ -2,3 +2,4 @@ media/
 blender/*/refs/
 blender/*/export/*.blend1
 blender/*/export/
+blender/*/textures/
