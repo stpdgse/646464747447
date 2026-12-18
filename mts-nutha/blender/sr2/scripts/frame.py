@@ -23,7 +23,11 @@ def frame(col="Frame", color=None):
         out.append(tube(f"rear_stay_{s}", [D(640, 345, y * 0.8), D(545, 420, y), D(445, 520, y), D(392, 588, y)], 0.0085, 12, 8, mat_=fm, col=col))
         # pressed panels
         sil = [(812, 418), (850, 445), (935, 445), (1030, 420), (1075, 380), (1090, 395), (1062, 445), (1042, 510), (1030, 548), (900, 548), (852, 528), (836, 472)]
-        out.append(panel(f"engine_shield_{s}", P(sil), 0.060 * side, 0.0016, 0.030 * side, 0.04, alu, col))
+        y0 = 0.058 * side
+        sh = extrude(f"engine_shield_{s}", chaikin(P(sil), 3), min(y0, y0 + 0.0035 * side), max(y0, y0 + 0.0035 * side), 0.0012, 2, alu, col)
+        out.append(sh)
+        # pressed relief beads + oval cut-out look (raised oval boss) on the shield
+        out.append(extrude(f"shield_boss_{s}", chaikin([(D(930,470).x, D(930,470).z), (D(975,470).x, D(975,470).z), (D(975,525).x, D(975,525).z), (D(930,525).x, D(930,525).z)], 3), y0 + 0.0035 * side if side>0 else y0 - 0.0035 * side - 0.0025, y0 + 0.0035 * side + 0.0025 if side>0 else y0 - 0.0035 * side, 0.0008, 1, mat("AluDark", (0.30, 0.31, 0.32), 0.9, 0.45), col))
         low = [(455, 590), (500, 548), (700, 552), (860, 572), (872, 610), (845, 655), (700, 658), (520, 658), (462, 630)]
         out.append(panel(f"lower_box_{s}", P(low), 0.058 * side, 0.0016, 0.016 * side, 0.03, fm, col))
     # tower core between both covers

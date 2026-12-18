@@ -8,7 +8,7 @@ from bodywork import paint, arch_shell
 def fork(col="Frontend", color=None):
     fm = paint(color, "PaintFrame")
     chrome = mat("Chrome", (0.8, 0.8, 0.82), 1.0, 0.12)
-    alu = mat("AluCast", (0.62, 0.62, 0.64), 0.9, 0.35)
+    alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52)
     black = mat("BlackRubber", (0.012, 0.012, 0.012), 0, 0.6)
     out = []
     top = D(1236, 40); low = D(1366, 322)
@@ -38,7 +38,7 @@ def fork(col="Frontend", color=None):
     return out
 
 def headlamp(col="Frontend"):
-    chrome = mat("Chrome"); alu = mat("AluCast", (0.62, 0.62, 0.64), 0.9, 0.35)
+    chrome = mat("Chrome"); alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52)
     glass = mat("Lens", (0.9, 0.95, 1.0), 0.0, 0.02, coat=1.0)
     c = D(1388, 118)
     body = lathe("lamp_shell", [(0, -0.100), (0.030, -0.099), (0.055, -0.090), (0.066, -0.070), (0.068, -0.030), (0.069, 0.0), (0.066, 0.01), (0.0615, 0.012)], 64, alu, col, loc=c, rot=(0, math.pi / 2, 0))

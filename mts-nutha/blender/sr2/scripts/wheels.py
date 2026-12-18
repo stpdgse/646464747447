@@ -64,7 +64,7 @@ def rim_mesh(name, col="Wheels"):
 def hub(name, front, col="Wheels"):
     """Drum-brake hub (local axis Z). front=True: small front hub with cover plate; False: rear hub + sprocket seat."""
     parts = []
-    alu = mat("AluCast", (0.62, 0.62, 0.64), 0.9, 0.35)
+    alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52)
     steel = mat("SteelZinc", (0.55, 0.56, 0.58), 1.0, 0.3)
     if front:
         drum = [(0.012, -0.040), (0.018, -0.040), (0.026, -0.036), (0.034, -0.034), (0.040, -0.030), (0.042, -0.022), (0.043, -0.016), (0.0455, -0.012),

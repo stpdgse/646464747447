@@ -22,5 +22,5 @@ Build: `python3 scripts/export.py` (about 10 s). Preview: `python3 scripts/run_s
 Axes: bike faces +X, left = +Y, Z up, metres.
 
 ## Status
-Pass 1 + start of pass 2 (blockout of every system, ~227k tris, patina materials).
+Comparison pass 1 done: shields, clutch cover, plates, materials fixed (188k tris). Still rough: headlamp taper, fork caps, rear hub detail, frame pressings, carb/air filter, left side reference check.
 Known gaps and next passes are listed in `../../plan/PLAN.md` once the comparison pass is done.

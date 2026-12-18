@@ -32,7 +32,7 @@ def plate_oval(name, w, h, loc, rot, number="48", col="Race", ground=(0.80, 0.81
         txt = _text_mesh(number, h * 0.62, (0, 0, 0), (math.pi / 2, 0, 0), mat("PlateInk", ink, 0, 0.5), col)
         txt.parent = plate; txt.location = (0, -0.0004, 0)
     else:
-        txt = _text_mesh(number, h * 0.62, (0, 0, 0), (-math.pi / 2, 0, 0), mat("PlateInk", ink, 0, 0.5), col)
+        txt = _text_mesh(number, h * 0.62, (0, 0, 0), (math.pi / 2, 0, math.pi), mat("PlateInk", ink, 0, 0.5), col)
         txt.parent = plate; txt.location = (0, 0.0022, 0)
     return plate, txt
 
@@ -48,7 +48,7 @@ def plates():
         for k in (-1, 1):
             out.append(tube(f"plate_stay_{s}_{k}", [c + Vector((0.07 * k, -0.002 * s, -0.01)), c + Vector((0.07 * k, -0.034 * s, -0.01)), REAR + Vector((0.07 * k - 0.05, 0.086 * s, 0.30))], 0.0035, 8, 6, mat_=steel, col="Race"))
     # front plate on the bars
-    c = Vector((1.03, 0.0, 0.935))
+    c = Vector((1.075, 0.0, 0.925))
     p, t = plate_oval("plate_front", 0.25, 0.19, c, (0, 0, 0), "48", ground=(0.85, 0.85, 0.83), outward=-1)
     p.rotation_euler = (0.0, -0.10, math.pi / 2); p.location = c + Vector((0.0009, 0, 0))
     out += [p, t]

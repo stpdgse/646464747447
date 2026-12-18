@@ -8,7 +8,7 @@ CRANK = D(1018, 610)
 CYL_ANGLE = math.radians(20)       # cylinder tilt from vertical, forward
 
 def engine(col="Engine", carb_bore=0.014):
-    alu = mat("AluCast", (0.62, 0.62, 0.64), 0.9, 0.35)
+    alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52)
     alu_dark = mat("AluDark", (0.30, 0.31, 0.32), 0.9, 0.45)
     iron = mat("CastIron", (0.10, 0.10, 0.10), 0.7, 0.55)
     chrome = mat("Chrome", (0.8, 0.8, 0.82), 1.0, 0.12)
@@ -21,14 +21,13 @@ def engine(col="Engine", carb_bore=0.014):
     out.append(extrude("crankcase", cc, -0.075, 0.075, 0.010, 4, alu, col))
     # right (clutch) cover and left (magneto) cover
     cx, cz = CRANK.x, CRANK.z
-    out.append(lathe("clutch_cover", [(0, 0), (0.092, 0), (0.098, 0.004), (0.100, 0.016), (0.094, 0.024), (0.070, 0.028), (0.0, 0.030)][::-1], 64, alu, col,
-                     loc=(cx + 0.012, -0.075, cz + 0.004), rot=(math.pi / 2, 0, 0)))
-    out[-1].scale = (1, 1, 1)
+    cov = [(D(a, b).x, D(a, b).z) for a, b in [(868, 580), (890, 565), (945, 556), (1010, 560), (1056, 570), (1080, 594), (1084, 638), (1064, 674), (1018, 692), (952, 692), (906, 684), (878, 654), (866, 612)]]
+    out.append(extrude("clutch_cover", chaikin(cov, 2), -0.0745, -0.100, 0.011, 4, alu, col))
+    # raised stadium nameplate and screws
+    pl = [(D(a, b).x, D(a, b).z) for a, b in [(905, 612), (1038, 606), (1048, 622), (1038, 642), (905, 650), (896, 630)]]
+    out.append(extrude("cover_nameplate", chaikin(pl, 3), -0.100, -0.1055, 0.0015, 2, alu_dark, col))
     out.append(lathe("magneto_cover", [(0, 0), (0.086, 0), (0.092, 0.004), (0.094, 0.016), (0.086, 0.024), (0.060, 0.028), (0.0, 0.030)][::-1], 64, alu_dark, col,
                      loc=(cx + 0.012, 0.075, cz + 0.004), rot=(-math.pi / 2, 0, 0)))
-    # oval badge on clutch cover
-    out.append(lathe("cover_badge", [(0, 0), (0.042, 0), (0.044, 0.002), (0, 0.003)][::-1], 40, alu_dark, col, loc=(cx + 0.012, -0.075 - 0.032, cz + 0.004), rot=(math.pi / 2, 0, 0)))
-    out[-1].scale = (1.4, 0.55, 1)
     # cover screws
     for i in range(6):
         a = i * math.pi / 3 + 0.3
@@ -69,7 +68,7 @@ def engine(col="Engine", carb_bore=0.014):
 
 def carb(col="Engine", bore=0.014):
     """BVF NKJ needle-jet slide carb on the cylinder's rear intake, with float bowl, tickler, cable cap."""
-    chrome = mat("Chrome"); alu = mat("AluCast", (0.62, 0.62, 0.64), 0.9, 0.35); brass = mat("Brass", (0.75, 0.55, 0.2), 1.0, 0.3)
+    chrome = mat("Chrome"); alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52); brass = mat("Brass", (0.75, 0.55, 0.2), 1.0, 0.3)
     black = mat("BlackRubber", (0.012, 0.012, 0.012), 0, 0.6)
     out = []
     # intake manifold stub from cylinder (rear) going rearward & upward
@@ -90,5 +89,5 @@ def carb(col="Engine", bore=0.014):
     out.append(tube("fuel_union", [c + Vector((0.0, 0.012, -0.01)), c + Vector((0.0, 0.036, -0.01))], 0.0038, 10, 2, mat_=brass, col=col, spline=False))
     # air-intake mouth + bellows to filter
     out.append(tube("carb_bellows", [c + Vector((-0.04, 0, 0)), c + Vector((-0.085, 0, 0.004)), c + Vector((-0.125, 0, -0.004))], 0.0245, 24, 8, mat_=black, col=col))
-    out.append(lathe("air_filter", [(0, -0.035), (0.054, -0.035), (0.060, -0.030), (0.060, 0.030), (0.054, 0.035), (0, 0.035)], 48, mat("FilterBlack", (0.03, 0.03, 0.035), 0.5, 0.5), col, loc=c + Vector((-0.17, 0, -0.004)), rot=(0, math.pi / 2, 0)))
+    out.append(lathe("air_filter", [(0, -0.032), (0.040, -0.032), (0.046, -0.027), (0.046, 0.027), (0.040, 0.032), (0, 0.032)], 48, mat("FilterBlack", (0.03, 0.03, 0.035), 0.5, 0.5), col, loc=c + Vector((-0.16, 0, -0.004)), rot=(0, math.pi / 2, 0)))
     return out

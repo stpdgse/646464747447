@@ -234,9 +234,11 @@ def extrude(name, poly_xz, y0, y1, bevel=0.003, seg=3, mat_=None, col=None, smoo
     vv = [e for e in r["geom"] if isinstance(e, bmesh.types.BMVert)]
     for v in vv: v.co.y = y1
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = finish(bm, name, mat_, smooth, col)
     if bevel > 0:
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=seg, affect='EDGES')
-    return finish(bm, name, mat_, smooth, col)
+        modifier_bevel(ob, bevel, seg, 50)
+        apply_all(ob)
+    return ob
 
 def gear_poly(teeth, r_pitch, depth, steps=4):
     """Flat sprocket outline (list of (x,y)) with simple trapezoidal teeth."""
