@@ -3,7 +3,7 @@ from lib import *
 import render
 from calib_s51 import *
 import s51_wheels, s51_body
-MODS = ("s51_frame", "s51_front", "s51_engine", "s51_drive", "s51_decals", "s51_attach")
+MODS = ("s51_frame", "s51_front", "s51_engine", "s51_drive", "s51_decals", "s51_attach", "s51_details", "s51_attach2")
 def build():
     s51_wheels.build(); s51_body.build()
     for mod in MODS:

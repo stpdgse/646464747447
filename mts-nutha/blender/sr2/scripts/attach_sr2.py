@@ -61,8 +61,8 @@ def build(col="Mounts"):
     # tail lamp on the fender surface
     fl, fn = attach.hit(O("rear_fender"), (-0.9, 0.004, 0.452), (1, 0, 0.01))
     if fl is not None:
-        out.append(lathe("tail_housing", [(0, 0), (0.026, 0), (0.030, 0.008), (0.030, 0.030), (0.022, 0.044), (0, 0.048)], 32, chrome, col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
-        out.append(lathe("tail_lens", [(0, 0.046), (0.022, 0.044), (0.027, 0.036), (0, 0.040)][::-1], 32, mat("TailLens", (0.6, 0.02, 0.02), 0, 0.1, emit=(0.5, 0, 0)), col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
+        out.append(lathe("tail_housing", [(0, 0), (0.026, 0), (0.030, 0.008), (0.030, 0.030), (0.024, 0.042)], 32, chrome, col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
+        out.append(lathe("tail_lens", [(0, 0.052), (0.016, 0.051), (0.026, 0.043), (0, 0.045)][::-1], 32, mat("TailLens", (0.6, 0.02, 0.02), 0, 0.1, emit=(0.5, 0, 0)), col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
     # number plates: brackets to the rear fender / bar clamp
     if "plate_rear_1" in bpy.data.objects:
         for s in (-1, 1):

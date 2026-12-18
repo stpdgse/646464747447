@@ -42,8 +42,8 @@ def build(col="Mounts"):
     # tail lamp on the rear fender (ray cast from behind onto the crown), small bracket
     fl, fn = attach.hit(O("rear_fender"), (-0.9, 0.004, 0.503), (1, 0, 0.01))
     if fl is not None:
-        out.append(lathe("tail_housing", [(0, 0), (0.040, 0), (0.044, 0.012), (0.040, 0.034), (0.026, 0.048), (0, 0.052)], 40, bk, col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
-        out.append(lathe("tail_lens", [(0, 0.050), (0.026, 0.048), (0.036, 0.040), (0, 0.044)][::-1], 40, mat("TailLens", (0.6, 0.02, 0.02), 0, 0.1, emit=(0.5, 0, 0)), col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
+        out.append(lathe("tail_housing", [(0, 0), (0.040, 0), (0.044, 0.012), (0.040, 0.034), (0.033, 0.046)], 40, bk, col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
+        out.append(lathe("tail_lens", [(0, 0.058), (0.022, 0.056), (0.036, 0.047), (0, 0.050)][::-1], 40, mat("TailLens", (0.6, 0.02, 0.02), 0, 0.1, emit=(0.5, 0, 0)), col, loc=fl + Vector((0.004, 0, 0)), rot=(0, -math.pi / 2, 0)))
     # fender brackets: from the seat stays inwards/up to the rear fender underside
     for s in (-1, 1):
         for k, (a, b) in enumerate([(470, 458), (400, 462)]):

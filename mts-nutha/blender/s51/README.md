@@ -16,4 +16,4 @@ part-by-part scripts, silhouette overlay (`scripts/cmp.sh out.jpg`), and the thr
 
 Textures (`textures/`, git-ignored): `python3 tools/fetch_logos.py && python3 tools/process_decals.py` (shop decal pictures -> transparent PNGs; IFA diamond and cover lettering are generated).
 Build/export: `python3 scripts/export.py`; previews: `python3 scripts/run_shots.py <dir> q3 q3b cockpit3 engine3`.
-Status: pass 1 (180k tris) with all checks green (0 clips, 0 loose parts, 0 missing attachments).
+Status: pass 2 (189k tris): revision details (pleated seat, tank + cover rim beads, rack cords, axle plates, engine screws and head nuts, exhaust welds and tip, mud flaps, reflector); red tail light and orange indicators fixed. All checks green.
