@@ -5,7 +5,16 @@ from lib import *
 from calib import *
 
 PAINT = lambda: mat("PaintBody", (0.50, 0.04, 0.03), 0.0, 0.18, coat=1.0)     # stock red
+WORN = True
+PALETTE = {   # Rennate-copy race build: patina read from the ost-moped.de photos
+    "PaintBody":  ((0.045, 0.14, 0.17), (0.20, 0.085, 0.04), 0.55),     # tank: teal-blue worn to rust
+    "PaintFender": ((0.15, 0.065, 0.055), (0.21, 0.09, 0.045), 0.48),   # fenders: oxblood / primer
+    "PaintFrame": ((0.03, 0.03, 0.032), (0.17, 0.08, 0.04), 0.40),      # frame: black primer
+}
 def paint(color=None, name="PaintBody"):
+    if WORN and name in PALETTE:
+        b, r, a = PALETTE[name]
+        return patina(name + "_patina", b, r, a)
     return mat(name, color or (0.50, 0.04, 0.03), 0.0, 0.18, coat=1.0)
 
 def arch_shell(name, hub, angles, radius, half_w, edge_drop, thick=0.0015, nu=None, nv=21, mat_=None, col="Body", crown=0.0, flare=None, bead=0.0):
@@ -46,7 +55,7 @@ def front_fender(col="Body", color=None):
         return 0.066 + 0.012 * math.sin(t * math.pi) 
     def E(t):
         return 0.078 + 0.018 * math.sin(t * math.pi)
-    ob = arch_shell("front_fender", hub, angles, R, W, E, 0.0016, n, 25, paint(color), col, crown=0.0, bead=0.0035)
+    ob = arch_shell("front_fender", hub, angles, R, W, E, 0.0016, n, 25, paint(color, "PaintFender"), col, crown=0.0, bead=0.0035)
     return ob
 
 def rear_fender(col="Body", color=None):
@@ -59,7 +68,7 @@ def rear_fender(col="Body", color=None):
         return 0.080 + 0.012 * math.sin(t * math.pi)
     def E(t):
         return 0.094 + 0.014 * math.sin(t * math.pi)
-    return arch_shell("rear_fender", hub, angles, R, W, E, 0.0016, n, 27, paint(color), col, bead=0.004)
+    return arch_shell("rear_fender", hub, angles, R, W, E, 0.0016, n, 27, paint(color, "PaintFender"), col, bead=0.004)
 
 def tank(col="Body", color=None):
     p = [D(1070, 335), D(1130, 280), D(1215, 225), D(1280, 215), D(1330, 235)]
@@ -84,7 +93,7 @@ def saddle(col="Seat"):
     nose = D(640, 78); tail = D(895, 112)
     nu, nv = 40, 22
     bm = bmesh.new(); grid = []
-    leather = mat("Leather", (0.14, 0.05, 0.04), 0, 0.55)
+    leather = mat("SeatVinyl", (0.02, 0.02, 0.022), 0, 0.5)
     for i in range(nu):
         t = i / (nu - 1)
         x = nose.x + (tail.x - nose.x) * t

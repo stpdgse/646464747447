@@ -1,5 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lib import *; import wheels, bodywork, frame, fork, engine, drive, render
+from lib import *; import wheels, bodywork, frame, fork, engine, drive, controls, render
 from calib import *
 def build():
     wheels.make_wheel("rear", False, REAR)
@@ -10,6 +10,7 @@ def build():
     engine.engine(); engine.carb()
     drive.chain(); drive.cranks(); drive.exhaust_zt()
     import race; race.plates()
+    controls.controls(); controls.seat_support(); controls.taillamp()
     print('tris', tris())
 
 if __name__ == '__main__':

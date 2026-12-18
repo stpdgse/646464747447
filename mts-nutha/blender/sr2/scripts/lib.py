@@ -247,3 +247,31 @@ def gear_poly(teeth, r_pitch, depth, steps=4):
         for (f, r) in ((0.00, r_pitch - depth * 0.6), (0.18, r_pitch - depth * 0.6), (0.30, r_pitch + depth * 0.4), (0.70, r_pitch + depth * 0.4), (0.82, r_pitch - depth * 0.6)):
             pts.append((r * math.cos(a0 + da * f), r * math.sin(a0 + da * f)))
     return pts
+
+def patina(name, base, rust=(0.23, 0.10, 0.045), amount=0.45, scale=7.0, rough=0.42, dirt=(0.09, 0.07, 0.05)):
+    """Procedural worn paint: paint -> rust -> dirt via layered noise (object-space), roughness varies with wear."""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale, scale, scale)
+    n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 1.6; n1.inputs["Detail"].default_value = 10; n1.inputs["Roughness"].default_value = 0.62
+    n2 = nt.nodes.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 24; n2.inputs["Detail"].default_value = 6
+    mix = nt.nodes.new("ShaderNodeMath"); mix.operation = 'MULTIPLY_ADD'; mix.inputs[1].default_value = 0.35; 
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); cc = 0.85 - amount * 0.60; ramp.color_ramp.elements[0].position = cc - 0.05; ramp.color_ramp.elements[1].position = cc + 0.05
+    c1 = nt.nodes.new("ShaderNodeMix"); c1.data_type = 'RGBA'; c1.inputs["A"].default_value = (*base, 1); c1.inputs["B"].default_value = (*rust, 1)
+    c2 = nt.nodes.new("ShaderNodeMix"); c2.data_type = 'RGBA'; c2.inputs["B"].default_value = (*dirt, 1)
+    dm = nt.nodes.new("ShaderNodeMath"); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = 0.35
+    rr = nt.nodes.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = rough; rr.inputs["To Max"].default_value = 0.88
+    L = nt.links.new
+    L(tc.outputs["Object"], mp.inputs["Vector"]); L(mp.outputs["Vector"], n1.inputs["Vector"]); L(mp.outputs["Vector"], n2.inputs["Vector"])
+    L(n1.outputs["Fac"], ramp.inputs["Fac"])
+    L(ramp.outputs["Color"], c1.inputs["Factor"]); L(c1.outputs["Result"], c2.inputs["A"])
+    L(n2.outputs["Fac"], dm.inputs[0]); L(dm.outputs["Value"], c2.inputs["Factor"])
+    L(c2.outputs["Result"], bsdf.inputs["Base Color"])
+    L(ramp.outputs["Color"], rr.inputs["Value"]); L(rr.outputs["Result"], bsdf.inputs["Roughness"])
+    bsdf.inputs["Metallic"].default_value = 0.0
+    for k in ("Coat Weight", "Clearcoat"):
+        if k in bsdf.inputs: bsdf.inputs[k].default_value = 0.0; break
+    L(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return m
