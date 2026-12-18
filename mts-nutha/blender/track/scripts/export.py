@@ -2,9 +2,9 @@
 import sys, os, subprocess, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _path
 from lib import *
 HERE = os.path.dirname(os.path.abspath(__file__)); EXP = os.path.join(HERE, "..", "export")
-ASSETS = ["tyre_stack_black", "tyre_stack_white", "tyre_wall_2m4", "fence_6m", "bale_square", "bale_round", "flag_chequer", "flag_rack", "ziel_gate", "marshal_post", "control_trailer", "registration_tent", "inspection_tent", "rennstall"]
+ASSETS = ["tyre_stack_black", "tyre_stack_white", "tyre_wall_2m4", "fence_6m", "bale_square", "bale_round", "flag_chequer", "flag_rack", "ziel_gate", "marshal_post", "control_trailer", "registration_tent", "inspection_tent", "rennstall", "caravan", "van", "dome_tent", "camp_set", "kettle_grill", "beer_crates", "food_stand"]
 def make(a):
-    import random, tk_tyre, tk_props, tk_build
+    import random, tk_tyre, tk_props, tk_build, tk_camp
     reset(); rng = random.Random(5)
     if a == "tyre_stack_black": tk_tyre.stack("tyres", 3, rng, painted=False, lod=0)
     elif a == "tyre_stack_white": tk_tyre.stack("tyres", 3, rng, painted=True, lod=0)
@@ -19,6 +19,13 @@ def make(a):
     elif a == "control_trailer": tk_build.control_trailer("trailer")
     elif a == "registration_tent": tk_build.registration_tent("reg", rng=rng)
     elif a == "inspection_tent": tk_build.inspection_tent("insp", rng=rng)
+    elif a == "caravan": tk_camp.caravan("caravan")
+    elif a == "van": tk_camp.van("van")
+    elif a == "dome_tent": tk_camp.dome_tent("dome")
+    elif a == "camp_set": tk_camp.camp_set("campset", (0, 0, 0), 0.0, rng=rng); tk_camp.cooler("cooler", (-1.6, -1.0, 0)); tk_camp.camp_chair("chair", (1.0, -1.1, 0))
+    elif a == "kettle_grill": tk_camp.kettle_grill("grill", (0, 0, 0)); tk_camp.fire_bowl("fire", (1.0, 0, 0)); tk_camp.gas_bottle("gas", (-0.8, 0, 0))
+    elif a == "beer_crates": tk_camp.beer_crates("crates", (0, 0, 0), 3, rng=rng)
+    elif a == "food_stand": tk_camp.food_stand("foodstand", rng=rng)
     elif a == "rennstall": tk_build.rennstall("rennstall", rng=rng)
     os.makedirs(EXP, exist_ok=True); p = os.path.join(EXP, a)
     bpy.ops.wm.save_as_mainfile(filepath=p + ".blend")

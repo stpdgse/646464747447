@@ -17,8 +17,15 @@ Procedural props for the Mühlenring Nutha weekend, built with `bpy` (all script
 | Registration tent | `registration_tent` | 2k | 3x3 pavilion, table, papers, laptop, chairs, ANMELDUNG sign |
 | Inspection tent | `inspection_tent` | 3k | 4x3 pavilion, bench, tool wall, ramp, dB meter, ABNAHME sign |
 | Rennstall | `rennstall` | 11k | 16x9 m brick hall; open stage end with truss, banner, PA, lights; bar lean-to with taps, shelves, fridge, kegs, beer benches |
+| Caravan | `tk_camp.py` `caravan` | 4.1k | Lofted rounded body, stripe, windows, door, awning on poles, drawbar, jockey wheel, jacks |
+| Van | `van` | 4.4k | T4-style high-roof panel van, roof rack and box, recolourable |
+| Dome tent | `dome_tent` | 0.7k | Fly, door panel, guy lines and pegs, recolourable |
+| Camp set | `camp_set`, `cooler`, `camp_chair` | 0.8k+ | Table with benches, cans, plate, cooler, folding chair |
+| Grill, fire bowl, gas bottle | `kettle_grill`, `fire_bowl`, `gas_bottle` | 1.8k | Kettle grill with lid, fire bowl with charcoal |
+| Beer crates | `beer_crates` | 1.8k | Stackable red crates with bottles |
+| Food stand | `food_stand` | 3.6k | Sales hut (BRATWURST / POMMES), flap awning, grill with sausages, menu board, fridge, gas bottle |
 
-`build_scene.py` (track) and `build_scene2.py` (fest ground) composes the preview scene (`previews/kit_*.png`). `export.py` writes `export/*.blend` and `*.fbx` (git-ignored, regenerate with `python3 -I scripts/export.py`).
+`build_scene3.py` composes the camp preview (`previews/camp_*.png`). `build_scene.py` (track) and `build_scene2.py` (fest ground) composes the preview scene (`previews/kit_*.png`). `export.py` writes `export/*.blend` and `*.fbx` (git-ignored, regenerate with `python3 -I scripts/export.py`).
 
 Known limits: the tyre tread is real geometry only at LOD0. The sand and grass in the preview are flat procedural planes, not the final track.
-Step 2 (buildings) is done. Rennstall details (window count, roof shape, stage position) are generic, not measured from photos. Next: step 3 (caravans, vans, tents, camp furniture, food stand).
+Steps 2 (buildings) and 3 (camp) are done. Rennstall details (window count, roof shape, stage position) are generic, not measured from photos. Van and caravan bodies are generic lofts, not copies of a real model. Next: step 4 (toilets, parking, signs, other vehicles, crowd props).
