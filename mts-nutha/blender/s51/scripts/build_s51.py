@@ -4,14 +4,17 @@ import render
 from calib_s51 import *
 import s51_wheels, s51_body
 MODS = ("s51_frame", "s51_front", "s51_engine", "s51_drive", "s51_decals", "s51_attach", "s51_details", "s51_attach2")
-def build():
+def build(trim=None):
+    trim = trim or os.environ.get('S51_TRIM', 'stock')
     s51_wheels.build(); s51_body.build()
     for mod in MODS:
         try:
             m = __import__(mod); m.build()
         except ModuleNotFoundError as e:
             if e.name != mod: raise
-    print("tris", tris())
+    if trim == "race":
+        import s51_race; s51_race.apply()
+    print("tris", tris(), trim)
 if __name__ == "__main__":
     reset(); build()
     render.setup(samples=16)

@@ -1,7 +1,10 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *; import wheels, bodywork, frame, fork, engine, drive, controls, render
 from calib import *
-def build():
+def build(trim=None):
+    trim = trim or os.environ.get('SR2_TRIM', 'race')
+    if trim == 'stock':
+        bodywork.WORN = False; bodywork.COLOR = os.environ.get('SR2_COLOR', 'red')
     wheels.make_wheel("rear", False, REAR)
     wheels.make_wheel("front", True, FRONT)
     bodywork.front_fender(); bodywork.rear_fender(); bodywork.tank(); bodywork.saddle()
@@ -9,10 +12,11 @@ def build():
     fork.fork(); fork.headlamp(); fork.mudflap()
     engine.engine(); engine.carb()
     drive.chain(); drive.cranks(); drive.exhaust_zt(); drive.rear_hub_details()
-    import race; race.plates()
+    if trim != 'stock':
+        import race; race.plates()
     controls.controls(); controls.seat_support(); controls.taillamp()
     import attach_sr2; attach_sr2.build()
-    print('tris', tris())
+    print('tris', tris(), trim)
 
 if __name__ == '__main__':
     reset(); build()

@@ -6,6 +6,8 @@ from calib import *
 
 PAINT = lambda: mat("PaintBody", (0.50, 0.04, 0.03), 0.0, 0.18, coat=1.0)     # stock red
 WORN = True
+COLORS = {"red": (0.50, 0.04, 0.03), "beige": (0.62, 0.55, 0.42), "maroon": (0.25, 0.03, 0.05), "blue": (0.12, 0.30, 0.50)}
+COLOR = "red"
 PALETTE = {   # Rennate-copy race build: patina read from the ost-moped.de photos
     "PaintBody":  ((0.045, 0.14, 0.17), (0.20, 0.085, 0.04), 0.55),     # tank: teal-blue worn to rust
     "PaintFender": ((0.15, 0.065, 0.055), (0.21, 0.09, 0.045), 0.48),   # fenders: oxblood / primer
@@ -15,7 +17,7 @@ def paint(color=None, name="PaintBody"):
     if WORN and name in PALETTE:
         b, r, a = PALETTE[name]
         return patina(name + "_patina", b, r, a)
-    return mat(name, color or (0.50, 0.04, 0.03), 0.0, 0.18, coat=1.0)
+    return mat(name, color or COLORS[COLOR], 0.0, 0.18, coat=1.0)
 
 def arch_shell(name, hub, angles, radius, half_w, edge_drop, thick=0.0015, nu=None, nv=21, mat_=None, col="Body", crown=0.0, flare=None, bead=0.0):
     """Fender shell around a wheel. angles: list of degrees; radius/half_w: callables(t) or floats; edge_drop: how far the edges curl toward the hub."""

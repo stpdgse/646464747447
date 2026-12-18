@@ -28,3 +28,6 @@ Known gaps and next passes are listed in `../../plan/PLAN.md` once the compariso
 ## Checks (same as the RT)
 `python3 scripts/clip_sr2.py` runs clip + float + must-touch checks (common/clipcheck.py, common/attach.py). Current SR2 result: 216 meshes, 0 clipping pairs, 0 loose parts, 0 missing attachments.
 Grips/levers/perches are built along the bar path, tank is a lofted body, tank/fuel tap/bolts/rivets/screws/tail lamp/plates/springs are placed on surfaces (`attach_sr2.py`).
+
+## Trims
+`SR2_TRIM=race` (default; the Rennate copy: patina, ZT exhaust, number plates) or `SR2_TRIM=stock` (restored paint, no plates) with `SR2_COLOR=red|beige|maroon|blue`. `python3 scripts/export.py` writes `sr2_race` and `sr2_stock`.
