@@ -106,6 +106,8 @@ Bike simulation, track deformation, weather/day-night, AI riders, race director 
 - Sand traction: loose-sand friction, slip angle, ruts/berms, speed-dependent lateral grip, dust.
 - Rider: weight, lean, foot-out force, fatigue and alcohol effects.
 
+**Researched 2026-12-18 -> `research/physics-research.md`** (port timing and tuned-pipe formulas, carb jet data, seizure/thermal model, drivetrain ratios, tyre/surface mu and lean-angle physics, alcohol/fatigue, test list). Implementation order: pure C# modules `Engine2T` (ports, torque, pipe), `Carb`, `Thermal`, `Drivetrain`, `TyreModel`, `SingleTrack`, `RiderState`, each with the tests in section 7 of that file.
+
 Seed data from the research notes: stock RH50 II 47.6 cm3 (38x42 mm, 7:1, 1.5 PS @ 5000 rpm, mix 1:25, 36T rear, 11T/12T/15T fronts), tuned examples 2.8-3.3 PS at the wheel around 8.4-9.4k rpm.
 
 ## 7. Test strategy (automated wherever possible)
