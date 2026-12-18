@@ -41,9 +41,9 @@ def build(col="Engine"):
         out.append(box(f"head_fin_{i}", (0.150, 0.108, 0.0034), cb + Vector((math.sin(lean) * z, 0, z)), (0, lean, 0), 0.0016, 1, alu, col))
     # spark plug + cap + lead
     top = cb + Vector((math.sin(lean) * (zt + 0.046), 0, zt + 0.046))
-    out.append(tube("plug_body", [top + Vector((0.02, 0, 0)), top + Vector((0.02, 0, 0.040))], 0.0075, 16, 2, mat_=mat("Ceramic", (0.9, 0.9, 0.85), 0, 0.3), col=col, spline=False))
-    out.append(tube("plug_cap", [top + Vector((0.02, 0, 0.036)), top + Vector((0.02, 0, 0.062))], 0.0095, 16, 2, mat_=rub, col=col, spline=False))
-    out.append(tube("plug_lead", [top + Vector((0.02, 0, 0.062)), top + Vector((0.00, 0.03, 0.090)), top + Vector((-0.08, 0.04, 0.050))], 0.0034, 8, 12, mat_=rub, col=col))
+    out.append(tube("plug_body", [top + Vector((0.00, 0.040, 0)), top + Vector((0.00, 0.075, 0.025))], 0.0075, 16, 2, mat_=mat("Ceramic", (0.9, 0.9, 0.85), 0, 0.3), col=col, spline=False))
+    out.append(tube("plug_cap", [top + Vector((0.00, 0.072, 0.023)), top + Vector((0.00, 0.097, 0.040))], 0.0095, 16, 2, mat_=rub, col=col, spline=False))
+    out.append(tube("plug_lead", [top + Vector((0.00, 0.097, 0.040)), top + Vector((-0.04, 0.110, 0.030)), top + Vector((-0.10, 0.100, -0.020))], 0.0034, 8, 12, mat_=rub, col=col))
     # carburettor (slide type, round) behind the cylinder, intake stub, air-filter box with silencer
     cp_ = D(772, 548)
     out.append(tube("intake_stub", [cp_ + Vector((0.082, 0, 0.0)), cp_ + Vector((0.040, 0, 0.0)), cp_], 0.0165, 20, 6, mat_=alu, col=col))
@@ -61,9 +61,11 @@ def build(col="Engine"):
         out.append(box(f"dynamo_slot_{i}", (0.004, 0.003, 0.016), (pr.x + 0.030 * math.cos(q), -0.098, pr.z + 0.030 * math.sin(q)), (0, -q + math.pi / 2, 0), 0.0, 1, dark, col))
     # kick-starter and gear lever on the left
     kp = D(702, 690)
-    out.append(tube("kick_lever", [Vector((kp.x, 0.100, kp.z)), Vector((kp.x - 0.055, 0.110, kp.z - 0.030)), Vector((kp.x - 0.115, 0.115, kp.z - 0.015))], 0.0085, 12, 8, mat_=ch, col=col))
-    out.append(tube("kick_pedal", [Vector((kp.x - 0.115, 0.108, kp.z - 0.015)), Vector((kp.x - 0.115, 0.160, kp.z - 0.015))], 0.0160, 16, 2, mat_=rub, col=col, spline=False))
-    gp = D(742, 700)
-    out.append(tube("gear_lever", [Vector((gp.x, 0.095, gp.z)), Vector((gp.x - 0.060, 0.105, gp.z - 0.020)), Vector((gp.x - 0.130, 0.110, gp.z + 0.000))], 0.0075, 12, 8, mat_=ch, col=col))
-    out.append(tube("gear_pedal", [Vector((gp.x - 0.130, 0.105, gp.z)), Vector((gp.x - 0.130, 0.150, gp.z))], 0.0140, 16, 2, mat_=rub, col=col, spline=False))
+    out.append(tube("kick_lever", [Vector((kp.x, 0.180, kp.z)), Vector((kp.x - 0.055, 0.182, kp.z - 0.006)), Vector((kp.x - 0.115, 0.184, kp.z + 0.014))], 0.0085, 12, 8, mat_=ch, col=col))
+    out.append(tube("kick_pedal", [Vector((kp.x - 0.115, 0.182, kp.z + 0.014)), Vector((kp.x - 0.115, 0.232, kp.z + 0.014))], 0.0160, 16, 2, mat_=rub, col=col, spline=False))
+    gp = D(742, 724)
+    out.append(tube("gear_lever", [Vector((gp.x, 0.162, gp.z)), Vector((gp.x - 0.060, 0.166, gp.z - 0.020)), Vector((gp.x - 0.130, 0.168, gp.z + 0.000))], 0.0075, 12, 8, mat_=ch, col=col))
+    out.append(tube("gear_pedal", [Vector((gp.x - 0.130, 0.166, gp.z)), Vector((gp.x - 0.130, 0.205, gp.z))], 0.0140, 16, 2, mat_=rub, col=col, spline=False))
+    out.append(tube('kick_shaft', [Vector((kp.x, 0.090, kp.z)), Vector((kp.x, 0.180, kp.z))], 0.0070, 12, 2, mat_=ch, col=col, spline=False))
+    out.append(tube('gear_shaft', [Vector((gp.x, 0.090, gp.z)), Vector((gp.x, 0.162, gp.z))], 0.0070, 12, 2, mat_=ch, col=col, spline=False))
     return out

@@ -277,3 +277,37 @@ def patina(name, base, rust=(0.23, 0.10, 0.045), amount=0.45, scale=7.0, rough=0
         if k in bsdf.inputs: bsdf.inputs[k].default_value = 0.0; break
     L(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return m
+
+def loft(name, stations, mat_=None, col=None, n=36, expo=2.6, bottom_narrow=0.0, cap=0.35, subsurf=1, smooth=True):
+    """Superellipse loft. stations: list of (x, z_top, z_bot, half_width). Ends are closed with a tapered cap ring + pole.
+    bottom_narrow: fraction by which the lower half is narrower (tank-like shapes)."""
+    st = list(stations)
+    def ring(x, zt, zb, w, k=1.0):
+        zc = (zt + zb) / 2; h = (zt - zb) / 2 * k; w = w * k; pts = []
+        for i in range(n):
+            a = 2 * math.pi * i / n; c = math.cos(a); s = math.sin(a)
+            u = math.copysign(abs(c) ** (2 / expo), c); v = math.copysign(abs(s) ** (2 / expo), s)
+            ww = w * (1 - bottom_narrow * max(0.0, -v))
+            pts.append((x, ww * u, zc + h * v))
+        return pts
+    rings = []
+    x0, zt0, zb0, w0 = st[0]; x1, zt1, zb1, w1 = st[-1]
+    dx0 = (st[1][0] - x0); dx1 = (x1 - st[-2][0])
+    rings.append(ring(x0 - dx0 * 0.18, zt0, zb0, w0, cap * 0.55))
+    for s_ in st: rings.append(ring(*s_))
+    rings.append(ring(x1 + dx1 * 0.18, zt1, zb1, w1, cap * 0.55))
+    bm = bmesh.new()
+    V = [[bm.verts.new(p) for p in r] for r in rings]
+    for i in range(len(V) - 1):
+        for k in range(n): bm.faces.new((V[i][k], V[i][(k + 1) % n], V[i + 1][(k + 1) % n], V[i + 1][k]))
+    for ringv, flip in ((V[0], True), (V[-1], False)):
+        c = Vector((sum(v.co.x for v in ringv) / n, sum(v.co.y for v in ringv) / n, sum(v.co.z for v in ringv) / n))
+        cv = bm.verts.new(c + Vector((-0.004 if flip else 0.004, 0, 0)))
+        for k in range(n):
+            f = (ringv[(k + 1) % n], ringv[k], cv) if flip else (ringv[k], ringv[(k + 1) % n], cv)
+            bm.faces.new(f)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = finish(bm, name, mat_, smooth, col)
+    if subsurf:
+        m = ob.modifiers.new("Sub", 'SUBSURF'); m.levels = subsurf; m.render_levels = subsurf
+    return ob

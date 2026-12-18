@@ -20,9 +20,9 @@ def hub(name, front, col="Wheels"):
         fl = lathe(f"{name}_flange{s}", [(0.052, s * (w - 0.002)), (0.059, s * (w - 0.002)), (0.060, s * (w + 0.002)), (0.059, s * (w + 0.006)), (0.052, s * (w + 0.006))], 72, alu, col)
         out.append(fl)
         out.append(lathe(f"{name}_cover{s}", [(0.0, s * (w + 0.006)), (0.040, s * (w + 0.006)), (0.045, s * (w + 0.010)), (0.0, s * (w + 0.014))][::(1 if s > 0 else -1)], 48, dark, col))
-    out.append(cyl(name + "_axle", 0.0075, 0.26, seg=16, mat_=steel, col=col))
+    out.append(cyl(name + "_axle", 0.0075, 0.31, seg=16, mat_=steel, col=col))
     for s in (-1, 1):
-        out.append(cyl(f"{name}_nut{s}", 0.0125, 0.016, (0, 0, s * (w + 0.030)), seg=6, mat_=steel, col=col))
+        out.append(cyl(f"{name}_nut{s}", 0.0125, 0.016, (0, 0, s * (w + 0.098 if not front else w + 0.030)), seg=6, mat_=steel, col=col))
     return out
 
 def build():

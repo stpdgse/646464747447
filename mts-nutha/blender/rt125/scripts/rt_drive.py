@@ -22,7 +22,7 @@ def build(col="Drive"):
     rub = mat("BlackRubber", (0.012, 0.012, 0.012), 0, 0.6); alu = mat("AluCast", (0.50, 0.50, 0.52), 0.85, 0.52)
     steel = mat("SteelZinc", (0.55, 0.56, 0.58), 1.0, 0.3)
     # exhaust (right side, low): header + long tapered silencer
-    path = [D(942, 562, -0.030), D(968, 612, -0.075), D(958, 690, -0.095), D(905, 758, -0.098), D(830, 784, -0.098), D(790, 782, -0.098)]
+    path = [D(942, 562, -0.030), D(970, 612, -0.090), D(966, 692, -0.142), D(912, 758, -0.128), D(840, 786, -0.108), D(790, 782, -0.098)]
     out.append(tube("exhaust_header", path, 0.0185, 24, 12, mat_=ch, col=col))
     out.append(lathe("exhaust_flange", [(0.0185, 0), (0.026, 0), (0.026, 0.014), (0.0185, 0.014)], 8, steel, col, loc=D(942, 562, -0.030), rot=(math.radians(10), 0, 0)))
     x0 = D(790, 782, -0.098)
@@ -30,10 +30,10 @@ def build(col="Drive"):
     out.append(lathe("exhaust_muffler", prof, 56, ch, col, loc=x0, rot=(0, -math.pi / 2, 0)))
     out.append(lathe("exhaust_seam", [(0.0305, 0.150), (0.0322, 0.150), (0.0322, 0.162), (0.0305, 0.162)], 56, ch, col, loc=x0, rot=(0, -math.pi / 2, 0)))
     out.append(lathe("exhaust_clamp", [(0.0312, 0.300), (0.0335, 0.300), (0.0335, 0.322), (0.0312, 0.322)], 40, steel, col, loc=x0, rot=(0, -math.pi / 2, 0)))
-    out.append(tube("exhaust_hanger", [x0 + Vector((-0.31, 0, 0.032)), x0 + Vector((-0.31, 0.050, 0.090)), D(700, 700, -0.085)], 0.0060, 8, 6, mat_=bk, col=col))
+    out.append(tube("exhaust_hanger", [x0 + Vector((0.00, 0, 0.034)), x0 + Vector((0.02, 0.030, 0.095)), D(720, 726, -0.105)], 0.0060, 8, 6, mat_=bk, col=col))
     # final drive on the right: rubber chain case (bellows) + rear drum cover + torque arm
-    out.append(bellows("chain_case", D(704, 652, -0.080), D(380, 655, -0.080), 0.046, 7, col, rub))
-    out.append(lathe("rear_drum_cover", [(0, 0), (0.092, 0), (0.095, 0.004), (0.092, 0.012), (0.05, 0.016), (0, 0.018)][::-1], 64, alu, col, loc=REAR + Vector((0, -0.062, 0)), rot=(math.pi / 2, 0, 0)))
-    out.append(tube("rear_brake_arm", [REAR + Vector((0, -0.088, 0)), REAR + Vector((-0.030, -0.092, -0.070)), REAR + Vector((-0.045, -0.094, -0.135))], 0.0062, 10, 8, mat_=ch, col=col))
-    out.append(tube("rear_torque_rod", [REAR + Vector((0.01, -0.096, -0.02)), REAR + Vector((0.12, -0.100, -0.02)), REAR + Vector((0.30, -0.104, -0.01))], 0.0050, 8, 6, mat_=steel, col=col))
+    out.append(bellows("chain_case", D(676, 652, -0.090), D(372, 655, -0.090), 0.026, 7, col, rub))
+    out.append(lathe("rear_drum_cover", [(0, 0), (0.092, 0), (0.095, 0.004), (0.092, 0.012), (0.05, 0.016), (0, 0.018)][::-1], 64, alu, col, loc=REAR + Vector((0, -0.046, 0)), rot=(math.pi / 2, 0, 0)))
+    out.append(tube("rear_brake_arm", [REAR + Vector((0, -0.100, 0)), REAR + Vector((-0.030, -0.104, -0.070)), REAR + Vector((-0.045, -0.106, -0.135))], 0.0062, 10, 8, mat_=ch, col=col))
+    out.append(tube("rear_torque_rod", [REAR + Vector((0.01, -0.150, -0.03)), REAR + Vector((0.12, -0.152, -0.03)), REAR + Vector((0.30, -0.154, -0.02))], 0.0050, 8, 6, mat_=steel, col=col))
     return out

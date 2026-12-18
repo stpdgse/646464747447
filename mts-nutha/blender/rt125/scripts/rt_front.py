@@ -31,15 +31,15 @@ def build(col="Front"):
         out.append(cyl(f"fork_axle_lug_{s}", 0.0275, 0.016, P(1.0) + Vector((0, 0.020 * s, 0)), (math.pi / 2, 0, 0), 24, alu, col))
         out.append(cyl(f"fork_top_cap_{s}", 0.0215, 0.016, P(0.0) + Vector((0, 0, 0.008)), (0, 0, 0), 20, ch, col))
         # lamp ears / shell brackets
-        out.append(tube(f"lamp_bracket_{s}", [P(0.07), P(0.07) + Vector((0.05, 0.0, 0.0)), D(1160, 248, 0.070 * s)], 0.0072, 10, 6, mat_=bk, col=col))
+        out.append(tube(f"lamp_bracket_{s}", [P(0.07), P(0.07) + Vector((0.05, 0.0, 0.0)), D(1162, 250, 0.068 * s) + Vector((0.043, 0, 0))], 0.0072, 10, 6, mat_=bk, col=col))
     # front brake: full width drum with torque arm + cable lug
     out.append(tube("front_torque_arm", [FRONT + Vector((0, -0.060, 0)), FRONT + Vector((-0.06, -0.070, 0.07)), FRONT + Vector((-0.115, -0.092, 0.120))], 0.0062, 10, 8, mat_=ch, col=col))
     # headlamp (black shell, chrome rim, glass)
-    c = D(1162, 246)
+    c = D(1162, 246) + Vector((0.043, 0, 0))
     out.append(lathe("lamp_shell", [(0, -0.115), (0.040, -0.110), (0.060, -0.092), (0.069, -0.060), (0.072, -0.020), (0.073, 0.0), (0.0695, 0.004)], 64, bk, col, loc=c, rot=(0, math.pi / 2, 0)))
     out.append(lathe("lamp_ring", [(0.0690, -0.002), (0.0775, -0.002), (0.0790, 0.008), (0.0770, 0.020), (0.0705, 0.022), (0.0690, 0.014)], 64, ch, col, loc=c, rot=(0, math.pi / 2, 0)))
     out.append(lathe("lamp_lens", [(0, 0.022), (0.035, 0.0245), (0.060, 0.021), (0.0690, 0.014), (0.0690, 0.004), (0, 0.006)][::-1], 64, mat("Lens", (0.9, 0.95, 1.0), 0, 0.02, coat=1.0), col, loc=c, rot=(0, math.pi / 2, 0)))
-    out.append(lathe("lamp_cluster", [(0, 0), (0.026, 0), (0.026, 0.010), (0, 0.010)], 32, mat("SpeedoCream", (0.74, 0.70, 0.55), 0, 0.5), col, loc=c + Vector((-0.040, 0, 0.058)), rot=(0, math.pi / 2 - 0.4, 0)))
+    out.append(lathe("lamp_cluster", [(0, 0), (0.026, 0), (0.026, 0.010), (0, 0.010)], 32, mat("SpeedoCream", (0.74, 0.70, 0.55), 0, 0.5), col, loc=c + Vector((-0.045, 0, 0.0715)), rot=(0, 0.25, 0)))
     # handlebar, grips, levers, mirror
     b0 = D(1066, 212)
     for s in (-1, 1):

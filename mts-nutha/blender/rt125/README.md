@@ -15,3 +15,9 @@ Built with the shared helpers in `../common/` (lib, shell, wheels, render, shots
 
 Build/export: `python3 scripts/export.py`; previews: `python3 scripts/run_shots.py <dir> q3 q3b engine front top`.
 Status: pass 1 (146k tris). Next: comparison pass 2, Nutha race trim (number plates, stripped), then the S51.
+
+## Clip detector
+`common/clipcheck.py` finds meshes that interpenetrate (evaluated meshes, world space, BVH overlap + deepest vertex-inside depth).
+`python3 rt125/scripts/clip_rt.py` runs it on the RT (exit code 1 if any pair clips more than 6 mm; intended joints are whitelisted in `ALLOW`).
+`python3 sr2/scripts/clip_sr2.py` does the same for the SR2 (not yet cleaned up, see the report it prints).
+Current RT result: 198 meshes, 0 clipping pairs. Tank and saddle are lofted superellipse bodies (`lib.loft`).

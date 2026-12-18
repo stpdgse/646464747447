@@ -19,43 +19,29 @@ def fenders(col="Body"):
 
 def tank(col="Body"):
     out = []
-    path = catmull([D(748, 384), D(810, 330), D(890, 290), D(965, 280), D(1018, 292), D(1044, 326)], 14)
-    def rad(t): return 0.098 * (math.sin(min(max(t, 0), 1) * math.pi) ** 0.5) * (0.80 + 0.20 * t) + 0.004
-    bm = bmesh.new(); sweep(bm, path, rad, 32, lambda t: 0.80 + 0.12 * (1 - t), True)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    out.append(finish(bm, "tank", BLACK(), True, col))
+    S = [(742, 346, 392, 0.034), (775, 320, 400, 0.070), (820, 294, 406, 0.092), (880, 272, 404, 0.100), (940, 264, 397, 0.100), (990, 270, 385, 0.094), (1020, 290, 352, 0.076), (1038, 316, 338, 0.044)]
+    st = [(D(a, t).x, D(a, t).z, D(a, bt).z, w) for a, t, bt, w in S]
+    out.append(loft("tank", st, BLACK(), col, n=40, expo=2.7, bottom_narrow=0.22, cap=0.5, subsurf=1))
     cap_c = D(925, 262)
-    out.append(lathe("tank_cap", [(0, 0), (0.030, 0), (0.033, 0.003), (0.033, 0.010), (0.026, 0.016), (0.012, 0.020), (0, 0.020)][::-1], 40, CHROME(), col, loc=cap_c + Vector((0, 0, -0.006))))
+    out.append(lathe("tank_cap", [(0, 0), (0.030, 0), (0.033, 0.003), (0.033, 0.010), (0.026, 0.016), (0.012, 0.020), (0, 0.020)][::-1], 40, CHROME(), col, loc=cap_c + Vector((0, 0, -0.012))))
     for s in (-1, 1):   # chrome trim ring + green round MZ badge, rubber knee pads
-        c = D(900, 338)
-        yy = s * 0.0925
-        ring = lathe(f"tank_trim_{s}", [(0.052, 0.0), (0.0545, 0.0), (0.0545, 0.0035), (0.052, 0.0035)], 48, CHROME(), col, loc=(c.x - 0.03, yy, c.z + 0.006), rot=(s * math.pi / 2, 0, 0))
+        c = D(890, 336)
+        yy = s * 0.0975
+        ring = lathe(f"tank_trim_{s}", [(0.050, 0.0), (0.0525, 0.0), (0.0525, 0.0030), (0.050, 0.0030)], 48, CHROME(), col, loc=(c.x - 0.03, yy, c.z + 0.004), rot=(s * math.pi / 2, 0, 0))
         ring.scale = (1.35, 1.0, 1.0); out.append(ring)
-        bd = lathe(f"tank_badge_{s}", [(0.0, 0.0), (0.021, 0.0), (0.0225, 0.0015), (0.0, 0.0035)][::-1], 32, mat("MZGreen", (0.02, 0.28, 0.12), 0.2, 0.25, coat=1.0), col, loc=(c.x - 0.03, yy + s * 0.0005, c.z + 0.006), rot=(s * math.pi / 2, 0, 0))
-        out.append(bd)
-        out.append(sphere(f"knee_pad_{s}", 0.040, (c.x + 0.075, s * 0.093, c.z - 0.020), (1.30, 0.20, 0.85), 24, mat("KneeRubber", (0.02, 0.02, 0.02), 0, 0.7), col))
+        out.append(lathe(f"tank_badge_{s}", [(0.0, 0.0), (0.021, 0.0), (0.0225, 0.0015), (0.0, 0.0035)][::-1], 32, mat("MZGreen", (0.02, 0.28, 0.12), 0.2, 0.25, coat=1.0), col, loc=(c.x - 0.03, yy, c.z + 0.004), rot=(s * math.pi / 2, 0, 0)))
+        out.append(sphere(f"knee_pad_{s}", 0.040, (c.x + 0.090, s * 0.0905, c.z - 0.028), (1.30, 0.20, 0.85), 24, mat("KneeRubber", (0.02, 0.02, 0.02), 0, 0.7), col))
     return out
 
 def saddle(col="Seat"):
-    """Sprung solo saddle (black vinyl with piping), lofted grid."""
-    nose = D(520, 292); tail = D(752, 336); nu, nv = 44, 24
+    """Sprung solo saddle: lofted leather body (flat top, rolled edges), steel pan underneath, springs/rails added in rt_frame."""
+    S = [(522, 288, 338, 0.112), (560, 294, 348, 0.120), (620, 306, 362, 0.112), (675, 318, 372, 0.086), (708, 324, 376, 0.056), (732, 327, 378, 0.032)]
+    st = [(D(a, t).x, D(a, t).z, D(a, bt).z, w) for a, t, bt, w in S]
     vinyl = mat("SeatVinyl", (0.02, 0.02, 0.022), 0, 0.5)
-    bm = bmesh.new(); grid = []
-    for i in range(nu):
-        t = i / (nu - 1); x = nose.x + (tail.x - nose.x) * t; zc = nose.z + (tail.z - nose.z) * t
-        w = 0.026 + 0.092 * (math.sin(min(t * 1.2, 1) * math.pi / 2) ** 0.8)
-        row = []
-        for j in range(nv):
-            u = -1 + 2 * j / (nv - 1)
-            top = zc + 0.020 * (1 - abs(u) ** 2.6) * (0.55 + 0.7 * math.sin(t * math.pi * 0.9)) - 0.040 * abs(u) ** 3 - 0.018 * math.sin(t * math.pi) * (1 - abs(u))
-            row.append(bm.verts.new((x, u * w, top)))
-        grid.append(row)
-    for i in range(nu - 1):
-        for j in range(nv - 1): bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = finish(bm, "saddle_top", vinyl, True, col)
-    m = ob.modifiers.new("Solid", 'SOLIDIFY'); m.thickness = 0.026; m.offset = -1
-    return ob
+    out = [loft("saddle_top", st, vinyl, col, n=36, expo=3.4, bottom_narrow=0.0, cap=0.6, subsurf=1)]
+    pan = [(D(a, bt + 3).x, D(a, bt + 3).z, D(a, bt + 8).z, w * 0.82) for a, t, bt, w in S]
+    out.append(loft("saddle_pan", pan, mat("SteelBlack", (0.03, 0.03, 0.03), 0.6, 0.4), col, n=24, expo=3.0, cap=0.7, subsurf=0))
+    return out
 
 def taillamp(col="Lights"):
     c = D(60, 492)
@@ -64,4 +50,4 @@ def taillamp(col="Lights"):
     return out
 
 def build():
-    return fenders() + tank() + [saddle()] + taillamp()
+    return fenders() + tank() + saddle() + taillamp()
