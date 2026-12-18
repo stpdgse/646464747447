@@ -39,7 +39,7 @@ def arch_shell(name, hub, angles, radius, half_w, edge_drop, thick=0.0015, nu=No
 def front_fender(col="Body", color=None):
     hub = FRONT
     n = 90
-    angles = [205 - (205 - 36) * i / (n - 1) for i in range(n)]
+    angles = [191 - (191 - 62) * i / (n - 1) for i in range(n)]
     def R(t):
         return 0.318 + 0.030 * math.sin(t * math.pi * 0.9) + 0.006 * t
     def W(t):

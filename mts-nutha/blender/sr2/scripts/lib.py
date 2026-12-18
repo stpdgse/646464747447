@@ -179,10 +179,21 @@ def _seg_dist(p, a, b):
     ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-12)))
     return (p - (a + ab * t)).length
 
+def chaikin(poly, it=2):
+    pts = [tuple(p) for p in poly]
+    for _ in range(it):
+        n = len(pts); out = []
+        for i in range(n):
+            a, b = pts[i], pts[(i + 1) % n]
+            out.append((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]))
+            out.append((0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))
+        pts = out
+    return pts
+
 def panel(name, poly_xz, y=0.0, thick=0.0015, bulge=0.02, falloff=0.03, mat_=None, col=None, res=0.008, flip=False, crease=None):
     """Pressed-steel panel: filled polygon in the XZ plane at lateral y, bulged outward (+/-y sign of `bulge`) away from its rim.
     poly_xz: list of (x,z) in metres. Returns an object (solidified)."""
-    pts = [Vector((p[0], 0, p[1])) for p in poly_xz]
+    pts = [Vector((p[0], 0, p[1])) for p in chaikin(poly_xz, 2)]
     bm = bmesh.new()
     vs = [bm.verts.new(p) for p in pts]
     f = bm.faces.new(vs)
@@ -194,14 +205,45 @@ def panel(name, poly_xz, y=0.0, thick=0.0015, bulge=0.02, falloff=0.03, mat_=Non
         break
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     # remesh by subdividing triangles until small
-    for _ in range(4):
+    for _ in range(2):
         bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
     n = len(pts)
     for v in bm.verts:
         d = min(_seg_dist(v.co, pts[i], pts[(i + 1) % n]) for i in range(n))
         s = min(1.0, d / falloff); s = s * s * (3 - 2 * s)
         v.co.y = y + bulge * s
+    for _ in range(6):
+        new = {}
+        for v in bm.verts:
+            if v.is_boundary: continue
+            nb = [e.other_vert(v) for e in v.link_edges]
+            new[v] = sum(n.co.y for n in nb) / len(nb)
+        for v, ny in new.items(): v.co.y = v.co.y * 0.4 + ny * 0.6
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = finish(bm, name, mat_, True, col)
     m = ob.modifiers.new("Solid", 'SOLIDIFY'); m.thickness = thick * (1 if bulge >= 0 else -1); m.offset = -1
+    sm = ob.modifiers.new("Smooth", 'SUBSURF'); sm.levels = 1; sm.render_levels = 1
     return ob
+
+def extrude(name, poly_xz, y0, y1, bevel=0.003, seg=3, mat_=None, col=None, smooth=True):
+    """Prism: polygon (x,z) in the XZ plane extruded along Y from y0 to y1, bevelled."""
+    bm = bmesh.new()
+    vs = [bm.verts.new((p[0], y0, p[1])) for p in poly_xz]
+    f = bm.faces.new(vs)
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    vv = [e for e in r["geom"] if isinstance(e, bmesh.types.BMVert)]
+    for v in vv: v.co.y = y1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bevel > 0:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=seg, affect='EDGES')
+    return finish(bm, name, mat_, smooth, col)
+
+def gear_poly(teeth, r_pitch, depth, steps=4):
+    """Flat sprocket outline (list of (x,y)) with simple trapezoidal teeth."""
+    pts = []
+    for i in range(teeth):
+        a0 = 2 * math.pi * i / teeth
+        da = 2 * math.pi / teeth
+        for (f, r) in ((0.00, r_pitch - depth * 0.6), (0.18, r_pitch - depth * 0.6), (0.30, r_pitch + depth * 0.4), (0.70, r_pitch + depth * 0.4), (0.82, r_pitch - depth * 0.6)):
+            pts.append((r * math.cos(a0 + da * f), r * math.sin(a0 + da * f)))
+    return pts

@@ -9,8 +9,8 @@ def setup(engine="CYCLES", w=1600, h=900, samples=32):
     sc.view_settings.view_transform = 'Standard'
     wd = bpy.data.worlds.new("W"); wd.use_nodes = True
     sc.world = wd
-    bg = wd.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.82, 0.84, 0.88, 1); bg.inputs[1].default_value = 1.0
-    for n, loc, e, col in (("key", (3, -4, 5), 600, (1, .96, .9)), ("fill", (-4, 3, 3), 250, (.85, .9, 1)), ("rim", (-2, -3, 2.5), 300, (1, 1, 1))):
+    bg = wd.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.82, 0.84, 0.88, 1); bg.inputs[1].default_value = 0.55
+    for n, loc, e, col in (("key", (3, -4, 5), 220, (1, .96, .9)), ("fill", (-4, 3, 3), 90, (.85, .9, 1)), ("rim", (-2, -3, 2.5), 120, (1, 1, 1))):
         l = bpy.data.lights.new(n, 'AREA'); l.energy = e; l.size = 3; l.color = col
         o = bpy.data.objects.new(n, l); sc.collection.objects.link(o); o.location = loc
         d = Vector((0.5, 0, 0.35)) - Vector(loc); o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
