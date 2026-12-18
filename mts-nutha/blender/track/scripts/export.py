@@ -2,9 +2,9 @@
 import sys, os, subprocess, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _path
 from lib import *
 HERE = os.path.dirname(os.path.abspath(__file__)); EXP = os.path.join(HERE, "..", "export")
-ASSETS = ["tyre_stack_black", "tyre_stack_white", "tyre_wall_2m4", "fence_6m", "bale_square", "bale_round", "flag_chequer", "flag_rack", "ziel_gate", "marshal_post", "control_trailer", "registration_tent", "inspection_tent", "rennstall", "caravan", "van", "dome_tent", "camp_set", "kettle_grill", "beer_crates", "food_stand"]
+ASSETS = ["tyre_stack_black", "tyre_stack_white", "tyre_wall_2m4", "fence_6m", "bale_square", "bale_round", "flag_chequer", "flag_rack", "ziel_gate", "marshal_post", "control_trailer", "registration_tent", "inspection_tent", "rennstall", "caravan", "van", "dome_tent", "camp_set", "kettle_grill", "beer_crates", "food_stand", "toilet_row", "crowd_barrier", "road_signs", "entrance_gate", "tractor", "ambulance", "bike_trailer", "generator", "light_mast", "info_board", "bin_parasol"]
 def make(a):
-    import random, tk_tyre, tk_props, tk_build, tk_camp
+    import random, tk_tyre, tk_props, tk_build, tk_camp, tk_misc
     reset(); rng = random.Random(5)
     if a == "tyre_stack_black": tk_tyre.stack("tyres", 3, rng, painted=False, lod=0)
     elif a == "tyre_stack_white": tk_tyre.stack("tyres", 3, rng, painted=True, lod=0)
@@ -26,6 +26,17 @@ def make(a):
     elif a == "kettle_grill": tk_camp.kettle_grill("grill", (0, 0, 0)); tk_camp.fire_bowl("fire", (1.0, 0, 0)); tk_camp.gas_bottle("gas", (-0.8, 0, 0))
     elif a == "beer_crates": tk_camp.beer_crates("crates", (0, 0, 0), 3, rng=rng)
     elif a == "food_stand": tk_camp.food_stand("foodstand", rng=rng)
+    elif a == "toilet_row": tk_misc.toilet_row("toilets", n=5)
+    elif a == "crowd_barrier": tk_misc.crowd_barrier("barrier", n=4)
+    elif a == "road_signs": tk_misc.road_sign("fahrerlager", "FAHRERLAGER", (0, 0, 0), (1.3, 0.45)); tk_misc.road_sign("parken", "PARKEN", (1.5, 0, 0), (1.0, 0.45), (0.1, 0.4, 0.2)); tk_misc.speed_sign("speed", (3.0, 0, 0), "10")
+    elif a == "entrance_gate": tk_misc.entrance_gate("entrance")
+    elif a == "tractor": tk_misc.tractor("tractor")
+    elif a == "ambulance": tk_misc.ambulance("ambulance")
+    elif a == "bike_trailer": tk_misc.bike_trailer("biketrailer")
+    elif a == "generator": tk_misc.generator("generator")
+    elif a == "light_mast": tk_misc.light_mast("lightmast")
+    elif a == "info_board": tk_misc.info_board("infoboard")
+    elif a == "bin_parasol": tk_misc.waste_bin("bin"); tk_misc.parasol("parasol", (1.5, 0, 0))
     elif a == "rennstall": tk_build.rennstall("rennstall", rng=rng)
     os.makedirs(EXP, exist_ok=True); p = os.path.join(EXP, a)
     bpy.ops.wm.save_as_mainfile(filepath=p + ".blend")

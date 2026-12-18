@@ -24,8 +24,16 @@ Procedural props for the Mühlenring Nutha weekend, built with `bpy` (all script
 | Grill, fire bowl, gas bottle | `kettle_grill`, `fire_bowl`, `gas_bottle` | 1.8k | Kettle grill with lid, fire bowl with charcoal |
 | Beer crates | `beer_crates` | 1.8k | Stackable red crates with bottles |
 | Food stand | `food_stand` | 3.6k | Sales hut (BRATWURST / POMMES), flap awning, grill with sausages, menu board, fridge, gas bottle |
+| Toilet row | `tk_misc.py` `toilet_row` | 0.5k each | Portable toilets in four colours, vents, lock indicator, wash station |
+| Crowd barrier | `crowd_barrier` | 0.4k per 2 m | Steel Absperrgitter panels with feet |
+| Signs | `road_sign`, `speed_sign` | 0.1k | FAHRERLAGER / PARKEN boards (text auto-fits), 10 km/h disc |
+| Entrance | `entrance_gate` | 2k | Two ticket booths, red/white barrier pole, EINTRITT banner |
+| Tractor | `tractor` | 1.5k | Green tractor with cab, big rear wheels |
+| Ambulance | `ambulance` | 4.5k | Van with orange stripe, cross, blue light bar |
+| Bike trailer | `bike_trailer` | 1.5k | Deck, rails, ramp, wheels, drawbar |
+| Generator, light mast, bin, parasol, info board | same names | 0.3k to 2k | Floodlight mast with four lamps, ZEITPLAN board |
 
-`build_scene3.py` composes the camp preview (`previews/camp_*.png`). `build_scene.py` (track) and `build_scene2.py` (fest ground) composes the preview scene (`previews/kit_*.png`). `export.py` writes `export/*.blend` and `*.fbx` (git-ignored, regenerate with `python3 -I scripts/export.py`).
+`build_scene4.py` composes the entrance, parking and utilities preview (`previews/entrance_*.png`). `build_scene3.py` composes the camp preview (`previews/camp_*.png`). `build_scene.py` (track) and `build_scene2.py` (fest ground) composes the preview scene (`previews/kit_*.png`). `export.py` writes `export/*.blend` and `*.fbx` (git-ignored, regenerate with `python3 -I scripts/export.py`).
 
 Known limits: the tyre tread is real geometry only at LOD0. The sand and grass in the preview are flat procedural planes, not the final track.
-Steps 2 (buildings) and 3 (camp) are done. Rennstall details (window count, roof shape, stage position) are generic, not measured from photos. Van and caravan bodies are generic lofts, not copies of a real model. Next: step 4 (toilets, parking, signs, other vehicles, crowd props).
+Steps 2 (buildings), 3 (camp) and 4 (utilities) are done. Rennstall details (window count, roof shape, stage position) are generic, not measured from photos. Van and caravan bodies are generic lofts, not copies of a real model. Not yet built: crowd people (needs the human pipeline), spectator grandstand, mill, real track mesh. Parking has no marked bays yet.
